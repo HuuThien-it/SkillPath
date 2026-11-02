@@ -1,0 +1,25 @@
+# Angular
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+frontend/coverage/
+# Java / Maven
+backend/target/
+.mvn/wrapper/maven-wrapper.jar
+# IDE
+.vscode/
+.idea/
+.project
+.classpath
+.settings/
+# Secrets
+.env
+.env.*
+!.env.example
+*.log
+
+# Local IntelliJ module files
+*.iml
+
+# Local overrides
+backend/src/main/resources/application-local.properties

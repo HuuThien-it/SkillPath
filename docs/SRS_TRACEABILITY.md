@@ -1,0 +1,30 @@
+# Đối chiếu SRS và code — SkillPath (Giai đoạn 1)
+
+Nguồn: tài liệu `Hệ thống quản lý lộ trình kỹ năng_SRS.docx` trong ZIP SRS của đề tài.
+
+| Yêu cầu | Nội dung SRS | Trạng thái triển khai |
+|---|---|---|
+| FR-01 | Quản lý tài khoản | Chưa làm |
+| FR-02 | Phân quyền | Chưa làm |
+| FR-03 | Quản lý danh mục kỹ năng | **Một phần:** SELECT danh mục từ MySQL, tìm kiếm/lọc tại Angular; chưa CRUD và phân quyền HR |
+| FR-04 | Loại/cấp độ kỹ năng | **Một phần:** 2 loại kỹ năng TECHNICAL/SOFT; chưa thiết lập cấp độ |
+| FR-05 | Cập nhật kỹ năng cá nhân | Chưa làm |
+| FR-06 | Upload chứng chỉ | Chưa làm |
+| FR-07 | Manager đánh giá | Chưa làm |
+| FR-08 | HR xác nhận | Chưa làm |
+| FR-09 | Lưu lịch sử | Chưa làm |
+| FR-10 | Skill Gap | Chưa làm |
+| FR-11 | Career Roadmap | Chưa làm |
+| FR-12 | Gợi ý khóa học | Chưa làm |
+| FR-13 | Gợi ý vị trí | Chưa làm |
+| FR-14 | Tìm kiếm nhân sự | Chưa làm |
+| FR-15 | Dashboard năng lực | Chưa làm (UI hiện tại chỉ đếm kỹ năng trong danh mục) |
+| FR-16 | Email thông báo | Chưa làm |
+
+API Phase 1: `/api/health` và `/api/skills`.
+
+## Cập nhật giai đoạn 2 — danh mục kỹ năng
+
+- CRUD danh mục kỹ năng (thêm, sửa, xóa mềm, tìm kiếm, lọc) đã bổ sung **mã nguồn** trong bản Phase2 và cần được kiểm thử thực tế trên máy người dùng.
+- Bộ API ghi dữ liệu hiện chỉ là **demo local**, bị tắt mặc định bởi `SKILL_DEMO_WRITES_ENABLED=false`. **Chưa có JWT/RBAC** nên chưa đủ điều kiện coi là module quản trị hoàn chỉnh theo SRS.
+- Luồng Employee khai báo → Manager đánh giá → HR xác nhận, Skill Gap và lộ trình nghề nghiệp **chưa được thực hiện**.

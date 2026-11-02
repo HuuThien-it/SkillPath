@@ -1,0 +1,13 @@
+<div class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="skill-form-title">
+    <div class="modal-heading"><div><h2 id="skill-form-title">{{ !editing ? 'Thêm kỹ năng' : 'Chỉnh sửa kỹ năng' }}</h2><p>Cập nhật thông tin trong danh mục kỹ năng.</p></div><button type="button" class="close-btn" [disabled]="isSaving" (click)="cancelled.emit()" aria-label="Đóng">×</button></div>
+    <form #skillForm="ngForm" (ngSubmit)="submit(skillForm)" novalidate>
+      <div class="field"><label for="skill-code">Mã kỹ năng <span>*</span></label><input id="skill-code" name="code" [(ngModel)]="draft.code" #codeModel="ngModel" required pattern="^[A-Za-z][A-Za-z0-9_]{1,29}$" maxlength="30" placeholder="Ví dụ: PYTHON" /><small *ngIf="codeModel.invalid && codeModel.touched">Mã gồm 2–30 ký tự: chữ, số hoặc dấu gạch dưới; bắt đầu bằng chữ.</small></div>
+      <div class="field"><label for="skill-name">Tên kỹ năng <span>*</span></label><input id="skill-name" name="name" [(ngModel)]="draft.name" #nameModel="ngModel" required maxlength="150" placeholder="Ví dụ: Python" /><small *ngIf="nameModel.invalid && nameModel.touched">Nhập tên kỹ năng, tối đa 150 ký tự.</small></div>
+      <div class="field"><label for="skill-category">Loại kỹ năng <span>*</span></label><select id="skill-category" name="category" [(ngModel)]="draft.category" required><option value="TECHNICAL">Kỹ năng chuyên môn</option><option value="SOFT">Kỹ năng mềm</option></select></div>
+      <div class="field"><label for="skill-description">Mô tả</label><textarea id="skill-description" name="description" [(ngModel)]="draft.description" maxlength="500" rows="3" placeholder="Mô tả ngắn gọn về kỹ năng"></textarea></div>
+      <div class="error form-error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <div class="modal-footer"><button type="button" class="cancel-btn" [disabled]="isSaving" (click)="cancelled.emit()">Hủy</button><button type="submit" class="primary-btn" [disabled]="skillForm.invalid || isSaving">{{ isSaving ? 'Đang lưu...' : (!editing ? 'Thêm kỹ năng' : 'Lưu thay đổi') }}</button></div>
+    </form>
+  </div>
+</div>
