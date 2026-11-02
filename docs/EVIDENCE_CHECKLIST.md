@@ -17,3 +17,13 @@
 - [ ] Ảnh chỉnh sửa kỹ năng và SQL xác nhận mô tả mới.
 - [ ] Ảnh xóa mềm và SQL `active=0`.
 - [ ] Ảnh GitHub commit cho giai đoạn 2.
+
+## Bổ sung Phase 3
+
+- [ ] `db/04_auth_users.sql` đã chạy thành công, bảng `user_accounts` tồn tại.
+- [ ] Đăng nhập Admin thành công trên Angular (không chụp mật khẩu).
+- [ ] Admin tạo tài khoản HR, Manager, Employee.
+- [ ] Đăng nhập Manager/Employee không thấy nút quản trị kỹ năng.
+- [ ] Kiểm thử HTTP 401 khi không có JWT; 403 khi Employee gửi PUT/POST.
+- [ ] GitHub commit `feat(auth): add JWT login and role-based access control` và ảnh History.
+- [ ] Không commit JWT_SECRET/ADMIN_PASSWORD hoặc mật khẩu DB và tránh chụp bảng password_hash.

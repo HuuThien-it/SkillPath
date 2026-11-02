@@ -1,14 +1,18 @@
+<app-login *ngIf="!auth.user()" (loggedIn)="onLoggedIn()"></app-login>
+
+<ng-container *ngIf="auth.user() as currentUser">
 <div class="shell">
   <aside class="sidebar">
     <div class="brand"><span class="brand-symbol">S</span><div><strong>SkillPath</strong><small>Talent development</small></div></div>
     <div class="nav-group-label">ĐIỀU HƯỚNG</div>
     <button type="button" class="nav-link" [class.active]="activeSection() === 'overview'" (click)="navigateTo('overview')"><span class="nav-icon">▦</span> Tổng quan</button>
     <button type="button" class="nav-link" [class.active]="activeSection() === 'skills'" (click)="navigateTo('skills')"><span class="nav-icon">◫</span> Danh mục kỹ năng</button>
+    <button *ngIf="auth.isAdmin()" type="button" class="nav-link" [class.active]="activeSection() === 'users'" (click)="navigateTo('users')"><span class="nav-icon">♙</span> Quản lý tài khoản</button>
     <div class="sidebar-bottom"><span class="env-indicator"></span><span>SkillPath<br><small>Quản lý năng lực nhân viên</small></span></div>
   </aside>
 
   <main class="main">
-    <header class="topbar"><div class="crumb">SkillPath <span>/</span> <b>{{ activeSection() === 'overview' ? 'Tổng quan' : 'Danh mục kỹ năng' }}</b></div><div class="top-actions"><span class="version">Quản lý năng lực nhân viên</span><div class="avatar" aria-label="SkillPath">SP</div></div></header>
+    <header class="topbar"><div class="crumb">SkillPath <span>/</span> <b>{{ activeSection() === 'overview' ? 'Tổng quan' : activeSection() === 'skills' ? 'Danh mục kỹ năng' : 'Quản lý tài khoản' }}</b></div><div class="top-actions"><span class="version">{{ currentUser.fullName }} · {{ currentUser.role }}</span><button type="button" class="logout-btn" (click)="logout()">Đăng xuất</button><div class="avatar" aria-label="SkillPath">{{ currentUser.username.slice(0, 2).toUpperCase() }}</div></div></header>
     <div class="content">
       <section id="overview">
         <div class="eyebrow"><span class="eyebrow-dot"></span> NỀN TẢNG PHÁT TRIỂN NHÂN SỰ</div>
@@ -54,6 +58,7 @@
         </div>
         <div class="panel-footer">Hiển thị <b>{{ filteredSkills().length }}</b> / {{ skills().length }} kỹ năng <span>Danh mục được cập nhật từ hệ thống</span></div>
       </section>
+      <app-user-management *ngIf="auth.isAdmin()"></app-user-management>
       <footer>SkillPath · Hệ thống quản lý kỹ năng và phát triển năng lực <span>© 2026 SkillPath</span></footer>
     </div>
   </main>
@@ -76,3 +81,5 @@
     <div class="modal-footer"><button type="button" class="cancel-btn" [disabled]="isSaving()" (click)="cancelDelete()">Hủy</button><button type="button" class="danger-btn" [disabled]="isSaving()" (click)="deleteSkill()">{{ isSaving() ? 'Đang xử lý...' : 'Xác nhận xóa mềm' }}</button></div>
   </div>
 </div>
+
+</ng-container>

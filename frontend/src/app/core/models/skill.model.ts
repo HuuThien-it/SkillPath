@@ -20,6 +20,3 @@ export interface ApiHealth {
   database: string;
 }
 
-export interface SkillCapabilities {
-  demoWritesEnabled: boolean;
-}

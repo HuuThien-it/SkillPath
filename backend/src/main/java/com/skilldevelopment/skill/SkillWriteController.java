@@ -1,30 +1,17 @@
 package com.skilldevelopment.skill;
 
 import jakarta.validation.Valid;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
-/**
- * Chỉ mở các API thay đổi dữ liệu khi bật cờ DEV_LOCAL.
- * Giai đoạn tiếp theo cần JWT và @PreAuthorize theo đúng vai trò Admin/HR.
- */
 @RestController
 @RequestMapping("/api/skills")
-@ConditionalOnProperty(name = "app.demo-write-enabled", havingValue = "true")
+@PreAuthorize("hasAnyRole('ADMIN','HR')")
 public class SkillWriteController {
     private final SkillService service;
 
-    public SkillWriteController(SkillService service) {
-        this.service = service;
-    }
+    public SkillWriteController(SkillService service) { this.service = service; }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -39,7 +26,5 @@ public class SkillWriteController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivate(@PathVariable Long id) {
-        service.deactivate(id);
-    }
+    public void deactivate(@PathVariable Long id) { service.deactivate(id); }
 }

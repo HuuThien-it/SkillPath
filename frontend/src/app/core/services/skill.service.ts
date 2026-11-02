@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiHealth, Skill, SkillCapabilities, SkillPayload } from '../models/skill.model';
+import { ApiHealth, Skill, SkillPayload } from '../models/skill.model';
 
 @Injectable({ providedIn: 'root' })
 export class SkillService {
@@ -13,10 +13,6 @@ export class SkillService {
 
   checkHealth(): Observable<ApiHealth> {
     return this.http.get<ApiHealth>('/api/health');
-  }
-
-  getCapabilities(): Observable<SkillCapabilities> {
-    return this.http.get<SkillCapabilities>('/api/skills/capabilities');
   }
 
   createSkill(payload: SkillPayload): Observable<Skill> {
