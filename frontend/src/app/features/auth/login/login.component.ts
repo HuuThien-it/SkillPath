@@ -1,0 +1,47 @@
+import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css'
+})
+export class LoginComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  username = '';
+  password = '';
+  readonly busy = signal(false);
+  readonly error = signal('');
+
+  submit(): void {
+    if (!this.username.trim() || !this.password || this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    this.auth.login(this.username.trim(), this.password).subscribe({
+      next: () => {
+        this.password = '';
+        this.busy.set(false);
+        const target = this.route.snapshot.queryParamMap.get('returnUrl');
+        // Prevent protocol-relative or backslash-based redirect destinations.
+        const safeTarget = target && target.startsWith('/') && !target.startsWith('//')
+          && !target.includes('\\') && !target.startsWith('/login')
+          ? target : '/dashboard';
+        void this.router.navigateByUrl(safeTarget);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        this.error.set(err.status === 401 ? 'Tên đăng nhập hoặc mật khẩu không đúng.'
+          : 'Không thể đăng nhập. Vui lòng kiểm tra kết nối đến máy chủ.');
+      }
+    });
+  }
+}

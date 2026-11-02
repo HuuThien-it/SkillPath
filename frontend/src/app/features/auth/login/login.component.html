@@ -1,0 +1,16 @@
+<div class="auth-page">
+  <section class="auth-panel">
+    <div class="auth-brand"><span>S</span><div><strong>SkillPath</strong><small>Quản lý kỹ năng và phát triển năng lực</small></div></div>
+    <h1>Đăng nhập hệ thống</h1>
+    <p class="intro">Sử dụng tài khoản được cấp bởi quản trị viên để truy cập hệ thống.</p>
+    <form (ngSubmit)="submit()">
+      <label for="login-username">Tên đăng nhập</label>
+      <input id="login-username" name="username" [(ngModel)]="username" autocomplete="username" required maxlength="50" placeholder="Nhập tên đăng nhập" />
+      <label for="login-password">Mật khẩu</label>
+      <input id="login-password" name="password" type="password" [(ngModel)]="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" />
+      <p class="auth-error" role="alert" *ngIf="error()">{{ error() }}</p>
+      <button type="submit" [disabled]="busy() || !username.trim() || !password">{{ busy() ? 'Đang xác thực...' : 'Đăng nhập' }}</button>
+    </form>
+    <p class="login-foot">© 2026 SkillPath</p>
+  </section>
+</div>

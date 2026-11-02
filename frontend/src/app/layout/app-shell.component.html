@@ -1,0 +1,21 @@
+<div class="shell" *ngIf="auth.user() as currentUser">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-symbol">S</span><div><strong>SkillPath</strong><small>Talent development</small></div></div>
+    <div class="nav-group-label">ĐIỀU HƯỚNG</div>
+    <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Tổng quan</a>
+    <a class="nav-link" routerLink="/skills" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">◫</span> Danh mục kỹ năng</a>
+    <a *ngIf="auth.isAdmin()" class="nav-link" routerLink="/admin/users" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">♙</span> Quản lý tài khoản</a>
+    <div class="sidebar-bottom"><span class="env-indicator"></span><span>SkillPath<br><small>Quản lý năng lực nhân viên</small></span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">SkillPath <span>/</span> <b>{{ pageTitle() }}</b></div>
+      <div class="top-actions"><span class="version">{{ currentUser.fullName }} · {{ currentUser.role }}</span><button type="button" class="logout-btn" (click)="logout()">Đăng xuất</button><div class="avatar" aria-label="Tài khoản">{{ currentUser.username.slice(0, 2).toUpperCase() }}</div></div>
+    </header>
+    <div class="content">
+      <router-outlet></router-outlet>
+      <footer>SkillPath · Hệ thống quản lý kỹ năng và phát triển năng lực <span>© 2026 SkillPath</span></footer>
+    </div>
+  </main>
+</div>

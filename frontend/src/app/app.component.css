@@ -48,3 +48,5 @@ footer{font-size:10px;color:#a4aec0;display:flex;justify-content:space-between;m
 .danger-btn:disabled,.cancel-btn:disabled{opacity:.6;cursor:not-allowed}.form-error{border-radius:8px;padding:10px;font-size:12px}
 .confirm-modal>p{font-size:13px;color:#5c6b82;line-height:1.8}
 @media(max-width:700px){.panel-title-row{display:block}.panel-actions{justify-content:flex-start;margin-top:14px}.modal{padding:20px}}
+
+.logout-btn{background:#fff;border:1px solid #e2e5ef;border-radius:8px;padding:8px 12px;color:#5e5a9c;font-size:11px;font-weight:700;cursor:pointer}.logout-btn:hover{background:#f4f2ff}

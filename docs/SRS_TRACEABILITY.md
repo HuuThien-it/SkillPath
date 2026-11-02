@@ -28,3 +28,11 @@ API Phase 1: `/api/health` và `/api/skills`.
 - CRUD danh mục kỹ năng (thêm, sửa, xóa mềm, tìm kiếm, lọc) đã bổ sung **mã nguồn** trong bản Phase2 và cần được kiểm thử thực tế trên máy người dùng.
 - Bộ API ghi dữ liệu hiện chỉ là **demo local**, bị tắt mặc định bởi `SKILL_DEMO_WRITES_ENABLED=false`. **Chưa có JWT/RBAC** nên chưa đủ điều kiện coi là module quản trị hoàn chỉnh theo SRS.
 - Luồng Employee khai báo → Manager đánh giá → HR xác nhận, Skill Gap và lộ trình nghề nghiệp **chưa được thực hiện**.
+
+## Cập nhật giai đoạn 3 — JWT và tài khoản
+
+- FR-01: **Một phần:** đăng nhập tên tài khoản/mật khẩu, quản trị viên tạo tài khoản, lưu mật khẩu dạng BCrypt; chưa có đổi/quên mật khẩu, khóa tài khoản qua UI.
+- FR-02: **Một phần:** backend thực thi RBAC cho API danh mục và tài khoản; chưa phân quyền tất cả nghiệp vụ theo đặc tả.
+- FR-03: **Một phần:** tính năng thêm/sửa/xóa mềm danh mục và lọc trên FE; phân quyền ADMIN/HR đã được thêm ở mã nguồn, chờ chạy thử.
+- FR-04 đến FR-16: trạng thái vẫn theo bảng ban đầu; chưa triển khai nghiệp vụ tiếp theo.
+- **Chưa kiểm thử giai đoạn 3 trên máy người dùng**: cần minh chứng login thành công/sai mật khẩu, API 401/403, quyền Admin/HR/Manager/Employee.

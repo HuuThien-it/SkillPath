@@ -1,0 +1,15 @@
+<section id="overview">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> NỀN TẢNG PHÁT TRIỂN NHÂN SỰ</div>
+        <div class="hero-row"><div><h1>Quản lý năng lực <span>thông minh hơn.</span></h1><p class="lead">Quản lý danh mục kỹ năng thống nhất, làm nền tảng cho việc đánh giá và phát triển năng lực nhân viên.</p></div><span class="phase-pill">Danh mục kỹ năng</span></div>
+        <section class="status-bar" [class.down]="!dbConnected()" aria-label="Trạng thái hệ thống">
+          <div class="status-icon">{{ dbConnected() ? '✓' : '!' }}</div>
+          <div><strong>{{ dbConnected() ? 'Hệ thống đã sẵn sàng' : 'Không thể kết nối tới hệ thống' }}</strong><p>{{ dbConnected() ? 'Danh mục kỹ năng đã được tải từ cơ sở dữ liệu.' : 'Vui lòng kiểm tra kết nối máy chủ và thử tải lại.' }}</p></div>
+          <button class="refresh-button" type="button" (click)="refresh()">Tải lại <span>↻</span></button>
+        </section>
+        <div class="section-header"><div><h2>Tổng quan kỹ năng</h2><p>Thống kê danh mục hiện có</p></div></div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-heading">Tổng số kỹ năng <span class="metric-icon purple">◈</span></div><div class="metric-value">{{ skills().length }}</div><div class="metric-caption">Đang kích hoạt</div></div>
+          <div class="metric"><div class="metric-heading">Kỹ năng chuyên môn <span class="metric-icon blue">⌘</span></div><div class="metric-value">{{ technicalCount() }}</div><div class="metric-caption">Technical skills</div></div>
+          <div class="metric"><div class="metric-heading">Kỹ năng mềm <span class="metric-icon amber">✦</span></div><div class="metric-value">{{ softCount() }}</div><div class="metric-caption">Soft skills</div></div>
+        </div>
+      </section>

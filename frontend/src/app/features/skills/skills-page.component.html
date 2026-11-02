@@ -1,0 +1,46 @@
+<div class="page-heading"><h1>Danh mục kỹ năng</h1><p>Quản lý danh mục kỹ năng phục vụ đánh giá và phát triển năng lực.</p></div>
+<section id="skills" class="table-panel">
+        <div class="panel-title-row">
+          <div><h2>Thư viện kỹ năng</h2><p>Thêm, chỉnh sửa, tra cứu danh mục kỹ năng phục vụ hồ sơ năng lực.</p></div>
+          <div class="panel-actions">
+            <span class="read-only" *ngIf="!demoWritesEnabled()">Chế độ chỉ xem</span>
+            <button *ngIf="demoWritesEnabled()" type="button" class="primary-btn" (click)="openCreate()">+ Thêm kỹ năng</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><span class="search-icon">⌕</span><input aria-label="Tìm kiếm kỹ năng" placeholder="Tìm theo tên, mã hoặc mô tả..." [ngModel]="searchText()" (ngModelChange)="onSearch($event)" /></div>
+          <div class="chips"><button type="button" [class.selected]="selectedCategory() === 'ALL'" (click)="selectCategory('ALL')">Tất cả</button><button type="button" [class.selected]="selectedCategory() === 'TECHNICAL'" (click)="selectCategory('TECHNICAL')">Chuyên môn</button><button type="button" [class.selected]="selectedCategory() === 'SOFT'" (click)="selectCategory('SOFT')">Kỹ năng mềm</button></div>
+        </div>
+        <div class="success-note" role="status" *ngIf="noticeMessage()">✓ {{ noticeMessage() }} <button type="button" (click)="noticeMessage.set('')" aria-label="Đóng thông báo">×</button></div>
+        <div class="error" role="alert" *ngIf="errorMessage()">{{ errorMessage() }}</div>
+        <div class="loading" *ngIf="isLoading()">Đang tải dữ liệu kỹ năng...</div>
+        <div class="table-scroll" *ngIf="!isLoading() && !errorMessage()">
+          <table><thead><tr><th>KỸ NĂNG</th><th>MÃ</th><th>PHÂN LOẠI</th><th>MÔ TẢ</th><th *ngIf="demoWritesEnabled()">THAO TÁC</th></tr></thead>
+          <tbody><tr *ngFor="let skill of filteredSkills(); trackBy: trackSkill">
+            <td class="skill-name"><span class="skill-letter" [class.soft]="skill.category === 'SOFT'">{{ skill.name.charAt(0) }}</span><strong>{{ skill.name }}</strong></td>
+            <td class="code">{{ skill.code }}</td>
+            <td><span class="category" [class.soft]="skill.category === 'SOFT'">{{ skill.category === 'SOFT' ? 'Kỹ năng mềm' : 'Chuyên môn' }}</span></td>
+            <td class="description">{{ skill.description || '—' }}</td>
+            <td class="row-actions" *ngIf="demoWritesEnabled()"><button type="button" class="edit-btn" (click)="openEdit(skill)" [disabled]="isSaving()">Sửa</button><button type="button" class="delete-btn" (click)="askDelete(skill)" [disabled]="isSaving()">Xóa</button></td>
+          </tr></tbody></table>
+          <div class="empty" *ngIf="filteredSkills().length === 0">Không có kỹ năng khớp với bộ lọc.</div>
+        </div>
+        <div class="panel-footer">Hiển thị <b>{{ filteredSkills().length }}</b> / {{ skills().length }} kỹ năng <span>Danh mục được cập nhật từ hệ thống</span></div>
+      </section>
+<app-skill-form
+  *ngIf="formVisible()"
+  [draft]="draft"
+  [editing]="editingId() !== null"
+  [isSaving]="isSaving()"
+  [errorMessage]="formError()"
+  (cancelled)="closeForm()"
+  (saved)="submitSkill($event)">
+</app-skill-form>
+
+<div class="modal-backdrop" *ngIf="pendingDelete() as skill">
+  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal-heading"><div><h2 id="delete-title">Ngừng hoạt động kỹ năng?</h2><p>Bạn đang chọn kỹ năng <strong>{{ skill.name }}</strong> ({{ skill.code }}).</p></div></div>
+    <p>Kỹ năng sẽ được ẩn khỏi danh mục hiện tại. Dữ liệu đã lưu vẫn được giữ lại và mã kỹ năng không thể sử dụng lại.</p>
+    <div class="modal-footer"><button type="button" class="cancel-btn" [disabled]="isSaving()" (click)="cancelDelete()">Hủy</button><button type="button" class="danger-btn" [disabled]="isSaving()" (click)="deleteSkill()">{{ isSaving() ? 'Đang xử lý...' : 'Xác nhận xóa mềm' }}</button></div>
+  </div>
+</div>

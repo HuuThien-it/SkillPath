@@ -1,0 +1,14 @@
+<section class="users-panel" id="users">
+  <div class="users-title"><h2>Quản lý tài khoản</h2><p>Tạo tài khoản và phân vai trò sử dụng hệ thống.</p></div>
+  <form class="users-form" (ngSubmit)="create()">
+    <div><label for="new-user">Tên đăng nhập</label><input id="new-user" name="username" [(ngModel)]="draft.username" minlength="3" maxlength="50" required pattern="[a-zA-Z0-9._-]+" placeholder="Ví dụ: nhanvien01" /></div>
+    <div><label for="new-fullname">Họ và tên</label><input id="new-fullname" name="fullName" [(ngModel)]="draft.fullName" minlength="2" maxlength="120" required placeholder="Họ và tên nhân viên" /></div>
+    <div><label for="new-role">Vai trò</label><select id="new-role" name="role" [(ngModel)]="draft.role"><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
+    <div><label for="new-password">Mật khẩu ban đầu</label><input id="new-password" name="password" type="password" [(ngModel)]="draft.password" minlength="8" maxlength="100" required autocomplete="new-password" /></div>
+    <button type="submit" [disabled]="busy() || draft.password.length < 8 || !draft.username.trim() || !draft.fullName.trim()">{{ busy() ? 'Đang tạo...' : '+ Tạo tài khoản' }}</button>
+  </form>
+  <p class="users-success" *ngIf="notice()">{{ notice() }}</p>
+  <p class="users-error" role="alert" *ngIf="error()">{{ error() }}</p>
+  <h3>Danh sách tài khoản</h3>
+  <div class="users-table"><table><thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody><tr *ngFor="let user of users()"><td>{{ user.username }}</td><td>{{ user.fullName }}</td><td>{{ user.role }}</td><td>{{ user.active ? 'Hoạt động' : 'Ngừng hoạt động' }}</td></tr></tbody></table></div>
+</section>
