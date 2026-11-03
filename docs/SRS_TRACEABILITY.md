@@ -47,3 +47,4 @@ API Phase 1: `/api/health` và `/api/skills`.
 - FR-09: Bổ sung bảng `skill_request_reviews` lưu lịch sử quyết định theo 2 bước; chờ kiểm thử.
 - C-03: Giới hạn quyền theo **quan hệ phân công Manager → Employee trực tiếp**, chưa đủ mô hình phòng ban/nhóm đầy đủ của SRS.
 - FR-06, FR-10–16: chưa hoàn thành (giao diện Dashboard hiện tại chỉ thống kê **danh mục kỹ năng**, không phải thống kê năng lực thật).
+![alt text](image.png)
