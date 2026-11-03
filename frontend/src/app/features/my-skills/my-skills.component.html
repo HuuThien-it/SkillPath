@@ -1,0 +1,73 @@
+<section class="my-page">
+  <header class="my-heading">
+    <div>
+      <p class="my-eyebrow">HỒ SƠ NĂNG LỰC CÁ NHÂN</p>
+      <h1>Kỹ năng của tôi</h1>
+      <p>Xem kỹ năng đã được xác nhận và đề xuất cập nhật kỹ năng.</p>
+    </div>
+    <button class="my-refresh" type="button" [disabled]="loading()" (click)="reload()">Tải lại</button>
+  </header>
+
+  <div *ngIf="error()" class="my-message my-error" role="alert">{{ error() }}</div>
+  <div *ngIf="success()" class="my-message my-success" role="status">{{ success() }}</div>
+  <div *ngIf="loading()" class="my-message">Đang tải hồ sơ...</div>
+
+  <div class="my-grid">
+    <section class="my-card">
+      <h2>Kỹ năng đã xác nhận</h2>
+      <p class="my-caption">Chỉ dữ liệu được duyệt chính thức mới được tính vào hồ sơ năng lực.</p>
+      <div *ngIf="!confirmed().length && !loading()" class="my-empty">Bạn chưa có kỹ năng được xác nhận.</div>
+      <div class="my-confirmed-item" *ngFor="let skill of confirmed()">
+        <span><strong>{{ skill.skillName }}</strong><small>{{ skill.skillCode }}</small></span>
+        <b>Cấp {{ skill.level }}/5</b>
+      </div>
+    </section>
+
+    <form class="my-card" (ngSubmit)="submit()">
+      <h2>Đề xuất cập nhật kỹ năng</h2>
+      <p class="my-caption">Đề xuất sẽ ở trạng thái chờ duyệt; chưa làm thay đổi hồ sơ chính thức.</p>
+
+      <label for="my-skill-id">Kỹ năng <span>*</span></label>
+      <select id="my-skill-id" name="skillId" required [(ngModel)]="skillId">
+        <option [ngValue]="null">-- Chọn kỹ năng --</option>
+        <option *ngFor="let skill of skills()" [ngValue]="skill.id">{{ skill.name }} ({{ skill.code }})</option>
+      </select>
+      <label for="my-level">Cấp độ tự đánh giá <span>*</span></label>
+      <select id="my-level" name="selfLevel" [(ngModel)]="selfLevel">
+        <option *ngFor="let level of [1, 2, 3, 4, 5]" [ngValue]="level">Cấp {{ level }}/5</option>
+      </select>
+      <label for="my-experience">Kinh nghiệm sử dụng kỹ năng</label>
+      <textarea id="my-experience" name="experience" rows="3" maxlength="500"
+                [(ngModel)]="experience" placeholder="Mô tả dự án hoặc công việc đã thực hiện"></textarea>
+      <label for="my-evidence">Liên kết minh chứng (không bắt buộc)</label>
+      <input id="my-evidence" name="evidenceUrl" type="url" maxlength="500"
+             [(ngModel)]="evidenceUrl" placeholder="https://..." />
+      <small>Giai đoạn này chỉ nhận liên kết; upload PDF/JPG/PNG sẽ bổ sung ở giai đoạn sau.</small>
+      <button class="my-submit" type="submit" [disabled]="saving() || loading() || !skillId">
+        {{ saving() ? 'Đang gửi...' : 'Gửi đề xuất' }}
+      </button>
+    </form>
+  </div>
+
+  <section class="my-card my-history">
+    <h2>Lịch sử đề xuất của tôi</h2>
+    <div *ngIf="!requests().length && !loading()" class="my-empty">Bạn chưa gửi đề xuất nào.</div>
+    <div class="my-table-wrap" *ngIf="requests().length">
+      <table>
+        <thead><tr><th>Kỹ năng</th><th>Tự đánh giá</th><th>Manager đánh giá</th><th>Trạng thái / Nhận xét</th><th>Thời gian</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let request of requests()">
+            <td>{{ request.skillName }}</td>
+            <td>{{ request.selfLevel }}/5</td>
+            <td>{{ request.managerLevel == null ? '—' : request.managerLevel + '/5' }}</td>
+            <td><span class="my-status">{{ statusLabel(request.status) }}</span>
+              <small *ngIf="request.managerComment" class="my-review-note">Manager: {{ request.managerComment }}</small>
+              <small *ngIf="request.hrComment" class="my-review-note">HR: {{ request.hrComment }}</small>
+            </td>
+            <td>{{ request.submittedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
