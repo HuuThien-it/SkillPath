@@ -1,0 +1,54 @@
+package com.skilldevelopment.approval;
+
+import java.util.List;
+import com.skilldevelopment.auth.*;
+import com.skilldevelopment.approval.ApprovalModels.*;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/manager-assignments")
+@PreAuthorize("hasRole('ADMIN')")
+public class ManagerAssignmentController {
+    private final EmployeeManagerAssignmentRepository assignments;
+    private final UserAccountRepository users;
+
+    public ManagerAssignmentController(EmployeeManagerAssignmentRepository assignments, UserAccountRepository users) {
+        this.assignments = assignments;
+        this.users = users;
+    }
+
+    @GetMapping
+    @Transactional(readOnly = true)
+    public List<AssignmentDto> list() {
+        return assignments.findAllByOrderByEmployeeIdAsc().stream().map(AssignmentDto::from).toList();
+    }
+
+    @PutMapping("/{employeeId}")
+    @Transactional
+    public AssignmentDto assign(@PathVariable Long employeeId, @Valid @RequestBody AssignManagerRequest request,
+                                @AuthenticationPrincipal Jwt jwt) {
+        UserAccount admin = users.findByUsernameIgnoreCase(jwt.getSubject())
+                .filter(UserAccount::isActive)
+                .filter(u -> u.getRole() == UserRole.ADMIN)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền quản lý"));
+        UserAccount employee = users.findById(employeeId)
+                .filter(UserAccount::isActive)
+                .filter(u -> u.getRole() == UserRole.EMPLOYEE)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tài khoản Employee không hợp lệ"));
+        UserAccount manager = users.findById(request.managerId())
+                .filter(UserAccount::isActive)
+                .filter(u -> u.getRole() == UserRole.MANAGER)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tài khoản Manager không hợp lệ"));
+        EmployeeManagerAssignment assignment = assignments.findById(employee.getId())
+                .orElseGet(() -> new EmployeeManagerAssignment(employee, manager, admin));
+        assignment.update(manager, admin);
+        return AssignmentDto.from(assignments.saveAndFlush(assignment));
+    }
+}

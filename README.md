@@ -1,46 +1,76 @@
-# SkillPath — Hệ thống quản lý kỹ năng nhân viên và hỗ trợ lộ trình phát triển năng lực
+# SkillPath — Quản lý kỹ năng và hỗ trợ lộ trình phát triển năng lực
 
-Starter **Angular 21 + Spring Boot 4.0.9 (Java 21) + MySQL 8.0 (Workbench)**, chạy trên Windows với IntelliJ IDEA.
+**Stack:** Angular 21 · Spring Boot 4 (Java 21) · MySQL 8 · IntelliJ IDEA · GitHub Desktop.
 
-> GIAI ĐOẠN 1: chỉ có API danh mục kỹ năng (GET) và Angular tra cứu kỹ năng lấy dữ liệu thật từ MySQL. Chưa có login, JWT, người dùng, đánh giá, Skill Gap hay Roadmap. Không dùng bản này trong production.
+## Trạng thái theo giai đoạn
 
-## Hướng dẫn chạy
+| Giai đoạn | Nội dung | Trạng thái |
+| --- | --- | --- |
+| 1 | MySQL + Spring Boot API + Angular | Đã được người dùng chạy thành công |
+| 2 | Danh mục kỹ năng: thêm, sửa, xóa mềm, tìm kiếm, lọc | Đã chạy trên máy; còn cần làm khôi phục và kiểm thử đầy đủ |
+| 3 | JWT + BCrypt + RBAC 4 vai trò + Angular Router | Admin được tạo trong MySQL; cần kiểm thử đủ 4 vai trò |
+| 4 | Employee đề xuất kỹ năng Java 3/5 | Đã chạy, trạng thái `PENDING_MANAGER` trên giao diện |
+| 5 | Phân công Manager, duyệt 2 bước, lịch sử xét duyệt | Đã bổ sung source; chờ chạy script SQL và kiểm thử |
+| Tiếp theo | Phòng ban, upload file, Skill Gap, Career Roadmap | Chưa làm |
 
-Đọc **[HUONG_DAN_TUNG_BUOC.md](HUONG_DAN_TUNG_BUOC.md)**. Mỗi bước có đường dẫn/menu cụ thể cho MySQL Workbench và IntelliJ.
+**Tài liệu nâng cấp Phase 3:** [`HUONG_DAN_PHASE3_DANG_NHAP.md`](HUONG_DAN_PHASE3_DANG_NHAP.md).
 
-1. MySQL Workbench: chạy `db/01_init.sql`, kiểm tra có 8 kỹ năng.
-2. MySQL Workbench: chạy `db/02_create_app_user.sql` sau khi đặt mật khẩu riêng cho user `skill_app`.
-3. IntelliJ IDEA: Open thư mục gốc, link Maven từ `backend/pom.xml`, chọn JDK 21.
-4. Cấu hình **environment variables** `DB_USERNAME` / `DB_PASSWORD` (không viết password vào file và không đẩy GitHub).
-5. Chạy main class `com.skilldevelopment.SkillDevelopmentApplication`.
-6. Kiểm tra `http://localhost:8080/api/health` và `/api/skills`.
-7. Terminal trong IntelliJ: `cd frontend`, `npm install`, `npm start`.
-8. Mở `http://localhost:4200`.
+## Vai trò và quyền ở giai đoạn 3
 
-**API (giai đoạn 1)**
+| Vai trò | Đọc danh mục kỹ năng | Thêm/sửa/xóa mềm kỹ năng | Tạo và xem tài khoản |
+| --- | --- | --- | --- |
+| ADMIN | Có | Có | Có |
+| HR | Có | Có | Không |
+| MANAGER | Có | Không | Không |
+| EMPLOYEE | Có | Không | Không |
 
-| URL | Method | Mục đích |
-|---|---|---|
-| `/api/health` | GET | Kiểm tra MySQL từ Spring Boot (SELECT 1) |
-| `/api/skills` | GET | Đọc các kỹ năng còn hoạt động, sắp xếp theo tên |
+> Chi tiết quyền giai đoạn 5 và quy trình phê duyệt được mô tả ở `HUONG_DAN_PHASE5_MANAGER_HR.md`; trạng thái nguồn mới chưa được kiểm thử trên máy.
 
-## Cấu trúc
+## API
 
-- `backend/`: ứng dụng Spring Boot REST, Spring Data JPA, MySQL Connector/J.
-- `frontend/`: Angular standalone, HttpClient, filter kỹ năng.
-- `db/`: script MySQL 8.0 tạo dữ liệu mẫu và user read-only.
-- `docs/`: bảng đối chiếu FR trong SRS và minh chứng chấm điểm.
+| Method | Đường dẫn | Yêu cầu |
+| --- | --- | --- |
+| GET | `/api/health` | Công khai để kiểm tra local |
+| POST | `/api/auth/login` | Username + password, trả JWT |
+| GET | `/api/auth/me` | JWT |
+| GET | `/api/skills` | JWT, tất cả vai trò |
+| POST/PUT/DELETE | `/api/skills`, `/api/skills/{id}` | JWT, ADMIN hoặc HR |
+| GET/POST | `/api/users` | JWT, ADMIN |
 
-## Hướng triển khai theo SRS
+## Quy ước và bảo mật
 
-- Phase 2: FR-01/02, xác thực JWT, bcrypt, RBAC (Admin, HR, Manager, Employee).
-- Phase 3: FR-03/05/06, hồ sơ kỹ năng và chứng chỉ/minh chứng.
-- Phase 4: FR-07/08/09, Manager đánh giá → HR xác nhận → nhật ký.
-- Phase 5: FR-10/11/12, khung năng lực vị trí, Skill Gap, Roadmap.
-- Phase 6: FR-14/15, tìm nhân viên và Dashboard; các phần nâng cao sau đó.
-
-**Quy tắc nghiệp vụ SRS:** kỹ năng được nhân viên khai báo không được dùng như kỹ năng đã xác nhận cho các báo cáo/Skill Gap trước khi Manager và HR duyệt.
+- Không commit mật khẩu, JWT, `.env`, `.idea`, `frontend/node_modules/`, `backend/target/`.
+- JWT ký HS256, hạn sử dụng 2 giờ. Lưu trong `sessionStorage` chỉ phù hợp demo local; production cần cải tiến bảo mật và quản lý phiên.
+- Không có mật khẩu Admin mặc định trong mã nguồn. Tài khoản Admin được tạo từ biến môi trường một lần, password được băm BCrypt.
+- Backend chỉ bind `127.0.0.1` cho môi trường phát triển. Không mở cổng này lên Internet.
+- DB hiện có được giữ nguyên, chỉ bổ sung bảng `user_accounts` qua `db/04_auth_users.sql`.
+- Tài liệu đối chiếu ở `docs/SRS_TRACEABILITY.md`.
 
 ## GitHub
 
-Push nguyên thư mục project (không push dữ liệu production hay mật khẩu) theo hướng dẫn ở `HUONG_DAN_TUNG_BUOC.md`. Các commit phải phản ánh tính năng **đã thực hiện**, không phải tính năng dự kiến.
+Chỉ commit những chức năng đã có mã nguồn. Nên sử dụng các commit riêng cho từng giai đoạn và ảnh kiểm thử không chứa thông tin bí mật.
+
+
+## Điều hướng Angular Router (Phase 3.1)
+
+- `/login`: đăng nhập JWT.
+- `/dashboard`: tổng quan kỹ năng.
+- `/skills`: tra cứu và quản lý kỹ năng.
+- `/admin/users`: quản lý tài khoản (chỉ Admin).
+
+Xem `HUONG_DAN_ROUTING_PHASE3_1.md` để cài đặt và kiểm thử.
+
+
+## Giai đoạn 4 - Đề xuất kỹ năng cá nhân
+- `/my-skills`: hồ sơ kỹ năng cá nhân (Employee) và gửi đề xuất ở trạng thái `PENDING_MANAGER`.
+- `db/05_employee_skills.sql`: bảng `employee_skills`, `skill_update_requests`.
+- Chưa triển khai phê duyệt Manager/HR hoặc upload chứng chỉ; xem `HUONG_DAN_PHASE4_HO_SO_KY_NANG.md`.
+
+## Giai đoạn 5 — Quy trình Manager → HR (bản cập nhật cần kiểm thử)
+
+- `/approvals`: Manager đánh giá đề xuất của Employee được phân công; HR xác nhận các đề xuất đã được Manager duyệt.
+- `/admin/users`: Admin phân công một Manager trực tiếp cho mỗi Employee.
+- `db/06_approval_workflow.sql`: bảng phân công và lịch sử quyết định; chỉ cấp quyền SQL tối thiểu.
+- Khi HR xác nhận, hồ sơ `employee_skills` được tạo/cập nhật theo **cấp độ Manager đánh giá**, không phải cấp độ nhân viên tự khai báo.
+- Hướng dẫn đầy đủ: [`HUONG_DAN_PHASE5_MANAGER_HR.md`](HUONG_DAN_PHASE5_MANAGER_HR.md).
+- **Trạng thái**: mã nguồn đã được bổ sung và kiểm tra tĩnh; chờ build và kiểm thử thực tế trên máy người dùng. Chưa hỗ trợ cấu trúc phòng ban, email và upload file.
