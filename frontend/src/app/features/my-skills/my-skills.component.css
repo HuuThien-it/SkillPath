@@ -1,0 +1,17 @@
+.my-page{color:#1a2944}.my-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}
+.my-eyebrow{font-size:11px!important;color:#7166d5!important;font-weight:800;letter-spacing:1.3px!important}
+.my-heading h1{margin:6px 0 8px!important;font-size:30px!important}.my-heading p{font-size:13px;color:#76849b}
+.my-refresh{border:1px solid #dce2ee;background:#fff;color:#5047ad;padding:10px 16px;border-radius:8px;cursor:pointer}
+.my-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.my-card{background:white;border:1px solid #e2e8f1;border-radius:14px;padding:25px;margin:0;min-width:0}
+.my-card h2{font-size:19px;margin:0 0 7px;color:#23324f}.my-caption{font-size:12px;color:#7a869a;line-height:1.6;margin:0 0 20px}
+.my-card label{display:block;margin:14px 0 7px;font-size:12px;font-weight:700;color:#34425c}.my-card label span{color:#ce5757}
+.my-card select,.my-card textarea,.my-card input{display:block;width:100%;border:1px solid #dae0eb;border-radius:8px;padding:11px 12px;font:inherit;font-size:13px;color:#22344e;background:white;box-sizing:border-box}
+.my-card small{display:block;font-size:11px;line-height:1.6;color:#8a96ac;margin-top:7px}
+.my-card button.my-submit{margin-top:18px;background:#6d63da;color:#fff;border:0;border-radius:9px;padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer}.my-card button:disabled{opacity:.5;cursor:not-allowed}
+.my-confirmed-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #edf0f6;font-size:13px}
+.my-confirmed-item b{white-space:nowrap;color:#6256c6}.my-empty{background:#f8f9fc;border-radius:9px;padding:20px;color:#8692a7;font-size:12px}
+.my-message{padding:13px 18px;border-radius:9px;margin:0 0 18px;background:#edf0ff;color:#5a51bb;font-size:13px}.my-error{background:#fff0ef;color:#b3413e}.my-success{background:#ecf9ef;color:#25734e}
+.my-history{margin-top:20px}.my-table-wrap{overflow-x:auto}.my-history table{min-width:500px;width:100%;border-collapse:collapse}.my-history th{text-align:left;color:#8792a6;font-size:11px;background:#f9fafc;padding:13px}.my-history td{font-size:12px;padding:14px;border-bottom:1px solid #eef0f5}.my-status{background:#fff3dc;color:#95692b;padding:6px 9px;border-radius:6px;white-space:nowrap;font-size:11px}
+@media(max-width:880px){.my-grid{grid-template-columns:1fr}.my-heading{align-items:flex-start;flex-direction:column}}
+
+.my-review-note{display:block;line-height:1.5;font-size:11px;color:#718198;margin-top:7px;max-width:280px}

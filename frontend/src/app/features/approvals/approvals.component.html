@@ -1,0 +1,57 @@
+<section class="ap-page">
+  <header class="ap-header">
+    <div>
+      <p class="ap-label">QUY TRÌNH ĐÁNH GIÁ NĂNG LỰC</p>
+      <h1>{{ isManager ? 'Đánh giá kỹ năng nhân viên' : 'Xác nhận kỹ năng' }}</h1>
+      <p>{{ isManager ? 'Xét duyệt đề xuất của nhân viên được phân công cho bạn.'
+                    : 'Xác nhận các đề xuất đã được Manager đánh giá.' }}</p>
+    </div>
+    <button type="button" class="ap-button secondary" (click)="reload()" [disabled]="loading()">Tải lại</button>
+  </header>
+
+  <p *ngIf="error()" class="ap-message error" role="alert">{{ error() }}</p>
+  <p *ngIf="notice()" class="ap-message success" role="status">{{ notice() }}</p>
+  <div class="ap-card">
+    <div class="ap-card-heading"><h2>Danh sách chờ xử lý</h2><span>{{ pending().length }} đề xuất</span></div>
+    <div *ngIf="loading()" class="ap-empty">Đang tải danh sách...</div>
+    <div *ngIf="!loading() && !pending().length" class="ap-empty">Không có đề xuất chờ xử lý.
+      <small *ngIf="isManager">Admin cần phân công nhân viên cho bạn trước khi các đề xuất xuất hiện.</small>
+    </div>
+    <div class="ap-table-wrap" *ngIf="!loading() && pending().length">
+      <table>
+        <thead><tr><th>Nhân viên</th><th>Kỹ năng</th><th>Tự đánh giá</th><th *ngIf="!isManager">Manager đánh giá</th><th>Gửi lúc</th><th>Thao tác</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let request of pending()">
+            <td><strong>{{ request.employeeName }}</strong><small>Nhân viên #{{ request.employeeId }}</small></td>
+            <td><strong>{{ request.skillName }}</strong><small>{{ request.skillCode }}</small>
+              <small *ngIf="request.experience">{{ request.experience }}</small>
+              <a *ngIf="request.evidenceUrl" [href]="request.evidenceUrl" target="_blank" rel="noopener noreferrer">Xem minh chứng</a>
+            </td>
+            <td>{{ request.selfLevel }}/5</td>
+            <td *ngIf="!isManager">{{ request.managerLevel }}/5 <small *ngIf="request.managerComment">{{ request.managerComment }}</small></td>
+            <td>{{ request.submittedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</td>
+            <td><div class="ap-actions"><button type="button" class="ap-button primary" (click)="choose(request, true)">{{ isManager ? 'Duyệt' : 'Xác nhận' }}</button>
+              <button type="button" class="ap-button danger" (click)="choose(request, false)">Từ chối</button></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ap-overlay" *ngIf="selectedId() !== null" (click)="cancel()">
+    <form class="ap-dialog" (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+      <h2>{{ selectedApprove() ? (isManager ? 'Duyệt đánh giá kỹ năng' : 'HR xác nhận kỹ năng') : 'Từ chối đề xuất' }}</h2>
+      <p *ngIf="isManager && selectedApprove()">Chọn mức đánh giá thực tế. Mức này sẽ được HR xác nhận ở bước tiếp theo.</p>
+      <p *ngIf="!isManager && selectedApprove()">Khi xác nhận, mức Manager đánh giá sẽ được cập nhật vào hồ sơ chính thức.</p>
+      <label *ngIf="isManager && selectedApprove()" for="ap-level">Mức đánh giá của Manager</label>
+      <select *ngIf="isManager && selectedApprove()" id="ap-level" name="evaluatedLevel" [(ngModel)]="evaluatedLevel">
+        <option *ngFor="let n of [1, 2, 3, 4, 5]" [ngValue]="n">Cấp {{ n }}/5</option>
+      </select>
+      <label for="ap-comment">Nhận xét {{ selectedApprove() ? '(không bắt buộc)' : '(bắt buộc)' }}</label>
+      <textarea id="ap-comment" name="comment" [(ngModel)]="comment" rows="4" maxlength="500" placeholder="Nêu kết quả đánh giá hoặc lý do từ chối..."></textarea>
+      <div class="ap-dialog-actions"><button type="button" class="ap-button secondary" (click)="cancel()">Hủy</button>
+        <button type="submit" class="ap-button primary" [disabled]="submitting() || (!selectedApprove() && !comment.trim())">{{ submitting() ? 'Đang xử lý...' : 'Lưu quyết định' }}</button>
+      </div>
+    </form>
+  </div>
+</section>

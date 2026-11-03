@@ -34,7 +34,9 @@ export class AppShellComponent implements OnDestroy {
 
   private titleFor(path: string): string {
     if (path.startsWith('/admin/users')) return 'Quản lý tài khoản';
+    if (path.startsWith('/approvals')) return 'Xét duyệt kỹ năng';
     if (path.startsWith('/skills')) return 'Danh mục kỹ năng';
+    if (path.startsWith('/my-skills')) return 'Kỹ năng của tôi';
     return 'Tổng quan';
   }
 }

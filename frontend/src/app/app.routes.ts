@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { employeeGuard } from './core/guards/employee.guard';
+import { approvalGuard } from './core/guards/approval.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -29,6 +31,20 @@ export const routes: Routes = [
         title: 'Danh mục kỹ năng | SkillPath',
         loadComponent: () => import('./features/skills/skills-page.component')
           .then(m => m.SkillsPageComponent)
+      },
+      {
+        path: 'my-skills',
+        title: 'Kỹ năng của tôi | SkillPath',
+        canActivate: [employeeGuard],
+        loadComponent: () => import('./features/my-skills/my-skills.component')
+          .then(m => m.MySkillsComponent)
+      },
+      {
+        path: 'approvals',
+        title: 'Xét duyệt kỹ năng | SkillPath',
+        canActivate: [approvalGuard],
+        loadComponent: () => import('./features/approvals/approvals.component')
+          .then(m => m.ApprovalsComponent)
       },
       {
         path: 'admin/users',

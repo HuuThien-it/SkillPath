@@ -1,4 +1,6 @@
-# Đối chiếu SRS và code — SkillPath (Giai đoạn 1)
+# Đối chiếu SRS và code — SkillPath (theo từng giai đoạn)
+
+> Bảng đầu tiên ghi **hiện trạng Phase 1 tại thời điểm khởi tạo**, không phải tiến độ mới nhất. Xem các mục cập nhật giai đoạn bên dưới để biết chức năng đã triển khai và mức độ kiểm thử.
 
 Nguồn: tài liệu `Hệ thống quản lý lộ trình kỹ năng_SRS.docx` trong ZIP SRS của đề tài.
 
@@ -36,3 +38,12 @@ API Phase 1: `/api/health` và `/api/skills`.
 - FR-03: **Một phần:** tính năng thêm/sửa/xóa mềm danh mục và lọc trên FE; phân quyền ADMIN/HR đã được thêm ở mã nguồn, chờ chạy thử.
 - FR-04 đến FR-16: trạng thái vẫn theo bảng ban đầu; chưa triển khai nghiệp vụ tiếp theo.
 - **Chưa kiểm thử giai đoạn 3 trên máy người dùng**: cần minh chứng login thành công/sai mật khẩu, API 401/403, quyền Admin/HR/Manager/Employee.
+
+## Giai đoạn 4 và 5 — cập nhật theo module (đánh dấu sau khi kiểm thử)
+
+- FR-05: Employee tạo đề xuất kỹ năng tự đánh giá (`/my-skills`, `PENDING_MANAGER`). Người dùng đã gửi Java 3/5 và nhìn thấy yêu cầu trên giao diện.
+- FR-07: Bổ sung Manager đánh giá hoặc từ chối yêu cầu của Employee **được phân công** qua `/approvals`; chờ kiểm thử trên máy.
+- FR-08: Bổ sung HR xác nhận/từ chối sau Manager; chỉ HR xác nhận mới cập nhật `employee_skills`; chờ kiểm thử.
+- FR-09: Bổ sung bảng `skill_request_reviews` lưu lịch sử quyết định theo 2 bước; chờ kiểm thử.
+- C-03: Giới hạn quyền theo **quan hệ phân công Manager → Employee trực tiếp**, chưa đủ mô hình phòng ban/nhóm đầy đủ của SRS.
+- FR-06, FR-10–16: chưa hoàn thành (giao diện Dashboard hiện tại chỉ thống kê **danh mục kỹ năng**, không phải thống kê năng lực thật).

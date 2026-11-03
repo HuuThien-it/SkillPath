@@ -12,3 +12,25 @@
   <h3>Danh sách tài khoản</h3>
   <div class="users-table"><table><thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody><tr *ngFor="let user of users()"><td>{{ user.username }}</td><td>{{ user.fullName }}</td><td>{{ user.role }}</td><td>{{ user.active ? 'Hoạt động' : 'Ngừng hoạt động' }}</td></tr></tbody></table></div>
 </section>
+
+<section class="users-panel manager-assignments">
+  <div class="users-title"><h2>Phân công Manager cho nhân viên</h2>
+    <p>Manager chỉ được xem và đánh giá đề xuất của nhân viên được Admin phân công.</p></div>
+  <div *ngIf="!employees.length" class="assignment-empty">Chưa có tài khoản Employee hoạt động.</div>
+  <div *ngIf="!managers.length" class="assignment-empty">Hãy tạo ít nhất một tài khoản Manager trước khi phân công.</div>
+  <div class="users-table" *ngIf="employees.length && managers.length">
+    <table><thead><tr><th>Nhân viên</th><th>Manager trực tiếp</th><th>Thao tác</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let employee of employees">
+          <td>{{ employee.fullName }} <small>({{ employee.username }})</small></td>
+          <td><select [name]="'manager-' + employee.id" [ngModel]="managerDraft[employee.id] ?? null"
+                      (ngModelChange)="managerDraft[employee.id] = $event">
+              <option [ngValue]="null">-- Chọn Manager --</option>
+              <option *ngFor="let manager of managers" [ngValue]="manager.id">{{ manager.fullName }} ({{ manager.username }})</option>
+            </select></td>
+          <td><button type="button" class="assignment-save" [disabled]="assigningId() !== null || !managerDraft[employee.id]"
+                      (click)="assign(employee.id)">{{ assigningId() === employee.id ? 'Đang lưu...' : 'Lưu phân công' }}</button></td>
+        </tr>
+      </tbody></table>
+  </div>
+</section>

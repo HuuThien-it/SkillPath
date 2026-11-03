@@ -3,6 +3,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AppUser, CreateUserPayload, UserRole } from '../../core/models/auth.model';
+import { ApprovalService } from '../../core/services/approval.service';
+import { ManagerAssignment } from '../../core/models/approval.model';
 
 @Component({
   selector: 'app-user-management',
@@ -13,14 +15,49 @@ import { AppUser, CreateUserPayload, UserRole } from '../../core/models/auth.mod
 })
 export class UserManagementComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly assignmentsApi = inject(ApprovalService);
   readonly users = signal<AppUser[]>([]);
+  readonly assignments = signal<ManagerAssignment[]>([]);
+  readonly assigningId = signal<number | null>(null);
+  managerDraft: Record<number, number | null> = {};
+  get employees(): AppUser[] { return this.users().filter(u => u.active && u.role === 'EMPLOYEE'); }
+  get managers(): AppUser[] { return this.users().filter(u => u.active && u.role === 'MANAGER'); }
   readonly busy = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
   readonly roles: UserRole[] = ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'];
   draft: CreateUserPayload = this.empty();
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.load(); this.loadAssignments(); }
+
+  loadAssignments(): void {
+    this.assignmentsApi.getAssignments().subscribe({
+      next: values => {
+        this.assignments.set(values);
+        for (const value of values) this.managerDraft[value.employeeId] = value.managerId;
+      },
+      error: () => this.error.set('Không thể tải dữ liệu phân công Manager.')
+    });
+  }
+
+  assign(employeeId: number): void {
+    const managerId = this.managerDraft[employeeId];
+    if (!managerId || this.assigningId() !== null) return;
+    this.error.set('');
+    this.notice.set('');
+    this.assigningId.set(employeeId);
+    this.assignmentsApi.assignManager(employeeId, managerId).subscribe({
+      next: value => {
+        this.assigningId.set(null);
+        this.notice.set('Đã phân công ' + value.managerName + ' quản lý nhân viên.');
+        this.loadAssignments();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.assigningId.set(null);
+        this.error.set(err.error?.message || `Không thể phân công Manager (HTTP ${err.status}).`);
+      }
+    });
+  }
 
   load(): void {
     this.http.get<AppUser[]>('/api/users').subscribe({
