@@ -31,7 +31,7 @@ public class UserAdminController {
     @PutMapping("/{id}/status")
     public UserDto updateStatus(@PathVariable long id, @Valid @RequestBody UpdateAccountStatus change,
                                 @AuthenticationPrincipal Jwt token) {
-        return accountStatus.update(id, change.active(), token.getSubject());
+        return accountStatus.update(id, change.active(), token);
     }
 
     @GetMapping

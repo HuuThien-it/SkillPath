@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
     Optional<UserAccount> findByUsernameIgnoreCase(String username);
@@ -12,8 +14,11 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     Optional<UserAccount> findOneByUsernameIgnoreCase(String username);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @org.springframework.data.jpa.repository.Query("select account from UserAccount account where account.id = :id")
-    Optional<UserAccount> findLockedById(@org.springframework.data.repository.query.Param("id") long id);
+    @Query("select account from UserAccount account where account.id = :id")
+    Optional<UserAccount> findLockedById(@Param("id") long id);
+
+    @Query("select account.id from UserAccount account where lower(account.username) = lower(:username)")
+    Optional<Long> findIdByUsername(@Param("username") String username);
 
     boolean existsByUsernameIgnoreCase(String username);
     List<UserAccount> findAllByOrderByIdAsc();

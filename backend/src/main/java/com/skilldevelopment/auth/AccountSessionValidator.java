@@ -18,15 +18,19 @@ public class AccountSessionValidator implements OAuth2TokenValidator<Jwt> {
         if (username == null || username.isBlank()) {
             return invalid();
         }
+        return accounts.findByUsernameIgnoreCase(username)
+                .filter(user -> matches(user, token))
+                .map(user -> OAuth2TokenValidatorResult.success())
+                .orElseGet(AccountSessionValidator::invalid);
+    }
+
+    static boolean matches(UserAccount user, Jwt token) {
         Object version = token.getClaims().get("session_version");
         // Tokens from before the migration represent the initial session generation.
         String generation = version == null ? "0" : version.toString();
-        return accounts.findByUsernameIgnoreCase(username)
-                .filter(UserAccount::isActive)
-                .filter(user -> user.getRole().name().equals(token.getClaimAsString("role")))
-                .filter(user -> Long.toString(user.getSessionVersion()).equals(generation))
-                .map(user -> OAuth2TokenValidatorResult.success())
-                .orElseGet(AccountSessionValidator::invalid);
+        return user.isActive()
+                && user.getRole().name().equals(token.getClaimAsString("role"))
+                && Long.toString(user.getSessionVersion()).equals(generation);
     }
 
     private static OAuth2TokenValidatorResult invalid() {

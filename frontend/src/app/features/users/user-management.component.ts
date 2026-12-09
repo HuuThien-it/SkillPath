@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AppUser, CreateUserPayload, UserRole } from '../../core/models/auth.model';
+import { AuthService } from '../../core/services/auth.service';
 import { ApprovalService } from '../../core/services/approval.service';
 import { ManagerAssignment } from '../../core/models/approval.model';
 
@@ -15,6 +16,7 @@ import { ManagerAssignment } from '../../core/models/approval.model';
 })
 export class UserManagementComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  readonly auth = inject(AuthService);
   private readonly assignmentsApi = inject(ApprovalService);
   readonly users = signal<AppUser[]>([]);
   readonly assignments = signal<ManagerAssignment[]>([]);

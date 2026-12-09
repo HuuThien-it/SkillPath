@@ -30,3 +30,5 @@ Kiểm tra gửi đồng thời có thể chạy lại với `node scripts/test-
 ## FR-01 và UC-18
 
 Maven verify chạy 1 unit test và 1 integration test HTTP/H2, cả hai đều PASS. Test tích hợp kiểm tra quyền Admin/Employee, khóa đồng thời, audit, việc từ chối JWT cũ sau khóa và sau mở khóa, cùng khả năng đăng nhập lại. Angular production build PASS. Sau khi chạy migration 07 trên MySQL QA, Computer Use xác nhận Admin khóa và mở khóa tài khoản, Employee bị đưa về trang đăng nhập khi phiên cũ bị thu hồi và vào lại được bằng phiên mới. MySQL lưu hai bản ghi audit. Script gửi đề xuất đồng thời tiếp tục PASS.
+
+Bổ sung bảo vệ Admin do SRS chưa quy định tự khóa. Maven verify chạy 7 test (1 unit, 6 integration), tất cả PASS. MySQL 8 QA kiểm tra migration 06 → 07 giữ tài khoản có sẵn và hai Admin khóa chéo chỉ tạo một sự kiện khóa. Computer Use xác nhận Admin không thể bấm tự khóa và vẫn mở khóa được Admin khác. FR-01 vẫn PARTIAL vì còn thiếu sửa thông tin tài khoản.
