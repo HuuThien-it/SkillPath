@@ -5,7 +5,9 @@ import java.util.Locale;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,10 +19,19 @@ import com.skilldevelopment.auth.AuthModels.*;
 public class UserAdminController {
     private final UserAccountRepository repository;
     private final PasswordEncoder encoder;
+    private final AccountStatusService accountStatus;
 
-    public UserAdminController(UserAccountRepository repository, PasswordEncoder encoder) {
+    public UserAdminController(UserAccountRepository repository, PasswordEncoder encoder,
+                               AccountStatusService accountStatus) {
         this.repository = repository;
         this.encoder = encoder;
+        this.accountStatus = accountStatus;
+    }
+
+    @PutMapping("/{id}/status")
+    public UserDto updateStatus(@PathVariable long id, @Valid @RequestBody UpdateAccountStatus change,
+                                @AuthenticationPrincipal Jwt token) {
+        return accountStatus.update(id, change.active(), token.getSubject());
     }
 
     @GetMapping

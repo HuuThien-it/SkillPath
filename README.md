@@ -10,7 +10,7 @@ Angular cung cấp giao diện và gửi yêu cầu tới API Spring Boot. Backe
 
 Cần JDK 21 trở lên, Maven, Node.js tương thích Angular 21 (đã kiểm tra Node 24), npm và MySQL 8.
 
-1. Tạo instance MySQL phát triển hoặc QA riêng. Chạy lần lượt các tệp trong `db/` từ `01_init.sql` đến `06_approval_workflow.sql` bằng tài khoản cài đặt. Thay giá trị mẫu trong script tạo user bằng mật khẩu local và giữ giá trị đó ngoài Git.
+1. Tạo instance MySQL phát triển hoặc QA riêng. Chạy lần lượt các tệp trong `db/` từ `01_init.sql` đến `07_account_status.sql` bằng tài khoản cài đặt. Thay giá trị mẫu trong script tạo user bằng mật khẩu local và giữ giá trị đó ngoài Git.
 2. Đặt `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (ít nhất 32 byte UTF-8) trong môi trường của tiến trình backend. Nếu dùng cổng MySQL riêng, đặt `DB_HOST` và `DB_PORT`. Để tạo Admin lần đầu, đặt `SKILL_SEED_ADMIN_ENABLED=true`, `SKILL_SEED_ADMIN_USERNAME` và `SKILL_SEED_ADMIN_PASSWORD`. Tắt seed sau khi tạo tài khoản.
 3. Từ `backend/`, chạy `mvn spring-boot:run`. Kiểm tra `http://127.0.0.1:8080/api/health`.
 4. Từ `frontend/`, chạy `npm ci` và `npm start`, rồi mở `http://localhost:4200`. Angular dùng proxy local để gọi API. Xem thêm [hướng dẫn từng bước](HUONG_DAN_TUNG_BUOC.md).
@@ -18,3 +18,4 @@ Cần JDK 21 trở lên, Maven, Node.js tương thích Angular 21 (đã kiểm t
 ## Kiểm thử
 
 Chạy `mvn -B verify` trong backend và `npm run build` trong frontend. Xem [báo cáo QA](docs/TEST_REPORT.md), gồm cách chạy lại kiểm tra gửi đồng thời trên MySQL QA. Chỉ sử dụng tài khoản và dữ liệu mẫu dành riêng cho QA.
+Với database SkillPath đã có schema giai đoạn 6, áp dụng `db/07_account_status.sql` một lần trước khi khởi động backend mới. Khóa tài khoản thu hồi phiên hiện tại. Sau khi mở khóa, người dùng đăng nhập lại để nhận phiên mới.

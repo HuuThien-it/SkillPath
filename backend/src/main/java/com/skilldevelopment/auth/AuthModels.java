@@ -17,6 +17,8 @@ public final class AuthModels {
 
     public record LoginResponse(String token, String tokenType, UserDto user) { }
 
+    public record UpdateAccountStatus(@NotNull Boolean active) { }
+
     public record CreateUserRequest(
             @NotBlank @Pattern(regexp = "[a-zA-Z0-9._-]{3,50}", message = "Tên đăng nhập: 3-50 ký tự, chỉ dùng chữ, số, dấu chấm, gạch ngang hoặc gạch dưới") String username,
             @NotBlank @Size(min = 2, max = 120) String fullName,

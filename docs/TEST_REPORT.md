@@ -26,3 +26,7 @@ Kiểm tra gửi đồng thời có thể chạy lại với `node scripts/test-
 - PASS trong MySQL QA riêng. Token Employee được phát hành bằng khóa cũ trả HTTP 401 trên backend cấu hình khóa mới. Token mới trả HTTP 200. Computer Use kiểm tra redirect khi chưa đăng nhập, đăng nhập, tải lại hồ sơ Java 4/5, mở dashboard và đăng xuất.
 - PASS khi chạy lại Maven verify, Angular production build và script gửi đề xuất đồng thời. Maven báo chưa có test unit/integration, Angular còn cảnh báo ngân sách CSS 1,34 kB.
 - BLOCKED push và CI GitHub. Lịch sử các nhánh remote chứa config IntelliJ cũ. Cần phê duyệt chiến lược làm sạch lịch sử, xác minh lại rồi mới đồng bộ.
+
+## FR-01 và UC-18
+
+Maven verify chạy 1 unit test và 1 integration test HTTP/H2, cả hai đều PASS. Test tích hợp kiểm tra quyền Admin/Employee, khóa đồng thời, audit, việc từ chối JWT cũ sau khóa và sau mở khóa, cùng khả năng đăng nhập lại. Angular production build PASS. Sau khi chạy migration 07 trên MySQL QA, Computer Use xác nhận Admin khóa và mở khóa tài khoản, Employee bị đưa về trang đăng nhập khi phiên cũ bị thu hồi và vào lại được bằng phiên mới. MySQL lưu hai bản ghi audit. Script gửi đề xuất đồng thời tiếp tục PASS.

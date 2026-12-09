@@ -19,6 +19,7 @@ export class UserManagementComponent implements OnInit {
   readonly users = signal<AppUser[]>([]);
   readonly assignments = signal<ManagerAssignment[]>([]);
   readonly assigningId = signal<number | null>(null);
+  readonly updatingStatusId = signal<number | null>(null);
   managerDraft: Record<number, number | null> = {};
   get employees(): AppUser[] { return this.users().filter(u => u.active && u.role === 'EMPLOYEE'); }
   get managers(): AppUser[] { return this.users().filter(u => u.active && u.role === 'MANAGER'); }
@@ -82,6 +83,24 @@ export class UserManagementComponent implements OnInit {
         this.busy.set(false);
         this.error.set(err.status === 409 ? 'Tên đăng nhập đã tồn tại.' :
           (err.error?.message ?? err.error?.detail ?? `Không tạo được tài khoản (HTTP ${err.status}).`));
+      }
+    });
+  }
+
+  changeStatus(user: AppUser): void {
+    if (this.updatingStatusId() !== null) return;
+    this.updatingStatusId.set(user.id);
+    this.error.set('');
+    this.notice.set('');
+    this.http.put<AppUser>(`/api/users/${user.id}/status`, { active: !user.active }).subscribe({
+      next: updated => {
+        this.updatingStatusId.set(null);
+        this.users.update(users => users.map(item => item.id === updated.id ? updated : item));
+        this.notice.set(updated.active ? 'Đã mở khóa tài khoản.' : 'Đã khóa tài khoản.');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.updatingStatusId.set(null);
+        this.error.set(err.error?.detail || `Không thể cập nhật trạng thái (HTTP ${err.status}).`);
       }
     });
   }

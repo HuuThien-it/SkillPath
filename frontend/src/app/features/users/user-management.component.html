@@ -10,7 +10,9 @@
   <p class="users-success" *ngIf="notice()">{{ notice() }}</p>
   <p class="users-error" role="alert" *ngIf="error()">{{ error() }}</p>
   <h3>Danh sách tài khoản</h3>
-  <div class="users-table"><table><thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody><tr *ngFor="let user of users()"><td>{{ user.username }}</td><td>{{ user.fullName }}</td><td>{{ user.role }}</td><td>{{ user.active ? 'Hoạt động' : 'Ngừng hoạt động' }}</td></tr></tbody></table></div>
+  <div class="users-table"><table><thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody><tr *ngFor="let user of users()"><td>{{ user.username }}</td><td>{{ user.fullName }}</td><td>{{ user.role }}</td><td>{{ user.active ? 'Hoạt động' : 'Đã khóa' }}</td>
+    <td><button type="button" class="assignment-save" [disabled]="updatingStatusId() !== null"
+                (click)="changeStatus(user)">{{ user.active ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}</button></td></tr></tbody></table></div>
 </section>
 
 <section class="users-panel manager-assignments">

@@ -4,7 +4,7 @@ Nguồn chính là bản SRS đầy đủ. Mini SRS, đặc tả Use Case và ti
 
 | Requirement ID | Tên yêu cầu | Use Case | Backend | Frontend | Database | Test coverage | Trạng thái | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| FR-01 | Quản lý tài khoản | UC-01, UC-15, UC-18 | Auth, UserAdmin | Login, Users | user_accounts | UI đăng nhập, tạo tài khoản | PARTIAL | Thiếu sửa, khóa và mở khóa |
+| FR-01 | Quản lý tài khoản | UC-01, UC-15, UC-18 | Auth, UserAdmin | Login, Users | user_accounts | UI đăng nhập, tạo, khóa/mở khóa; unit và integration test hiệu lực phiên | PARTIAL | Còn thiếu sửa thông tin tài khoản |
 | FR-02 | Phân quyền theo vai trò | UC-16 | JWT, RBAC | Guards | user_accounts.role | API 401/403, route Admin | PARTIAL | Gán vai trò khi tạo, thiếu đổi vai trò và phạm vi phòng ban |
 | FR-03 | Danh mục kỹ năng | UC-13 | SkillService, SkillWriteController | Skills | skills | Build, đọc 8 kỹ năng qua UI | PARTIAL | Cần kiểm thử CRUD dưới vai trò HR và vòng đời kỹ năng |
 | FR-04 | Loại và cấp độ kỹ năng | UC-13, UC-14 | Enum, cấp 1–5 | Lựa chọn cố định | CHECK | API cấp 6 trả 400 | PARTIAL | Thiếu cấu hình của HR |

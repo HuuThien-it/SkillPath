@@ -11,6 +11,10 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<UserAccount> findOneByUsernameIgnoreCase(String username);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select account from UserAccount account where account.id = :id")
+    Optional<UserAccount> findLockedById(@org.springframework.data.repository.query.Param("id") long id);
+
     boolean existsByUsernameIgnoreCase(String username);
     List<UserAccount> findAllByOrderByIdAsc();
 }
