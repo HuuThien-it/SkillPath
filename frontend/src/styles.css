@@ -1,7 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-:root { font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif; color: #17243f; background: #f6f8fc; font-synthesis: none; }
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --sp-primary: #2459D3;
+  --sp-navy: #14243C;
+  --sp-background: #F5F7FB;
+  --sp-surface: #FFFFFF;
+  --sp-accent: #0891B2;
+  --sp-success: #059669;
+  --sp-warning: #D97706;
+  --sp-danger: #DC2626;
+  --sp-text: #1E293B;
+  --sp-muted: #52647B;
+  --sp-border: #D8E1EE;
+  font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+  color: var(--sp-text);
+  background: var(--sp-background);
+  font-synthesis: none;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-button, input { font: inherit; }
+button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
-input, button, textarea, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--sp-primary); outline-offset: 3px; }
+
+.sp-brand { display: inline-flex; align-items: center; gap: 12px; width: fit-content; color: #fff; text-decoration: none; }
+.sp-brand strong, .sp-brand small { display: block; }
+.sp-brand strong { font-size: 21px; font-weight: 800; letter-spacing: -.04em; }
+.sp-brand small { font-size: 11px; color: #bbd1f2; margin-top: 3px; }
+.sp-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--sp-primary); flex: none; }
+.sp-mark::before { content: ''; width: 23px; height: 23px; background: white; clip-path: polygon(0 100%,0 70%,32% 70%,32% 44%,64% 44%,64% 15%,100% 15%,100% 42%,89% 42%,89% 68%,56% 68%,56% 100%); }

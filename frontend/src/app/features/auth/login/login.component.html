@@ -1,16 +1,35 @@
-<div class="auth-page">
-  <section class="auth-panel">
-    <div class="auth-brand"><span>S</span><div><strong>SkillPath</strong><small>Quản lý kỹ năng và phát triển năng lực</small></div></div>
-    <h1>Đăng nhập hệ thống</h1>
-    <p class="intro">Sử dụng tài khoản được cấp bởi quản trị viên để truy cập hệ thống.</p>
-    <form (ngSubmit)="submit()">
-      <label for="login-username">Tên đăng nhập</label>
-      <input id="login-username" name="username" [(ngModel)]="username" autocomplete="username" required maxlength="50" placeholder="Nhập tên đăng nhập" />
-      <label for="login-password">Mật khẩu</label>
-      <input id="login-password" name="password" type="password" [(ngModel)]="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" />
-      <p class="auth-error" role="alert" *ngIf="error()">{{ error() }}</p>
-      <button type="submit" [disabled]="busy() || !username.trim() || !password">{{ busy() ? 'Đang xác thực...' : 'Đăng nhập' }}</button>
-    </form>
+<main class="auth-page">
+  <section class="auth-story" aria-labelledby="brand-message">
+    <a class="sp-brand" href="/" aria-label="SkillPath"><span class="sp-mark" aria-hidden="true"></span><span><strong>SkillPath</strong><small>Talent &amp; Growth</small></span></a>
+    <div class="story-body">
+      <h1 id="brand-message">Năng lực hôm nay.<br><span>Thành công ngày mai.</span></h1>
+      <div class="profile-art" aria-hidden="true">
+        <div class="art-grid"></div>
+        <div class="art-card"><div class="art-heading"><span class="art-avatar">◎</span><span>Hồ sơ năng lực</span></div>
+          <div class="art-row"><span>Kỹ năng</span><i></i></div>
+          <div class="art-row"><span>Đánh giá</span><i></i></div>
+          <div class="art-row"><span>Phát triển</span><i></i></div>
+        </div>
+        <div class="art-steps"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+  <section class="auth-panel" aria-labelledby="signin-title">
+    <div class="auth-form-wrap">
+      <h2 id="signin-title">Đăng nhập</h2>
+      <p class="intro">Sử dụng tài khoản do quản trị viên cấp để truy cập SkillPath.</p>
+      <form (ngSubmit)="submit()">
+        <label for="login-username">Tên đăng nhập</label>
+        <input id="login-username" name="username" [(ngModel)]="username" autocomplete="username" required maxlength="50" placeholder="Nhập tên đăng nhập" />
+        <label for="login-password">Mật khẩu</label>
+        <div class="password-field">
+          <input id="login-password" name="password" [type]="showPassword() ? 'text' : 'password'" [(ngModel)]="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" />
+          <button class="password-toggle" type="button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">{{ showPassword() ? 'Ẩn' : 'Hiện' }}</button>
+        </div>
+        <p class="auth-error" role="alert" *ngIf="error()">{{ error() }}</p>
+        <button class="sign-in" type="submit" [disabled]="busy() || !username.trim() || !password">{{ busy() ? 'Đang xác thực...' : 'Đăng nhập' }} <span aria-hidden="true">→</span></button>
+      </form>
+    </div>
     <p class="login-foot">© 2026 SkillPath</p>
   </section>
-</div>
+</main>

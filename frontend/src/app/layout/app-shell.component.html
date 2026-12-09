@@ -1,21 +1,27 @@
 <div class="shell" *ngIf="auth.user() as currentUser">
   <aside class="sidebar">
-    <div class="brand"><span class="brand-symbol">S</span><div><strong>SkillPath</strong><small>Talent development</small></div></div>
+    <a class="sp-brand" routerLink="/dashboard" aria-label="SkillPath"><span class="sp-mark" aria-hidden="true"></span><span><strong>SkillPath</strong><small>Talent &amp; Growth</small></span></a>
     <nav class="sidebar-nav" aria-label="Điều hướng chính">
       <div class="nav-group-label">ĐIỀU HƯỚNG</div>
-      <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Tổng quan</a>
-      <a class="nav-link" routerLink="/skills" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">◫</span> Danh mục kỹ năng</a>
-      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/my-skills" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">◎</span> Kỹ năng của tôi</a>
-      <a *ngIf="currentUser.role === 'MANAGER' || currentUser.role === 'HR'" class="nav-link" routerLink="/approvals" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">✓</span> Xét duyệt kỹ năng</a>
-      <a *ngIf="auth.isAdmin()" class="nav-link" routerLink="/admin/users" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">♙</span> Quản lý tài khoản</a>
+      <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">▦</span> Tổng quan</a>
+      <a class="nav-link" routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">◫</span> Danh mục kỹ năng</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/my-skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">◎</span> Kỹ năng của tôi</a>
+      <a *ngIf="currentUser.role === 'MANAGER' || currentUser.role === 'HR'" class="nav-link" routerLink="/approvals" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">✓</span> Xét duyệt kỹ năng</a>
+      <a *ngIf="auth.isAdmin()" class="nav-link" routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">♙</span> Quản lý tài khoản</a>
     </nav>
-    <div class="sidebar-bottom"><span class="env-indicator"></span><span>SkillPath<br><small>Quản lý năng lực nhân viên</small></span></div>
   </aside>
 
   <main class="main">
     <header class="topbar">
-      <div class="crumb">SkillPath <span>/</span> <b>{{ pageTitle() }}</b></div>
-      <div class="top-actions"><span class="version">{{ currentUser.fullName }} · {{ currentUser.role }}</span><button type="button" class="logout-btn" (click)="logout()">Đăng xuất</button><div class="avatar" aria-label="Tài khoản">{{ currentUser.username.slice(0, 2).toUpperCase() }}</div></div>
+      <nav class="crumb" aria-label="Đường dẫn"><a routerLink="/dashboard">SkillPath</a><span aria-hidden="true">/</span><b aria-current="page">{{ pageTitle() }}</b></nav>
+      <details class="sp-account">
+        <summary><span class="avatar" aria-hidden="true">{{ currentUser.username.slice(0, 2).toUpperCase() }}</span><span class="sp-account-name">{{ currentUser.fullName }}</span><span aria-hidden="true">⌄</span><span class="sp-account-label">Tài khoản</span></summary>
+        <div class="sp-account-panel">
+          <strong>{{ currentUser.fullName }}</strong>
+          <small>{{ currentUser.role }}</small>
+          <button type="button" class="logout-btn" (click)="logout()">Đăng xuất</button>
+        </div>
+      </details>
     </header>
     <div class="content">
       <router-outlet></router-outlet>

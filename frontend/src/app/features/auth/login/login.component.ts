@@ -19,6 +19,7 @@ export class LoginComponent {
 
   username = '';
   password = '';
+  readonly showPassword = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
 
@@ -29,6 +30,7 @@ export class LoginComponent {
     this.auth.login(this.username.trim(), this.password).subscribe({
       next: () => {
         this.password = '';
+        this.showPassword.set(false);
         this.busy.set(false);
         const target = this.route.snapshot.queryParamMap.get('returnUrl');
         // Prevent protocol-relative or backslash-based redirect destinations.
