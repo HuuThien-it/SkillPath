@@ -1,12 +1,14 @@
 <div class="shell" *ngIf="auth.user() as currentUser">
   <aside class="sidebar">
     <div class="brand"><span class="brand-symbol">S</span><div><strong>SkillPath</strong><small>Talent development</small></div></div>
-    <div class="nav-group-label">ĐIỀU HƯỚNG</div>
-    <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Tổng quan</a>
-    <a class="nav-link" routerLink="/skills" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">◫</span> Danh mục kỹ năng</a>
-    <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/my-skills" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">◎</span> Kỹ năng của tôi</a>
-    <a *ngIf="currentUser.role === 'MANAGER' || currentUser.role === 'HR'" class="nav-link" routerLink="/approvals" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">✓</span> Xét duyệt kỹ năng</a>
-    <a *ngIf="auth.isAdmin()" class="nav-link" routerLink="/admin/users" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">♙</span> Quản lý tài khoản</a>
+    <nav class="sidebar-nav" aria-label="Điều hướng chính">
+      <div class="nav-group-label">ĐIỀU HƯỚNG</div>
+      <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Tổng quan</a>
+      <a class="nav-link" routerLink="/skills" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">◫</span> Danh mục kỹ năng</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/my-skills" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">◎</span> Kỹ năng của tôi</a>
+      <a *ngIf="currentUser.role === 'MANAGER' || currentUser.role === 'HR'" class="nav-link" routerLink="/approvals" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">✓</span> Xét duyệt kỹ năng</a>
+      <a *ngIf="auth.isAdmin()" class="nav-link" routerLink="/admin/users" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">♙</span> Quản lý tài khoản</a>
+    </nav>
     <div class="sidebar-bottom"><span class="env-indicator"></span><span>SkillPath<br><small>Quản lý năng lực nhân viên</small></span></div>
   </aside>
 
