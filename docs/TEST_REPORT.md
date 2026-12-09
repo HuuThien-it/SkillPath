@@ -19,3 +19,10 @@ Checkpoint 09-12-2026 trên repo `F:/6DeTai/SkillPath`, baseline a269984. Dùng 
 | CI GitHub | Workflow có trong nhánh local | BLOCKED. Chờ xử lý credential trước push |
 
 Kiểm tra gửi đồng thời có thể chạy lại với `node scripts/test-concurrent-skill-requests.mjs`. Đặt `SKILLPATH_QA_URL` là URL loopback của frontend proxy hoặc backend, `SKILLPATH_QA_USERNAME`, `SKILLPATH_QA_PASSWORD`, và `SKILLPATH_QA_SKILL_CODE` là mã kỹ năng đang hoạt động chưa có yêu cầu mở của Employee QA. Script tạo một đề xuất QA.
+
+## Kiểm tra sau khi luân chuyển thông tin xác thực
+
+- PASS MySQL 8.0.46 chấp nhận mật khẩu mới của tài khoản SkillPath và từ chối mật khẩu cũ. Backend khởi động với MySQL SkillPath local và trả CONNECTED, với chế độ bootstrap Admin tắt.
+- PASS trong MySQL QA riêng. Token Employee được phát hành bằng khóa cũ trả HTTP 401 trên backend cấu hình khóa mới. Token mới trả HTTP 200. Computer Use kiểm tra redirect khi chưa đăng nhập, đăng nhập, tải lại hồ sơ Java 4/5, mở dashboard và đăng xuất.
+- PASS khi chạy lại Maven verify, Angular production build và script gửi đề xuất đồng thời. Maven báo chưa có test unit/integration, Angular còn cảnh báo ngân sách CSS 1,34 kB.
+- BLOCKED push và CI GitHub. Lịch sử các nhánh remote chứa config IntelliJ cũ. Cần phê duyệt chiến lược làm sạch lịch sử, xác minh lại rồi mới đồng bộ.
