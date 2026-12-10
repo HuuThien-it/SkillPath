@@ -26,11 +26,12 @@ export class ForgotPasswordComponent {
   showPassword = false;
   showConfirmPassword = false;
   private resetToken = '';
+  private otpComposition: string | null = null;
 
   get conditions(): { text: string; ok: boolean }[] {
     const p = this.newPassword;
     return [
-      { text: 'Từ 8 đến 100 ký tự', ok: p.length >= 8 && p.length <= 100 },
+      { text: 'Tối thiểu 8 ký tự và tối đa 72 byte UTF-8', ok: p.length >= 8 && new TextEncoder().encode(p).length <= 72 },
       { text: 'Có ít nhất một chữ hoa (A-Z)', ok: /[A-Z]/.test(p) },
       { text: 'Có ít nhất một chữ thường (a-z)', ok: /[a-z]/.test(p) },
       { text: 'Có ít nhất một chữ số (0-9)', ok: /[0-9]/.test(p) },
@@ -44,42 +45,54 @@ export class ForgotPasswordComponent {
 
   sendCode(): void {
     if (this.busy() || !this.validEmail()) return;
-    this.request('/api/auth/password/forgot', { email: this.email.trim() }, () => {
+    this.request('/api/auth/password/forgot', { email: this.email.trim() }, response => {
+      this.resetToken = '';
+      this.newPassword = '';
+      this.confirmPassword = '';
+      this.otpComposition = null;
       this.otp = '';
       this.step.set('otp');
-      this.notice.set('OTP đã gửi đến email của bạn. Mã có hiệu lực 5 phút.');
+      this.notice.set(response.message);
     });
   }
 
-  // SKILLPATH_OTP_IME_ERROR_FIX_V2
-  // Track actual input events instead of buffered ngModel changes during Vietnamese IME composition.
   get otpReady(): boolean {
-    return /^[0-9]{6}$/.test(this.otp);
+    return /^[0-9]{6}$/.test(this.otpComposition ?? this.otp);
+  }
+
+  onOtpCompositionStart(): void {
+    this.otpComposition = '';
   }
 
   onOtpInput(event: Event): void {
     const field = event.target as HTMLInputElement;
+    if (event.type !== 'compositionend' && (this.otpComposition !== null || (event as InputEvent).isComposing)) {
+      // Telex can keep six ASCII digits in composition until the user leaves the field.
+      this.otpComposition = field.value;
+      return;
+    }
+    this.otpComposition = null;
     const cleaned = field.value.normalize('NFKC').replace(/[^0-9]/g, '').slice(0, 6);
     this.otp = cleaned;
-    const composing = event.type !== 'compositionend' &&
-      !!(event as InputEvent).isComposing;
-    if (!composing && field.value !== cleaned) {
+    if (field.value !== cleaned) {
       field.value = cleaned;
     }
-    if (this.error() === 'Bạn đã nhập sai OTP' ||
+    if (this.error() === 'Bạn đã nhập sai mã OTP' ||
         this.error() === 'Vui lòng nhập đúng mã OTP gồm 6 chữ số.') {
       this.error.set('');
     }
   }
 
   verifyCode(): void {
-    if (this.busy() || !this.validEmail() || !/^[0-9]{6}$/.test(this.otp)) {
+    if (this.busy() || !this.validEmail()) return;
+    if (!this.otpReady) {
       this.error.set('Vui lòng nhập đúng mã OTP gồm 6 chữ số.');
       return;
     }
     this.request<{ resetToken: string; message: string }>('/api/auth/password/verify',
-      { email: this.email.trim(), otp: this.otp }, response => {
+      { email: this.email.trim(), otp: this.otpComposition ?? this.otp }, response => {
         this.resetToken = response.resetToken;
+        this.otpComposition = null;
         this.otp = '';
         this.step.set('password');
         this.notice.set('Xác minh thành công. Hãy đặt mật khẩu mới trong 10 phút.');
@@ -130,40 +143,15 @@ export class ForgotPasswordComponent {
       next: (response) => { this.busy.set(false); onSuccess(response); },
       error: (err: HttpErrorResponse) => {
         this.busy.set(false);
-        // SKILLPATH_OTP_REAL_ERROR_FIX_V3
-        // Only report "wrong OTP" when the backend confirms that outcome.
-        const apiMessage = typeof err.error?.message === 'string' ? err.error.message
+        const message = typeof err.error?.message === 'string' ? err.error.message
           : typeof err.error?.detail === 'string' ? err.error.detail : '';
-        if (endpoint.startsWith('/api/auth/password/') && err.status === 404) {
-          this.error.set('Tài khoản không hợp lệ');
-          return;
-        }
-        if (endpoint.endsWith('/verify') && (err.status === 422 ||
-            (err.status === 400 && /(?:Mã OTP không đúng|Bạn đã nhập sai OTP)/i.test(apiMessage)))) {
-          this.error.set('Bạn đã nhập sai OTP');
-          return;
-        }
-        if (endpoint.startsWith('/api/auth/password/') && err.status === 401) {
-          this.error.set('Yêu cầu chưa được xác thực. Vui lòng thử lại hoặc liên hệ quản trị viên.');
-          return;
-        }
-        const detail = typeof err.error?.detail === 'string' ? err.error.detail
-          : typeof err.error?.message === 'string' ? err.error.message : '';
-        if (err.status === 401) {
-          this.error.set('API Quên mật khẩu đang yêu cầu đăng nhập (HTTP 401). Hãy khởi động lại Spring Boot để cập nhật quyền truy cập.');
-        } else if (err.status === 404) {
-          this.error.set('Tài khoản không hợp lệ');
-        } else if (endpoint.endsWith('/verify') && (err.status === 422 ||
-          (err.status === 400 && /(?:Mã OTP không đúng|Bạn đã nhập sai OTP)/i.test(detail)))) {
-          this.error.set('Bạn đã nhập sai OTP');
-        } else if (err.status === 429) {
-          this.error.set(detail || 'Quá nhiều yêu cầu. Vui lòng thử lại sau.');
-        } else if (err.status === 503) {
-          this.error.set('Chưa cấu hình dịch vụ gửi email OTP. Liên hệ quản trị viên.');
-        } else if (err.status === 0) {
-          this.error.set('Không kết nối được Spring Boot. Kiểm tra backend cổng 8080.');
+        if (err.status === 0) {
+          this.error.set('Không kết nối được dịch vụ. Vui lòng thử lại.');
+        } else if (err.status >= 500) {
+          this.error.set(err.status === 503 && message
+            ? message : 'Dịch vụ khôi phục mật khẩu đang gián đoạn. Vui lòng thử lại sau.');
         } else {
-          this.error.set(detail || 'Không thể xử lý yêu cầu. Vui lòng thử lại.');
+          this.error.set(message || 'Không thể xử lý yêu cầu. Vui lòng thử lại.');
         }
       }
     });

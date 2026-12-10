@@ -25,7 +25,6 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,6 +38,11 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/auth/password")
 public class PasswordResetController {
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String DELIVERY_MESSAGE =
+            "Nếu email đủ điều kiện và chưa vượt giới hạn gửi, SkillPath sẽ gửi mã OTP trong vài phút.";
+    private static final String INVALID_OTP = "Mã OTP không tồn tại hoặc đã hết hạn. Hãy yêu cầu mã mới.";
+    private static final String INVALID_RESET =
+            "Phiên đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Hãy yêu cầu mã OTP mới.";
     private static final int OTP_TTL_MINUTES = 5;
     private static final int RESET_TTL_MINUTES = 10;
     private static final int MAX_WRONG_CODES = 5;
@@ -64,33 +68,32 @@ public class PasswordResetController {
         this.hmacKey = signingSecret.getBytes(StandardCharsets.UTF_8);
     }
 
-    public record EmailInput(@NotBlank @Email @Size(max = 160) String email) { }
-    public record CodeInput(@NotBlank @Email @Size(max = 160) String email,
+    public record EmailInput(@NotBlank(message = "Nhập địa chỉ email hợp lệ.") @Email(message = "Nhập địa chỉ email hợp lệ.") @Size(max = 160, message = "Email dài tối đa 160 ký tự.") String email) { }
+    public record CodeInput(@NotBlank(message = "Nhập địa chỉ email hợp lệ.") @Email(message = "Nhập địa chỉ email hợp lệ.") @Size(max = 160, message = "Email dài tối đa 160 ký tự.") String email,
                             @NotBlank String otp) { }
-    public record ResetInput(@NotBlank @Email @Size(max = 160) String email,
+    public record ResetInput(@NotBlank(message = "Nhập địa chỉ email hợp lệ.") @Email(message = "Nhập địa chỉ email hợp lệ.") @Size(max = 160, message = "Email dài tối đa 160 ký tự.") String email,
                              @NotBlank String resetToken, @NotBlank String newPassword) { }
     public record Message(String message) { }
     public record Verified(String resetToken, String message) { }
-    private record Account(long id, String passwordHash) { }
+    private record Account(long id, String passwordHash, long sessionVersion, String email) { }
     private record Stored(String otpHash, Timestamp expiresAt, int wrongAttempts,
                           Timestamp verifiedAt, String tokenHash, Timestamp tokenExpiresAt,
                           Timestamp sentAt, Timestamp windowStarted, int sentCount) { }
     private record RateCounter(long windowStarted, int count) { }
 
     @PostMapping("/forgot")
-    @Transactional(noRollbackFor = ResponseStatusException.class)
+    @Transactional
     public Message forgot(@Valid @RequestBody EmailInput input, HttpServletRequest http) {
         String email = normalize(input.email());
         if (mailFrom.isBlank()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Chưa cấu hình email gửi OTP (MAIL_USERNAME / MAIL_APP_PASSWORD). Liên hệ quản trị viên.");
+                    "Dịch vụ gửi OTP đang gián đoạn. Vui lòng thử lại sau.");
         }
         guardIp(http.getRemoteAddr());
         // FOR UPDATE serializes code issuance with verification and reset for this account.
         Account account = accountFor(email);
         if (account == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "Email không tồn tại trong dữ liệu SkillPath hoặc tài khoản đã bị khóa.");
+            return new Message(DELIVERY_MESSAGE);
         }
         Instant now = Instant.now();
         Stored prev = storedFor(account.id());
@@ -99,8 +102,7 @@ public class PasswordResetController {
         if (prev != null) {
             if (prev.sentAt() != null && Duration.between(prev.sentAt().toInstant(), now)
                     .compareTo(RESEND_COOLDOWN) < 0) {
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
-                        "Vui lòng chờ ít nhất 60 giây trước khi yêu cầu OTP mới.");
+                return new Message(DELIVERY_MESSAGE);
             }
             if (prev.windowStarted() != null && Duration.between(prev.windowStarted().toInstant(), now)
                     .compareTo(Duration.ofHours(1)) < 0) {
@@ -109,11 +111,10 @@ public class PasswordResetController {
             }
         }
         if (count > MAX_PER_HOUR) {
-            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
-                    "Đã vượt quá 5 lần gửi OTP trong một giờ. Vui lòng thử lại sau.");
+            return new Message(DELIVERY_MESSAGE);
         }
         String otp = String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
-        String hash = sign("otp:" + account.id() + ":" + email + ":" + otp);
+        String hash = sign(account, "otp", otp);
         jdbc.update("""
                 INSERT INTO password_reset_requests
                 (user_id, email, otp_hash, expires_at, wrong_attempts,
@@ -127,7 +128,7 @@ public class PasswordResetController {
                 Timestamp.from(now), windowStart, count);
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(mailFrom);
-        message.setTo(email);
+        message.setTo(account.email());
         message.setSubject("SkillPath - Ma OTP dat lai mat khau");
         message.setText("Ma OTP SkillPath cua ban: " + otp + "\nMa co hieu luc 5 phut. "
                 + "Khong chia se ma nay cho bat ky ai.\nNeu ban khong yeu cau, hay bo qua email nay.");
@@ -135,11 +136,10 @@ public class PasswordResetController {
             mailer.send(message);
         } catch (MailException ex) {
             // Never log credential/OTP; rollback the challenge if mail failed.
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Không gửi được OTP. Kiểm tra tài khoản Gmail gửi và App Password.");
+                    "Dịch vụ gửi OTP đang gián đoạn. Vui lòng thử lại sau.");
         }
-        return new Message("Đã gửi mã OTP 6 chữ số tới email trong hồ sơ. Mã có hiệu lực 5 phút.");
+        return new Message(DELIVERY_MESSAGE);
     }
 
     @PostMapping("/verify")
@@ -147,20 +147,23 @@ public class PasswordResetController {
     public Verified verify(@Valid @RequestBody CodeInput input) {
         String email = normalize(input.email());
         Account account = accountFor(email);
-        if (account == null) throw missing();
-        Stored current = storedFor(account.id());
+        Stored current = account == null ? null : storedFor(account.id());
         if (current == null || current.otpHash() == null || current.expiresAt() == null
                 || !current.expiresAt().toInstant().isAfter(Instant.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mã OTP không tồn tại hoặc đã hết hạn. Hãy yêu cầu mã mới.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, INVALID_OTP);
         }
         if (current.wrongAttempts() >= MAX_WRONG_CODES) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "Đã nhập sai OTP 5 lần. Hãy yêu cầu mã mới sau thời gian chờ.");
         }
         boolean digits = input.otp().matches("[0-9]{6}");
-        boolean matched = digits && equalsHex(current.otpHash(), sign("otp:" + account.id() + ":" + email + ":" + input.otp()));
+        boolean matched = digits && matchesHash(current.otpHash(), sign(account, "otp", input.otp()));
         if (!matched) {
             jdbc.update("UPDATE password_reset_requests SET wrong_attempts=wrong_attempts+1 WHERE user_id=?", account.id());
+            if (current.wrongAttempts() + 1 == MAX_WRONG_CODES) {
+                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                        "Đã nhập sai OTP 5 lần. Hãy yêu cầu mã mới sau thời gian chờ.");
+            }
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                     "Bạn đã nhập sai mã OTP");
         }
@@ -171,7 +174,7 @@ public class PasswordResetController {
         jdbc.update("""
                 UPDATE password_reset_requests SET otp_hash=NULL, verified_at=?, token_hash=?, token_expires_at=?
                 WHERE user_id=?
-                """, Timestamp.from(now), sign("reset:" + account.id() + ":" + email + ":" + resetToken),
+                """, Timestamp.from(now), sign(account, "reset", resetToken),
                 Timestamp.from(now.plus(Duration.ofMinutes(RESET_TTL_MINUTES))), account.id());
         return new Verified(resetToken, "OTP hợp lệ. Bạn có 10 phút để đặt mật khẩu mới.");
     }
@@ -182,27 +185,33 @@ public class PasswordResetController {
         String email = normalize(input.email());
         validatePassword(input.newPassword());
         Account account = accountFor(email);
-        if (account == null) throw missing();
-        Stored current = storedFor(account.id());
+        Stored current = account == null ? null : storedFor(account.id());
         if (current == null || current.verifiedAt() == null || current.tokenHash() == null
                 || current.tokenExpiresAt() == null || !current.tokenExpiresAt().toInstant().isAfter(Instant.now())
-                || !equalsHex(current.tokenHash(), sign("reset:" + account.id() + ":" + email + ":" + input.resetToken()))) {
+                || !matchesHash(current.tokenHash(), sign(account, "reset", input.resetToken()))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Phiên đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Hãy xác minh OTP lại.");
+                    INVALID_RESET);
         }
         if (encoder.matches(input.newPassword(), account.passwordHash())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Mật khẩu mới phải khác mật khẩu hiện tại.");
         }
-        jdbc.update("UPDATE user_accounts SET password_hash=? WHERE id=? AND active=1",
-                encoder.encode(input.newPassword()), account.id());
-        jdbc.update("DELETE FROM password_reset_requests WHERE user_id=?", account.id());
+        jdbc.update("""
+                UPDATE user_accounts SET password_hash=?, session_version=session_version+1 WHERE id=? AND active=1
+                """, encoder.encode(input.newPassword()), account.id());
+        // Consume reset credentials while retaining the account's resend limits.
+        jdbc.update("""
+                UPDATE password_reset_requests SET otp_hash=NULL, verified_at=NULL, token_hash=NULL, token_expires_at=NULL
+                WHERE user_id=?
+                """, account.id());
         return new Message("Đổi mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.");
     }
 
     private void validatePassword(String value) {
         if (value == null || value.length() < 8 || value.length() > 100)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu phải từ 8 đến 100 ký tự.");
+        if (value.getBytes(StandardCharsets.UTF_8).length > 72)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu dài tối đa 72 byte UTF-8.");
         if (!value.matches("(?s).*[A-Z].*"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu phải có ít nhất một chữ hoa (A-Z).");
         if (!value.matches("(?s).*[a-z].*"))
@@ -215,12 +224,12 @@ public class PasswordResetController {
 
     private Account accountFor(String email) {
         List<Account> a = jdbc.query("""
-                SELECT u.id, u.password_hash FROM user_accounts u
+                SELECT u.id, u.password_hash, u.session_version, p.email FROM user_accounts u
                 JOIN user_profiles p ON p.user_id=u.id
                 WHERE LOWER(TRIM(p.email))=? AND u.active=1 FOR UPDATE
-                """, (rs, i) -> new Account(rs.getLong(1), rs.getString(2)), email);
-        if (a.size() > 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "Email xuất hiện ở nhiều hồ sơ. Liên hệ Admin.");
-        return a.isEmpty() ? null : a.get(0);
+                """, (rs, i) -> new Account(rs.getLong(1), rs.getString(2), rs.getLong(3), rs.getString(4).trim()),
+                email).stream().filter(account -> normalize(account.email()).equals(email)).toList();
+        return a.size() == 1 ? a.getFirst() : null;
     }
     private Stored storedFor(long userId) {
         List<Stored> r = jdbc.query("""
@@ -232,19 +241,17 @@ public class PasswordResetController {
                         rs.getTimestamp(7), rs.getTimestamp(8), rs.getInt(9)), userId);
         return r.isEmpty() ? null : r.get(0);
     }
-    private String sign(String input) {
+    private String sign(Account account, String purpose, String value) {
+        String input = purpose + ":" + account.id() + ":" + account.sessionVersion()
+                + ":" + normalize(account.email()) + ":" + value;
         try {
             Mac m = Mac.getInstance("HmacSHA256");
             m.init(new SecretKeySpec(hmacKey, "HmacSHA256"));
             return Base64.getUrlEncoder().withoutPadding().encodeToString(m.doFinal(input.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) { throw new IllegalStateException("HMAC unavailable", e); }
     }
-    private boolean equalsHex(String a, String b) {
+    private boolean matchesHash(String a, String b) {
         return MessageDigest.isEqual(a.getBytes(StandardCharsets.US_ASCII), b.getBytes(StandardCharsets.US_ASCII));
-    }
-    private ResponseStatusException missing() {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND,
-                "Email không tồn tại trong dữ liệu SkillPath hoặc tài khoản đã bị khóa.");
     }
     private void guardIp(String ip) {
         String key = ip == null ? "unknown" : ip;
