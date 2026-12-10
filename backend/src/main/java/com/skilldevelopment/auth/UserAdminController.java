@@ -1,5 +1,8 @@
 package com.skilldevelopment.auth;
 
+import com.skilldevelopment.admin.AdminActivityRecorder;
+import static com.skilldevelopment.admin.AdminActivityRecorder.AccountAction.*;
+
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
@@ -31,14 +34,17 @@ public class UserAdminController {
     private final AccountStatusService accountStatus;
     private final AdminAccounts adminAccounts;
     private final JdbcTemplate jdbc;
+    private final AdminActivityRecorder activity;
 
     public UserAdminController(UserAccountRepository repository, PasswordEncoder encoder,
-                               AccountStatusService accountStatus, AdminAccounts adminAccounts, JdbcTemplate jdbc) {
+                               AccountStatusService accountStatus, AdminAccounts adminAccounts, JdbcTemplate jdbc,
+                               AdminActivityRecorder activity) {
         this.repository = repository;
         this.encoder = encoder;
         this.accountStatus = accountStatus;
         this.adminAccounts = adminAccounts;
         this.jdbc = jdbc;
+        this.activity = activity;
     }
 
     @GetMapping
@@ -78,14 +84,16 @@ public class UserAdminController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu vượt quá 72 byte UTF-8");
         }
         String passwordHash = encoder.encode(request.password());
-        adminAccounts.lock(token);
+        UserAccount actor = adminAccounts.lock(token).actor();
         if (repository.existsByUsernameIgnoreCase(username)) throw duplicateUsername();
         UserAccount user = new UserAccount(username, passwordHash, request.fullName().strip(), request.role());
         try {
-            return AdminUserDto.from(repository.saveAndFlush(user));
+            repository.saveAndFlush(user);
         } catch (DataIntegrityViolationException exception) {
             throw duplicateUsername();
         }
+        activity.account(ACCOUNT_CREATED, actor, user, null, user.getFullName() + " · " + user.getRole().name());
+        return AdminUserDto.from(user);
     }
 
     @PutMapping("/{id}")
@@ -94,7 +102,11 @@ public class UserAdminController {
                                @AuthenticationPrincipal Jwt token) {
         var locked = adminAccounts.lock(token, id);
         UserAccount target = locked.require(id);
-        target.rename(change.fullName().strip());
+        String previous = target.getFullName();
+        if (!previous.equals(change.fullName())) {
+            target.rename(change.fullName());
+            activity.account(ACCOUNT_UPDATED, locked.actor(), target, previous, target.getFullName());
+        }
         return AdminUserDto.from(target);
     }
 
@@ -122,6 +134,20 @@ public class UserAdminController {
                     """, locked.actor().getId(), id, previous.name(), change.role().name());
         }
         return AdminUserDto.from(target);
+    }
+
+    @PostMapping("/{id}/sessions/revoke")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void revokeSessions(@PathVariable long id, @AuthenticationPrincipal Jwt token) {
+        var locked = adminAccounts.lock(token, id);
+        UserAccount target = locked.require(id);
+        if (locked.actor().getId().equals(target.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Không thể thu hồi phiên của chính tài khoản Admin đang thao tác");
+        }
+        long previous = target.getSessionVersion();
+        long generation = target.revokeSessions();
+        activity.account(SESSIONS_REVOKED, locked.actor(), target, Long.toString(previous), Long.toString(generation));
     }
 
     private ResponseStatusException duplicateUsername() {

@@ -82,7 +82,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/skills/**").hasAnyRole("ADMIN", "HR")
                         .requestMatchers(HttpMethod.PUT, "/api/skills/**").hasAnyRole("ADMIN", "HR")
                         .requestMatchers(HttpMethod.DELETE, "/api/skills/**").hasAnyRole("ADMIN", "HR")
-                        .requestMatchers("/api/users/**", "/api/departments/**", "/api/manager-assignments/**")
+                        .requestMatchers("/api/users/**", "/api/departments/**", "/api/manager-assignments/**", "/api/admin/**")
                             .hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))

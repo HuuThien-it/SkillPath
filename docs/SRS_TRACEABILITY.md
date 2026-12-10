@@ -84,3 +84,13 @@ Backend và frontend được build lại, không đổi trạng thái SRS ở c
 SRS đầy đủ, Mini SRS và tài liệu tiêu chí chấp nhận thống nhất về FR-01, FR-02 và phạm vi Manager theo phòng ban hoặc nhóm. Quy tắc nhóm cho tài khoản chưa xếp phòng giữ quyền phân công trực tiếp khi nâng cấp dữ liệu. Phần tổng hợp Dashboard theo từng phòng ban của AC-13 thuộc nghiệm thu Dashboard. Bản ADMIN này dùng phòng ban để giới hạn phạm vi Manager.
 
 Áp dụng `db/16_admin_management.sql` một lần sau các migration hiện hành trước khi chạy backend mới. Cột phòng ban để trống cho tài khoản hiện hữu. Migration giữ nguyên tài khoản, phân công và lịch sử xét duyệt. Kết quả kiểm thử được báo cáo theo môi trường QA.
+
+## SkillPath ADMIN V2.2
+
+| Yêu cầu | Nghiệp vụ triển khai |
+|---|---|
+| FR-15, UC-12, AC-13, C-03 | Dashboard quản trị hiển thị thống kê tài khoản, phòng ban và phân công. Dashboard HR và Manager bổ sung thống kê năng lực theo phòng ban trong phạm vi hiện tại. Chỉ hồ sơ đã xác nhận được tính vào kỹ năng và Skill Gap. Hàng chờ Manager và HR hiển thị riêng. |
+| FR-01, FR-02, UC-15, UC-16, NFR-06 | Nhật ký ADMIN tổng hợp lịch sử tài khoản, phòng ban và phân công trên một API chỉ đọc. Ghi người thực hiện, đối tượng, thời gian và giá trị trước/sau. Các bản ghi V2.1 được giữ ở bảng gốc. Những sự kiện trước đây chưa được ghi, chẳng hạn tạo tài khoản và đổi Manager, bắt đầu có lịch sử từ V2.2. |
+| FR-02, NFR-01, NFR-02 | ADMIN có thể thu hồi toàn bộ JWT của tài khoản khác sau xác nhận. Backend tăng `session_version` và lưu sự kiện trong cùng giao dịch. |
+
+SRS đầy đủ nêu AC-13 theo phòng ban. Mini SRS và tài liệu tiêu chí chấp nhận cùng yêu cầu số liệu kỹ năng, Skill Gap, tiến độ và phạm vi quyền. Thống kê Skill Gap dùng vị trí mục tiêu đã lưu có yêu cầu kỹ năng. Tiến độ là trung bình theo lộ trình. Manager phụ trách được đếm theo phân công có hiệu lực. Áp dụng `db/17_admin_activity.sql` sau migration 16.

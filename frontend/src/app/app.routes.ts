@@ -53,6 +53,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         title: 'Tổng quan | SkillPath',
+        canActivate: [() => !inject(AuthService).isAdmin() || inject(Router).createUrlTree(['/admin/dashboard'])],
         loadComponent: () => import('./features/dashboard/dashboard.component')
           .then(m => m.DashboardComponent)
       },
@@ -81,6 +82,24 @@ export const routes: Routes = [
         canActivate: [approvalGuard],
         loadComponent: () => import('./features/approvals/approvals.component')
           .then(m => m.ApprovalsComponent)
+      },
+      {
+        path: 'admin/dashboard',
+        title: 'Tổng quan quản trị | SkillPath',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/admin/admin-dashboard.component').then(m => m.AdminDashboardComponent)
+      },
+      {
+        path: 'admin/audit',
+        title: 'Nhật ký hoạt động | SkillPath',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/admin/admin-audit.component').then(m => m.AdminAuditComponent)
+      },
+      {
+        path: 'admin/security',
+        title: 'Bảo mật tài khoản | SkillPath',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/admin/admin-security.component').then(m => m.AdminSecurityComponent)
       },
       {
         path: 'admin/departments',

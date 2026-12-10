@@ -63,6 +63,9 @@ export class AppShellComponent implements OnDestroy {
   ngOnDestroy(): void { this.navigationSubscription.unsubscribe(); }
 
   private titleFor(path: string): string {
+    if (path.startsWith('/admin/dashboard')) return 'Tổng quan quản trị';
+    if (path.startsWith('/admin/audit')) return 'Nhật ký hoạt động';
+    if (path.startsWith('/admin/security')) return 'Bảo mật tài khoản';
     if (path.startsWith('/admin/users')) return 'Quản lý tài khoản';
     if (path.startsWith('/admin/departments')) return 'Quản lý phòng ban';
     if (path.startsWith('/admin/manager-assignments')) return 'Phân công Manager';

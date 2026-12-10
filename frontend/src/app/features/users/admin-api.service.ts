@@ -76,6 +76,10 @@ export class AdminApi {
     return this.http.put<AppUser>(`/api/users/${id}/status`, { active });
   }
 
+  revokeSessions(id: number) {
+    return this.http.post<void>(`/api/users/${id}/sessions/revoke`, null);
+  }
+
   departments(q = '', active = '') {
     let params = new HttpParams().set('q', q);
     if (active) params = params.set('active', active);

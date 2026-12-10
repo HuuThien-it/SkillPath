@@ -61,10 +61,14 @@ public class UserAccount {
         this.fullName = fullName;
     }
 
+    long revokeSessions() {
+        return ++sessionVersion;
+    }
+
     boolean changeRole(UserRole desired) {
         if (role == desired) return false;
         role = desired;
-        sessionVersion++;
+        revokeSessions();
         return true;
     }
 
@@ -73,7 +77,7 @@ public class UserAccount {
             return false;
         }
         active = desired;
-        sessionVersion++;
+        revokeSessions();
         return true;
     }
 }

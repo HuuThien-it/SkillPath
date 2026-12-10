@@ -1,5 +1,6 @@
 package com.skilldevelopment.auth;
 
+import com.skilldevelopment.admin.AdminAuditController;
 import com.skilldevelopment.approval.ManagerAssignmentController;
 import com.skilldevelopment.department.DepartmentController;
 import java.util.Map;
@@ -8,10 +9,11 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice(assignableTypes = {UserAdminController.class, DepartmentController.class,
-        ManagerAssignmentController.class})
+        ManagerAssignmentController.class, AdminAuditController.class})
 class AdminErrors {
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<Map<String, String>> requestError(ResponseStatusException error) {
@@ -34,7 +36,8 @@ class AdminErrors {
         return ResponseEntity.badRequest().body(Map.of("message", message));
     }
 
-    @ExceptionHandler({HandlerMethodValidationException.class, HttpMessageNotReadableException.class})
+    @ExceptionHandler({HandlerMethodValidationException.class, HttpMessageNotReadableException.class,
+            MethodArgumentTypeMismatchException.class})
     ResponseEntity<Map<String, String>> invalidRequest() {
         return ResponseEntity.badRequest().body(Map.of("message", "Tham số hoặc dữ liệu gửi lên không hợp lệ"));
     }

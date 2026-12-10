@@ -1,5 +1,6 @@
 package com.skilldevelopment.approval;
 
+import com.skilldevelopment.admin.AdminActivityRecorder;
 import java.util.List;
 import java.util.Objects;
 import com.skilldevelopment.auth.*;
@@ -20,9 +21,13 @@ public class ManagerAssignmentController {
     private final EmployeeManagerAssignmentRepository assignments;
     private final AdminAccounts adminAccounts;
 
-    public ManagerAssignmentController(EmployeeManagerAssignmentRepository assignments, AdminAccounts adminAccounts) {
+    private final AdminActivityRecorder activity;
+
+    public ManagerAssignmentController(EmployeeManagerAssignmentRepository assignments, AdminAccounts adminAccounts,
+                                       AdminActivityRecorder activity) {
         this.assignments = assignments;
         this.adminAccounts = adminAccounts;
+        this.activity = activity;
     }
 
     @GetMapping
@@ -48,9 +53,14 @@ public class ManagerAssignmentController {
         if (!Objects.equals(employee.getDepartmentId(), manager.getDepartmentId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Manager và Employee phải cùng phòng ban hoặc cùng chưa được xếp phòng");
         }
-        EmployeeManagerAssignment assignment = assignments.findLockedByEmployeeId(employee.getId())
-                .orElseGet(() -> new EmployeeManagerAssignment(employee, manager, admin));
-        if (!assignment.getManager().getId().equals(manager.getId())) assignment.update(manager, admin);
-        return AssignmentDto.from(assignments.saveAndFlush(assignment));
+        var existing = assignments.findLockedByEmployeeId(employee.getId());
+        Long previous = existing.map(assignment -> assignment.getManager().getId()).orElse(null);
+        if (manager.getId().equals(previous)) return AssignmentDto.from(existing.orElseThrow());
+
+        EmployeeManagerAssignment assignment = existing.orElseGet(() -> new EmployeeManagerAssignment(employee, manager, admin));
+        if (existing.isPresent()) assignment.update(manager, admin);
+        AssignmentDto result = AssignmentDto.from(assignments.saveAndFlush(assignment));
+        activity.assignment(admin, employee.getId(), previous, manager.getId());
+        return result;
     }
 }

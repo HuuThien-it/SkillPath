@@ -1,0 +1,60 @@
+<section class="admin-panel" aria-labelledby="audit-title">
+  <header class="admin-header"><h1 id="audit-title">Nhật ký hoạt động</h1></header>
+  <form class="admin-filters audit-filters" (ngSubmit)="search()">
+    <label>Tìm theo người thực hiện hoặc đối tượng
+      <input type="search" name="query" [(ngModel)]="q" maxlength="120">
+    </label>
+    <label>Thao tác
+      <select name="action" [(ngModel)]="action">
+        <option value="">Tất cả</option>
+        @for (code of actionOptions; track code) { <option [value]="code">{{ actions[code] }}</option> }
+      </select>
+    </label>
+    <label>Loại đối tượng
+      <select name="targetType" [(ngModel)]="targetType">
+        <option value="">Tất cả</option>
+        <option value="ACCOUNT">Tài khoản</option>
+        <option value="DEPARTMENT">Phòng ban</option>
+      </select>
+    </label>
+    <label>Từ ngày<input type="date" name="from" [(ngModel)]="from"></label>
+    <label>Đến ngày<input type="date" name="to" [(ngModel)]="to"></label>
+    <button class="admin-primary" [disabled]="loading()">Lọc nhật ký</button>
+  </form>
+
+  @if (loading()) {
+    <p class="admin-state" role="status">Đang tải nhật ký…</p>
+  } @else if (error()) {
+    <p class="admin-error" role="alert">{{ error() }}</p>
+  } @else if (result(); as page) {
+    @if (!page.items.length) {
+      <p class="admin-state">Không tìm thấy hoạt động phù hợp.</p>
+    } @else {
+      <div class="admin-table" role="region" aria-label="Nhật ký hoạt động" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Thời gian</th><th scope="col">Người thực hiện</th><th scope="col">Thao tác</th>
+              <th scope="col">Đối tượng</th><th scope="col">Trước</th><th scope="col">Sau</th></tr>
+          </thead>
+          <tbody>
+            @for (entry of page.items; track entry.id) {
+              <tr>
+                <td>{{ entry.changedAt | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                <td>{{ entry.actor }}</td>
+                <td>{{ actions[entry.action] }}</td>
+                <td>{{ entry.target }}<small>{{ entry.targetType === 'ACCOUNT' ? 'Tài khoản' : 'Phòng ban' }} #{{ entry.targetId }}</small></td>
+                <td>{{ describe(entry.action, entry.before) }}</td>
+                <td>{{ describe(entry.action, entry.after) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nav class="admin-pagination" aria-label="Phân trang nhật ký">
+        <button type="button" [disabled]="page.page === 0" (click)="load(page.page - 1)">Trước</button>
+        <span>Trang {{ page.page + 1 }} / {{ page.totalPages }} · {{ page.totalElements }} hoạt động</span>
+        <button type="button" [disabled]="page.page + 1 >= page.totalPages" (click)="load(page.page + 1)">Sau</button>
+      </nav>
+    }
+  }
+</section>
