@@ -5,6 +5,7 @@
       <div class="nav-group-label">ĐIỀU HƯỚNG</div>
       <a *ngIf="!auth.isAdmin()" class="nav-link" routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">▦</span> Tổng quan</a>
       <a *ngIf="currentUser.role !== 'MANAGER'" class="nav-link" routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">◫</span> Danh mục kỹ năng</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">Hồ sơ cá nhân</a>
       <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/my-skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">◎</span> Kỹ năng của tôi</a>
       @if (currentUser.role === 'MANAGER') {
         <a class="nav-link" routerLink="/manager/employees" routerLinkActive="active" ariaCurrentWhenActive="page">Quản lý nhân viên</a>
@@ -17,8 +18,11 @@
       <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/hr/employees" routerLinkActive="active" ariaCurrentWhenActive="page">Hồ sơ nhân viên</a>
       <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/hr/training" routerLinkActive="active" ariaCurrentWhenActive="page">Nhu cầu đào tạo</a>
       <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/people-search" routerLinkActive="active" ariaCurrentWhenActive="page">Tìm kiếm nhân sự</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/evidence" routerLinkActive="active" ariaCurrentWhenActive="page">Chứng chỉ và minh chứng</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">Lịch sử dự án</a>
       <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/positions" routerLinkActive="active" ariaCurrentWhenActive="page">{{ currentUser.role === 'HR' ? 'Khung năng lực' : 'Skill Gap' }}</a>
       <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/roadmap" routerLinkActive="active" ariaCurrentWhenActive="page">Lộ trình phát triển</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/job-recommendations" routerLinkActive="active" ariaCurrentWhenActive="page">Gợi ý vị trí công việc</a>
       @if (auth.isAdmin()) {
         <div class="nav-group-label">QUẢN TRỊ</div>
         <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"><span class="nav-icon" aria-hidden="true">▦</span> Tổng quan</a>

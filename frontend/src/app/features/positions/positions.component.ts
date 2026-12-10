@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { CourseCatalogComponent } from './course-catalog.component';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
@@ -9,11 +10,12 @@ interface Position { id: number; name: string; description: string | null; activ
 interface Requirement { skillId: number | null; level: number; }
 interface Skill { id: number; name: string; }
 interface Gap { skillId: number; name: string; confirmedLevel: number; requiredLevel: number; gap: number; status: string; }
+interface CourseSuggestion { courseId: number; stepId: number; title: string; resourceUrl: string | null; skill: string; reason: string; }
 interface Analysis { position: Position; skills: Gap[]; achieved: number; outstanding: number; coveragePercent: number; }
 
 @Component({
   standalone: true,
-  imports: [FormsModule, CourseCatalogComponent],
+  imports: [FormsModule, RouterLink, CourseCatalogComponent],
   templateUrl: './positions.component.html',
   styles: [`
     :host { display: block; }
@@ -28,6 +30,9 @@ interface Analysis { position: Position; skills: Gap[]; achieved: number; outsta
 })
 export class PositionsComponent {
   private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
+  readonly courses = signal<CourseSuggestion[]>([]);
+  readonly courseError = signal(false);
   readonly isHr = inject(AuthService).user()?.role === 'HR';
   readonly positions = signal<Position[]>([]);
   readonly catalog = signal<Skill[]>([]);
@@ -43,9 +48,12 @@ export class PositionsComponent {
   draft = { name: '', description: '', active: true, skills: [] as Requirement[] };
 
   constructor() {
+    const fromLink = Number(this.route.snapshot.queryParamMap.get('position'));
     void this.run(async () => {
       await this.loadPositions();
       if (this.isHr) this.catalog.set(await firstValueFrom(this.http.get<Skill[]>('/api/skills')));
+    }).then(() => {
+      if (!this.isHr && this.positions().some(position => position.id === fromLink)) void this.select(fromLink);
     });
   }
 
@@ -53,6 +61,8 @@ export class PositionsComponent {
     this.selectedId = id;
     this.draftReady.set(id === null);
     this.result.set(null);
+    this.courses.set([]);
+    this.courseError.set(false);
     await this.run(async () => {
       if (id === null) {
         this.draft = { name: '', description: '', active: true, skills: [] };
@@ -63,7 +73,10 @@ export class PositionsComponent {
           skills: framework.skills.map(({ skillId, level }) => ({ skillId, level })) };
         this.draftReady.set(true);
       } else {
-        this.result.set(await firstValueFrom(this.http.get<Analysis>('/api/positions/' + id + '/gap')));
+        const url = '/api/positions/' + id + '/gap';
+        this.result.set(await firstValueFrom(this.http.get<Analysis>(url)));
+        try { this.courses.set(await firstValueFrom(this.http.get<CourseSuggestion[]>(url + '/courses'))); }
+        catch { this.courseError.set(true); }
       }
     });
   }

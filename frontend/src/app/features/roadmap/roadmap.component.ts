@@ -1,5 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
@@ -33,6 +34,7 @@ interface Roadmap {
 })
 export class RoadmapComponent {
   private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
   readonly busy = signal(false);
   readonly error = signal('');
   readonly positions = signal<Position[]>([]);
@@ -58,6 +60,12 @@ export class RoadmapComponent {
       this.positions.set(positions);
       this.targets.set(targets);
       this.currentPosition.set(employee.name);
+      const requestedPosition = Number(this.route.snapshot.queryParamMap.get('position'));
+      const requestedRoadmap = Number(this.route.snapshot.queryParamMap.get('roadmap'));
+      this.positionId = positions.some(position => position.id === requestedPosition) ? requestedPosition : null;
+      if (targets.some(target => target.id === requestedRoadmap)) {
+        await this.display(await firstValueFrom(this.http.get<Roadmap>('/api/roadmaps/' + requestedRoadmap)));
+      }
     });
   }
 

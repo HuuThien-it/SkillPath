@@ -1,6 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { ConfirmedSkill, MySkillRequest } from '../../core/models/my-skill.model';
+import { EmployeeProject, Employment } from '../employee/employee.models';
+import { ProjectSummaryComponent } from '../employee/project-summary.component';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -21,14 +26,22 @@ type EditableProfile = Pick<UserProfile, 'fullName' | 'email' | 'phone' | 'locat
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink, ProjectSummaryComponent],
   templateUrl: './profile.component.html',
-  styleUrl: './profile.component.css'
+  styleUrls: ['./profile.component.css', '../employee/employee.css']
 })
 export class ProfileComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
 
+  readonly employee = this.auth.user()?.role === 'EMPLOYEE';
+  readonly employeeLoading = signal(false);
+  readonly employeeError = signal(false);
+  readonly employment = signal<Employment | null>(null);
+  readonly skills = signal<ConfirmedSkill[]>([]);
+  readonly projects = signal<EmployeeProject[]>([]);
+  readonly evidence = signal<{id: number; title: string}[]>([]);
+  readonly experience = signal<MySkillRequest[]>([]);
   readonly profile = signal<UserProfile | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -38,7 +51,32 @@ export class ProfileComponent implements OnInit {
   draft: EditableProfile = this.emptyDraft();
   emailPassword = '';
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    this.load();
+    if (this.employee) this.loadEmployee();
+  }
+
+  loadEmployee(): void {
+    this.employeeLoading.set(true);
+    this.employeeError.set(false);
+    forkJoin({
+      employment: this.http.get<Employment>('/api/my/employment'),
+      projects: this.http.get<EmployeeProject[]>('/api/my/projects'),
+      skills: this.http.get<ConfirmedSkill[]>('/api/my/skills'),
+      evidence: this.http.get<{id: number; title: string}[]>('/api/evidence'),
+      proposals: this.http.get<MySkillRequest[]>('/api/my/skill-requests')
+    }).subscribe({
+      next: data => {
+        this.employment.set(data.employment);
+        this.projects.set(data.projects);
+        this.skills.set(data.skills);
+        this.evidence.set(data.evidence);
+        this.experience.set(data.proposals.filter(proposal => proposal.experience));
+        this.employeeLoading.set(false);
+      },
+      error: () => { this.employeeError.set(true); this.employeeLoading.set(false); }
+    });
+  }
 
   load(): void {
     if (this.loading()) return;

@@ -50,6 +50,21 @@
       </table>
     </div>
   </section>
+  <section>
+    <h2>Khóa học theo Skill Gap</h2>
+    @if (courseError()) { <p role="alert">Không thể tải gợi ý khóa học.</p> }
+    @else if (!busy()) {
+      <ul>
+        @for (course of courses(); track course.stepId + ':' + course.courseId) {
+          <li>{{ course.skill }} · @if (course.resourceUrl) {
+            <a [href]="course.resourceUrl" target="_blank" rel="noopener noreferrer">{{ course.title }}</a>
+          } @else { {{ course.title }} }
+          <p>{{ course.reason }}</p></li>
+        } @empty { <li>Chưa có khóa học phù hợp với khoảng thiếu hiện tại.</li> }
+      </ul>
+    }
+    <a routerLink="/roadmap" [queryParams]="{position: analysis.position.id}">Lập lộ trình cho vị trí này</a>
+  </section>
 } @else if (!busy() && !error() && !positions().length) {
   <p>Chưa có vị trí mục tiêu đang hoạt động.</p>
 }

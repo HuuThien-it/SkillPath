@@ -22,6 +22,12 @@ public class PositionController {
         return service.list(!"HR".equals(token.getClaimAsString("role")));
     }
 
+    @GetMapping("/recommendations")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public List<Analysis> recommendations(@AuthenticationPrincipal Jwt token) {
+        return service.recommendations(token.getSubject());
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('HR')")
     public Framework get(@PathVariable long id) { return service.framework(id); }

@@ -112,3 +112,14 @@ SRS đầy đủ và Mini SRS cho phép Hội đồng chuyên môn tham gia xác
 - FR-07–09, UC-05–06, UC-17 và AC-05–07. Phần thuật ngữ của SRS đầy đủ nhắc bước Admin; AC-07 và phạm vi MANAGER V2 dùng HR là bước xác nhận cuối. Mini SRS cho phép Hội đồng chuyên môn; luồng hiện hành giữ HR. Hai tài liệu mô tả thông báo và yêu cầu bổ sung minh chứng. MANAGER V2 lưu nhận xét/lý do qua luồng quyết định hiện có; email xét duyệt và trạng thái yêu cầu bổ sung riêng vẫn là khoảng trống.
 - C-03, AC-12. Phạm vi dùng phân công có hiệu lực theo migration 16. Nhân viên bị khóa hoặc bị chuyển khỏi nhóm/phòng phù hợp không còn xuất hiện trong phạm vi Manager. Số nhân viên trong phạm vi và số đang hoạt động do đó trùng nhau theo quy tắc hiện hành.
 - FR-10–12, FR-14–15, UC-07–09, UC-11–12. Phân tích theo vị trí hiện tại và mục tiêu đã lưu; các chỉ số Skill Gap dùng cấp chính thức, còn phần trăm lộ trình dùng tiến độ đã lưu. Lịch sử dự án và khuyến nghị vị trí theo ngưỡng SRS vẫn nằm ngoài phần triển khai.
+
+## EMPLOYEE V2
+
+Đối chiếu SRS đầy đủ, Mini SRS, đặc tả use case, tài liệu tiêu chí chấp nhận và tài liệu yêu cầu chuẩn IREB. FR-13 trong SRS và Mini SRS yêu cầu gợi ý theo mức độ phù hợp. Tài liệu IREB quy định **70%** và công thức **100 × số kỹ năng đạt / tổng số kỹ năng yêu cầu**. Cấp chính thức đạt khi bằng hoặc cao hơn cấp yêu cầu. Ngưỡng dùng tỷ lệ chưa làm tròn, với trọng số bằng nhau cho các kỹ năng. Vị trí rỗng không xếp hạng. Với hồ sơ không có kỹ năng chính thức, tỷ lệ bằng 0 cho các khung có yêu cầu. Trường hợp đạt đủ hiển thị 100%. Thứ tự hòa điểm dùng tên rồi ID để kết quả ổn định.
+
+- **FR-05–09, FR-17/18, UC-02–06, UC-17.** Kỹ năng chính thức và lịch sử xét duyệt dùng dữ liệu hiện hữu. Hồ sơ hiện cấp tự đánh giá, Manager đánh giá và cấp HR xác nhận theo từng đề xuất. Evidence được liên kết trong bước chờ Manager. Upload độc lập chưa tạo kỹ năng chính thức.
+- **FR-10–13, UC-07–10.** Skill Gap dùng `employee_skills`. Gợi ý khóa học dùng danh mục HR và yêu cầu cấp mục tiêu. Roadmap bảo toàn snapshot và cập nhật tiến độ bằng phiên bản. Vị trí mục tiêu của Dashboard đến từ các Roadmap đã lưu.
+- **FR-14, UC-11, C-03.** SRS nêu tìm nhân sự theo lịch sử dự án nhưng không quy định mô hình CRUD. Employee ghi lịch sử của mình. HR tìm theo dự án trong hồ sơ nhân viên hiện hữu. Manager đọc dự án trong hồ sơ có phân công hiệu lực. Migration 18 thêm bảng dự án và bảng liên kết kỹ năng.
+- **FR-15, UC-12.** Dashboard Employee hiển thị kỹ năng chính thức, hàng chờ từng cấp, từ chối, minh chứng, vị trí và phát triển. Màn hình dùng hồ sơ cá nhân thật từ MySQL.
+
+Khoảng trống SRS còn lại gồm email xét duyệt (FR-16), chu kỳ đánh giá định kỳ và Hội đồng chuyên môn. Việc xuất hoặc lưu danh sách nhân sự theo UC-11, cấu hình danh mục loại/cấp độ và nghiệm thu hiệu năng, TLS, mã hóa lưu trữ, thời hạn lưu lịch sử vẫn được theo dõi riêng.

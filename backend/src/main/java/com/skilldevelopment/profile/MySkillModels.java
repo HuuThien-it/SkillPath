@@ -2,7 +2,9 @@ package com.skilldevelopment.profile;
 
 import java.time.LocalDateTime;
 import jakarta.validation.constraints.*;
+import com.skilldevelopment.approval.ReviewDecision;
 import com.skilldevelopment.approval.SkillRequestReview;
+import com.skilldevelopment.skill.SkillCategory;
 
 public final class MySkillModels {
     private MySkillModels() { }
@@ -17,7 +19,9 @@ public final class MySkillModels {
     public record SkillRequestDto(Long id, Long skillId, String skillCode, String skillName,
                                   int selfLevel, String experience, String evidenceUrl,
                                   SkillRequestStatus status, LocalDateTime submittedAt,
-                                  Integer managerLevel, String managerComment, String hrComment) {
+                                  Integer managerLevel, String managerComment, String hrComment,
+                                  ReviewDecision managerDecision, LocalDateTime managerReviewedAt,
+                                  ReviewDecision hrDecision, LocalDateTime hrReviewedAt, Integer confirmedLevel) {
         public static SkillRequestDto from(SkillUpdateRequest request, SkillRequestReview manager, SkillRequestReview hr) {
             return new SkillRequestDto(request.getId(), request.getSkill().getId(),
                     request.getSkill().getCode(), request.getSkill().getName(),
@@ -25,15 +29,19 @@ public final class MySkillModels {
                     request.getStatus(), request.getSubmittedAt(),
                     manager == null ? null : manager.getEvaluatedLevel(),
                     manager == null ? null : manager.getComment(),
-                    hr == null ? null : hr.getComment());
+                    hr == null ? null : hr.getComment(),
+                    manager == null ? null : manager.getDecision(), manager == null ? null : manager.getReviewedAt(),
+                    hr == null ? null : hr.getDecision(), hr == null ? null : hr.getReviewedAt(),
+                    request.getStatus() == SkillRequestStatus.CONFIRMED_HR && manager != null
+                            ? manager.getEvaluatedLevel() : null);
         }
     }
 
     public record ConfirmedSkillDto(Long skillId, String skillCode, String skillName,
-                                    int level, LocalDateTime confirmedAt) {
+                                    int level, LocalDateTime confirmedAt, SkillCategory category) {
         public static ConfirmedSkillDto from(EmployeeSkill skill) {
             return new ConfirmedSkillDto(skill.getSkill().getId(), skill.getSkill().getCode(),
-                    skill.getSkill().getName(), skill.getLevel(), skill.getConfirmedAt());
+                    skill.getSkill().getName(), skill.getLevel(), skill.getConfirmedAt(), skill.getSkill().getCategory());
         }
     }
 }

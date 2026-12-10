@@ -6,6 +6,7 @@ export interface ConfirmedSkill {
   skillName: string;
   level: number;
   confirmedAt: string;
+  category: 'TECHNICAL' | 'SOFT';
 }
 
 export interface MySkillRequest {
@@ -21,6 +22,11 @@ export interface MySkillRequest {
   managerLevel: number | null;
   managerComment: string | null;
   hrComment: string | null;
+  managerDecision: string | null;
+  managerReviewedAt: string | null;
+  hrDecision: string | null;
+  hrReviewedAt: string | null;
+  confirmedLevel: number | null;
 }
 
 export interface CreateMySkillRequest {

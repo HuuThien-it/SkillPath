@@ -101,3 +101,66 @@ Trong lượt QA, kịch bản Competency MVP còn kỳ vọng Manager bị ch�
 | Kịch bản QA | `scripts/test-competency-mvp-qa.mjs`, `scripts/test-manager-v2-qa.mjs`, `scripts/test-mvp-browser-qa.mjs` |
 | Tài liệu | `docs/API_DOCUMENTATION.md`, `docs/SRS_TRACEABILITY.md`, `docs/TEST_REPORT.md` |
 | Migration | Không có thay đổi. |
+
+## EMPLOYEE V2 — 11/12/2026
+
+Đối chiếu worktree `F:\SkillPath_EMPLOYEE_V2`, nhánh `feature/skillpath-employee-v2`, baseline `6e3676a`. Phần triển khai tái sử dụng Profile, My Skills, Evidence, Positions, Skill Gap, Roadmap, Course Catalog và các hồ sơ HR/Manager. Dashboard Employee dùng số liệu hồ sơ được xác nhận và hàng chờ thực tế. Dữ liệu mục tiêu đến từ lộ trình đã lưu. Hồ sơ gộp kỹ năng, chứng chỉ, kinh nghiệm tự khai và dự án. API mới và các đường dẫn Angular được liệt kê trong `API_DOCUMENTATION.md`.
+
+FR-13 dùng công thức số kỹ năng đạt cấp yêu cầu chia tổng số yêu cầu, nhân 100. So sánh tỷ lệ chính xác với 70% rồi mới làm tròn để hiển thị. Chỉ vị trí có khung năng lực đang hoạt động được xếp hạng. FR-14 thêm `employee_projects` và `employee_project_skills`. Migration 18 cấp quyền ghi giới hạn cho hai bảng mới và cột `skill_evidence.request_id`. Các thao tác sửa, xóa dự án yêu cầu phiên bản và kiểm tra quyền sở hữu. Hồ sơ Manager kiểm tra phân công hiện có trước khi đọc.
+
+| Kiểm tra | Kết quả thực tế |
+|---|---|
+| Maven verify | 35/35 PASS với Mockito Java agent nạp sẵn. Tiến trình QA đang dùng JAR ở lượt đóng gói đầu, nên chạy lại riêng bước `verify -DskipTests` sau khi dừng tiến trình. BUILD SUCCESS. |
+| Angular production build | PASS. Cấu hình production gốc, gồm nội tuyến Google Fonts. |
+| MySQL 8.0.46 riêng và nâng cấp | PASS. Áp dụng 01–17 rồi 18. So sánh số lượng, ID, mã và tên các kỹ năng đã có trước/sau 18. Không dùng bản sao dữ liệu nghiệp vụ sản xuất. |
+| FR-14, RBAC, ownership, IDOR và concurrent writes | PASS. CRUD dự án, dữ liệu ngày và kỹ năng, HR lọc, Manager trong và ngoài phạm vi, Employee khác nhận 404 khi sửa/xóa. Hai cập nhật cùng phiên bản trả 204 và 409. |
+| Employee → Manager → HR | PASS. Kiểm tra chặn đề xuất trùng, hai hàng chờ, từ chối và lý do, quyền tải tệp, định dạng và dung lượng, liên kết trước xét duyệt. Kỹ năng chỉ thành chính thức sau HR xác nhận. |
+| Gợi ý vị trí, khóa học và Roadmap | PASS. Hồ sơ rỗng, vị trí rỗng, ngừng hoạt động, đạt toàn bộ và dưới ngưỡng. Đề xuất chưa xác nhận không ảnh hưởng kết quả. Khóa học ngừng hoạt động không xuất hiện. Cập nhật Roadmap đồng thời trả 200 và 409, kiểm tra lịch sử và quyền truy cập. |
+| Edge desktop và mobile | PASS trên Edge 1440 px và 360 px. Kiểm tra tám trang Employee, độ rộng toàn trang và điều hướng gợi ý vị trí → Skill Gap → Roadmap. |
+| Git diff và rà soát secrets | PASS `git diff --check`. Rà soát dòng thêm cho private key, token và thông tin đăng nhập dạng literal, không có kết quả nghi vấn. |
+| Google Login và Gmail SMTP/OTP thật | PASS trong kiểm thử trực tiếp trước đó của Nguyễn Hữu Thiện. Không chạy lại trong QA EMPLOYEE V2. |
+
+Bài kiểm tra tích hợp Employee có tại `scripts/test-employee-v2-qa.mjs`. Phạm vi còn lại của SRS được ghi tại `SRS_TRACEABILITY.md`. Kiểm thử MySQL dùng instance riêng. Migration 18 cần được áp dụng trước khi chạy phiên bản backend mới.
+
+### Tệp thay đổi
+
+- `backend/src/main/java/com/skilldevelopment/evidence/EvidenceController.java`
+- `backend/src/main/java/com/skilldevelopment/hr/HrEmployeesController.java`
+- `backend/src/main/java/com/skilldevelopment/people/EmployeeDirectory.java`
+- `backend/src/main/java/com/skilldevelopment/people/EmployeeProjects.java`
+- `backend/src/main/java/com/skilldevelopment/people/ManagerEmployeesController.java`
+- `backend/src/main/java/com/skilldevelopment/people/MyProjectsController.java`
+- `backend/src/main/java/com/skilldevelopment/position/CourseController.java`
+- `backend/src/main/java/com/skilldevelopment/position/PositionController.java`
+- `backend/src/main/java/com/skilldevelopment/position/PositionService.java`
+- `backend/src/main/java/com/skilldevelopment/profile/EmployeeDashboardController.java`
+- `backend/src/main/java/com/skilldevelopment/profile/MySkillModels.java`
+- `db/18_employee_projects.sql`
+- `docs/API_DOCUMENTATION.md`
+- `docs/REQUIREMENTS_TRACEABILITY.md`
+- `docs/SRS_TRACEABILITY.md`
+- `docs/TEST_REPORT.md`
+- `frontend/src/app/app.routes.ts`
+- `frontend/src/app/core/models/my-skill.model.ts`
+- `frontend/src/app/features/dashboard/dashboard.component.html`
+- `frontend/src/app/features/dashboard/dashboard.component.ts`
+- `frontend/src/app/features/employee/employee.css`
+- `frontend/src/app/features/employee/employee.models.ts`
+- `frontend/src/app/features/employee/job-recommendations.component.ts`
+- `frontend/src/app/features/employee/project-summary.component.ts`
+- `frontend/src/app/features/employee/projects.component.html`
+- `frontend/src/app/features/employee/projects.component.ts`
+- `frontend/src/app/features/evidence/employee-evidence.component.ts`
+- `frontend/src/app/features/evidence/evidence.component.ts`
+- `frontend/src/app/features/hr/hr-employees.component.html`
+- `frontend/src/app/features/hr/hr-employees.component.ts`
+- `frontend/src/app/features/my-skills/my-skills.component.html`
+- `frontend/src/app/features/my-skills/my-skills.component.ts`
+- `frontend/src/app/features/positions/positions.component.html`
+- `frontend/src/app/features/positions/positions.component.ts`
+- `frontend/src/app/features/profile/profile.component.html`
+- `frontend/src/app/features/profile/profile.component.ts`
+- `frontend/src/app/features/roadmap/roadmap.component.ts`
+- `frontend/src/app/layout/app-shell.component.html`
+- `frontend/src/app/layout/app-shell.component.ts`
+- `scripts/test-employee-v2-qa.mjs`

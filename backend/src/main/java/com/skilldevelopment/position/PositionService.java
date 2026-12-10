@@ -2,6 +2,7 @@ package com.skilldevelopment.position;
 
 import com.skilldevelopment.position.PositionModels.*;
 import java.sql.Statement;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -94,6 +95,23 @@ public class PositionService {
     @Transactional(readOnly = true)
     public Optional<Analysis> analyzeForHr(long positionId, long employeeId) {
         return analyze(position(positionId, false), employeeId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Analysis> recommendations(String username) {
+        Long employeeId = jdbc.queryForObject("SELECT id FROM user_accounts WHERE username = ?", Long.class, username);
+        return list(true).stream()
+                .flatMap(target -> analyze(target, employeeId).stream())
+                .filter(PositionService::meetsRecommendationThreshold)
+                .sorted(Comparator.comparingDouble((Analysis match) ->
+                        (double) match.achieved() / match.skills().size()).reversed()
+                        .thenComparing(match -> match.position().name(), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparingLong(match -> match.position().id()))
+                .toList();
+    }
+
+    static boolean meetsRecommendationThreshold(Analysis match) {
+        return !match.skills().isEmpty() && 100L * match.achieved() >= 70L * match.skills().size();
     }
 
     private Optional<Analysis> analyze(Position target, long employeeId) {

@@ -24,9 +24,10 @@ public class EvidenceController {
     private static final int MAX_BYTES = 5 * 1024 * 1024;
     private static final long MAX_PIXELS = 20_000_000;
     private static final String METADATA =
-            "e.id, e.skill_id, e.request_id, e.title, e.issuer, e.issued_on, e.media_type, e.uploaded_at";
+            "e.id, e.skill_id, e.request_id, e.title, e.issuer, e.issued_on, e.media_type, e.uploaded_at, r.status AS review_status";
     private static final String ACCESS = """
             FROM skill_evidence e JOIN user_accounts owner ON owner.id=e.employee_id
+            LEFT JOIN skill_update_requests r ON r.id=e.request_id
             WHERE (:role='HR' OR (:role='EMPLOYEE' AND owner.username=:actor)
               OR (:role='MANAGER' AND EXISTS (
                   SELECT 1 FROM manager_employee_scope a JOIN user_accounts m ON m.id=a.manager_id
@@ -38,6 +39,7 @@ public class EvidenceController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('EMPLOYEE')")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Void> upload(@AuthenticationPrincipal Jwt jwt, @RequestParam long skillId,
             @RequestParam(required = false) Long requestId, @RequestParam String title,
             @RequestParam(required = false) String issuer, @RequestParam(required = false) LocalDate issuedOn,
@@ -48,6 +50,7 @@ public class EvidenceController {
         if (file.getSize() > MAX_BYTES) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
         byte[] content = file.getBytes();
         String mediaType = detect(content, file.getOriginalFilename());
+        if (requestId != null) pendingRequest(jwt, requestId, skillId);
         int rows = db.sql("""
                 INSERT INTO skill_evidence (employee_id,skill_id,request_id,title,issuer,issued_on,media_type,content)
                 SELECT u.id,s.id,:requestId,:title,:issuer,:issuedOn,:mediaType,:content
@@ -61,6 +64,37 @@ public class EvidenceController {
                 .param("issuedOn", issuedOn, java.sql.Types.DATE).param("mediaType", mediaType).param("content", content).update();
         if (rows == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy kỹ năng hoặc đề xuất");
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PutMapping("/{id}/request")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @org.springframework.transaction.annotation.Transactional
+    public void link(@AuthenticationPrincipal Jwt jwt, @PathVariable long id, @RequestParam long requestId) {
+        long skillId = db.sql("""
+                SELECT e.skill_id FROM skill_evidence e JOIN user_accounts u ON u.id=e.employee_id
+                WHERE e.id=:id AND u.username=:actor
+                """).param("id", id).param("actor", jwt.getSubject()).query(Long.class).optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        pendingRequest(jwt, requestId, skillId);
+        int rows = db.sql("""
+                UPDATE skill_evidence e JOIN user_accounts u ON u.id=e.employee_id
+                SET e.request_id=:requestId WHERE e.id=:id AND u.username=:actor AND e.request_id IS NULL
+                """).param("requestId", requestId).param("id", id).param("actor", jwt.getSubject()).update();
+        if (rows == 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Minh chứng đã được liên kết");
+    }
+
+    private void pendingRequest(Jwt jwt, long requestId, long skillId) {
+        String status = db.sql("""
+                SELECT r.status FROM skill_update_requests r
+                WHERE r.id=:request AND r.skill_id=:skill
+                  AND r.employee_id=(SELECT id FROM user_accounts WHERE username=:actor AND role='EMPLOYEE' AND active)
+                FOR UPDATE
+                """).param("request", requestId).param("skill", skillId).param("actor", jwt.getSubject())
+                .query(String.class).optional().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!"PENDING_MANAGER".equals(status)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Manager đã xử lý đề xuất");
+        }
     }
 
     @GetMapping

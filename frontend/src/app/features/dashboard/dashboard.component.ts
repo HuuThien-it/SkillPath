@@ -1,35 +1,60 @@
+import { HttpClient } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HrReportsComponent } from '../hr/hr-reports.component';
 import { ManagerReportComponent } from '../manager/manager-report.component';
 import { AuthService } from '../../core/services/auth.service';
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Skill } from '../../core/models/skill.model';
-import { SkillService } from '../../core/services/skill.service';
+import { ConfirmedSkill, MySkillRequest } from '../../core/models/my-skill.model';
+import { Employment, GapAnalysis } from '../employee/employee.models';
+
+interface Overview {
+  employee: Employment;
+  skills: ConfirmedSkill[];
+  pendingManager: number;
+  pendingHr: number;
+  rejected: MySkillRequest[];
+  evidenceCount: number;
+  currentGap: GapAnalysis | null;
+  development: {
+    target: {id: number; positionId: number; positionName: string};
+    progress: number;
+    gap: GapAnalysis | null;
+  }[];
+}
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, ManagerReportComponent, HrReportsComponent],
-  templateUrl: './dashboard.component.html'
+  imports: [RouterLink, ManagerReportComponent, HrReportsComponent],
+  templateUrl: './dashboard.component.html',
+  styleUrl: '../employee/employee.css'
 })
-export class DashboardComponent implements OnInit {
-  private readonly skillService = inject(SkillService);
+export class DashboardComponent {
+  private readonly http = inject(HttpClient);
   readonly role = inject(AuthService).user()?.role;
-  readonly skills = signal<Skill[]>([]);
-  readonly dbConnected = signal(false);
-  readonly technicalCount = computed(() => this.skills().filter(s => s.category === 'TECHNICAL').length);
-  readonly softCount = computed(() => this.skills().filter(s => s.category === 'SOFT').length);
+  readonly overview = signal<Overview | null>(null);
+  readonly busy = signal(false);
+  readonly error = signal('');
+  readonly levels = [1, 2, 3, 4, 5];
 
-  ngOnInit(): void { if (this.role !== 'HR' && this.role !== 'MANAGER') this.refresh(); }
+  constructor() { if (this.role === 'EMPLOYEE') this.refresh(); }
 
   refresh(): void {
-    this.skillService.checkHealth().subscribe({
-      next: result => this.dbConnected.set(result.status === 'UP' && result.database === 'CONNECTED'),
-      error: () => this.dbConnected.set(false)
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    this.http.get<Overview>('/api/my/dashboard').subscribe({
+      next: overview => {
+        this.overview.set(overview);
+        this.busy.set(false);
+      },
+      error: () => {
+        this.error.set('Không thể tải tổng quan cá nhân.');
+        this.busy.set(false);
+      }
     });
-    this.skillService.getSkills().subscribe({
-      next: skills => this.skills.set(skills),
-      error: () => { this.skills.set([]); this.dbConnected.set(false); }
-    });
+  }
+
+  count(skills: ConfirmedSkill[], category: string, level: number): number {
+    return skills.filter(skill => skill.category === category && skill.level === level).length;
   }
 }

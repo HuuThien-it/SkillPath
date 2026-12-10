@@ -25,9 +25,11 @@ public class CourseController {
 
     private final JdbcClient db;
     private final RoadmapService roadmaps;
-    public CourseController(JdbcClient db, RoadmapService roadmaps) {
+    private final PositionService positions;
+    public CourseController(JdbcClient db, RoadmapService roadmaps, PositionService positions) {
         this.db = db;
         this.roadmaps = roadmaps;
+        this.positions = positions;
     }
 
     @GetMapping("/courses")
@@ -109,6 +111,27 @@ public class CourseController {
                 LEFT JOIN job_positions p ON p.id=a.position_id WHERE e.username=:actor
                 """).param("actor",jwt.getSubject()).query((r,i)->new EmployeePosition(
                 r.getLong("id"),r.getString("name"),r.getObject("position_id",Long.class))).single();
+    }
+
+    @GetMapping("/positions/{id}/gap/courses")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<Suggestion> gapCourses(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
+        var analysis = positions.analyze(id, jwt.getSubject());
+        return db.sql("""
+                SELECT s.id,s.name,r.required_level,COALESCE(es.level,0) AS confirmed,
+                       c.id AS course_id,c.title,c.resource_url
+                FROM position_skill_requirements r JOIN skills s ON s.id=r.skill_id
+                JOIN skill_courses c ON c.skill_id=s.id AND c.active AND c.target_level=r.required_level
+                JOIN user_accounts e ON e.username=:employee
+                LEFT JOIN employee_skills es ON es.employee_id=e.id AND es.skill_id=s.id
+                WHERE r.position_id=:position AND COALESCE(es.level,0)<r.required_level
+                ORDER BY s.name,s.id,c.title,c.id
+                """).param("employee", jwt.getSubject()).param("position", analysis.position().id())
+                .query((row, i) -> new Suggestion(row.getLong("id"), row.getString("name"), row.getInt("required_level"),
+                        row.getLong("course_id"), row.getString("title"), row.getString("resource_url"),
+                        "Cấp chính thức " + row.getInt("confirmed") + "/5. Khóa học hướng đến cấp "
+                                + row.getInt("required_level") + "/5 theo yêu cầu vị trí.")).list();
     }
 
     @GetMapping("/roadmaps/{id}/courses")
