@@ -53,7 +53,9 @@ Bổ sung bảo vệ Admin do SRS chưa quy định tự khóa. Maven verify ch�
 | Edge + Playwright | PASS HR đăng nhập Tab/Enter, xem Dashboard, tạo vị trí và khóa học ở desktop. PASS Employee 360 px xem Gap, tạo Roadmap, thấy gợi ý, lưu 60%, upload/tải file. PASS Manager 360 px xem đúng một nhân viên. Các trang Employee đã kiểm tra và Dashboard Manager không cuộn ngang toàn trang. |
 | Nghiệm thu bổ sung | NOT RUN kiểm tra toàn bộ thứ tự focus, screen reader, mô phỏng mất kết nối MySQL khi đang upload, thử thao tác tải file từ màn hình xét duyệt và kiểm tra thêm viewport. |
 
-Chạy `node scripts/test-roadmap-qa.mjs`, `node scripts/test-evidence-qa.mjs`, rồi `node scripts/test-competency-mvp-qa.mjs` trên cùng QA mới có seed Admin `qa_admin` cổng 38088. Đặt `SKILLPATH_QA_ADMIN_PASSWORD` từ mật khẩu QA và chạy `npm run build` trong frontend trước khi dùng `node scripts/test-mvp-browser-qa.mjs`. Browser test dùng Edge đã cài, đọc đường dẫn gói playwright-core từ `SKILLPATH_QA_PLAYWRIGHT` và có thể cấu hình cổng QA bằng `SKILLPATH_QA_PORT`.
+Trên MySQL QA mới đã áp dụng migration 01–17, khởi động backend cổng 38088 với Admin QA `qa_admin` và đặt `SKILLPATH_QA_ADMIN_PASSWORD`. Chạy lần lượt `node scripts/test-roadmap-qa.mjs`, `node scripts/test-evidence-qa.mjs`, `node scripts/test-competency-mvp-qa.mjs` và `node scripts/test-hr-v2-qa.mjs`. Các script ghi dữ liệu mẫu, bao gồm phòng ban để kiểm tra luồng HR V2.
+
+Chạy `npm run build` trong frontend trước khi dùng `node scripts/test-mvp-browser-qa.mjs`. Browser test dùng Edge đã cài và đọc đường dẫn gói `playwright-core` từ `SKILLPATH_QA_PLAYWRIGHT`. Có thể cấu hình cổng backend bằng `SKILLPATH_QA_PORT` và đường dẫn thư mục `browser` của bản build bằng `SKILLPATH_QA_WEB_ROOT`.
 
 
 ## Xác minh handoff 10/12/2026

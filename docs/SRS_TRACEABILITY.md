@@ -94,3 +94,15 @@ SRS đầy đủ, Mini SRS và tài liệu tiêu chí chấp nhận thống nh�
 | FR-02, NFR-01, NFR-02 | ADMIN có thể thu hồi toàn bộ JWT của tài khoản khác sau xác nhận. Backend tăng `session_version` và lưu sự kiện trong cùng giao dịch. |
 
 SRS đầy đủ nêu AC-13 theo phòng ban. Mini SRS và tài liệu tiêu chí chấp nhận cùng yêu cầu số liệu kỹ năng, Skill Gap, tiến độ và phạm vi quyền. Thống kê Skill Gap dùng vị trí mục tiêu đã lưu có yêu cầu kỹ năng. Tiến độ là trung bình theo lộ trình. Manager phụ trách được đếm theo phân công có hiệu lực. Áp dụng `db/17_admin_activity.sql` sau migration 16.
+
+## HR V2
+
+| SRS | Triển khai |
+|---|---|
+| FR-03, FR-04, UC-13, UC-14 | Tái sử dụng danh mục Skills và Positions. Khung vị trí tiếp tục kiểm tra cấp 1–5 và kỹ năng trùng. Ngừng hoạt động giữ các tham chiếu và bản chụp Roadmap. |
+| FR-06–09, UC-04–06, UC-17 | `/approvals` và `GET /api/approvals/hr` bổ sung bộ lọc và lịch sử hai cấp. HR ghi lý do cho cả hai quyết định. Kỹ năng chỉ vào hồ sơ chính thức sau HR xác nhận. |
+| FR-10–12, UC-08–09 | Hồ sơ HR đọc Skill Gap hiện hành, Roadmap đã lưu và tệp minh chứng có kiểm soát quyền. Nhu cầu đào tạo so sánh yêu cầu của vị trí đang hoạt động với `employee_skills` của nhân viên đang hoạt động, tính vị trí hiện tại và vị trí mục tiêu một lần cho mỗi nhân viên. |
+| FR-14, UC-11 | `/hr/employees` phân trang phía server, tìm tên và lọc phòng ban, vị trí hiện tại, trạng thái. Tìm theo kỹ năng, cấp độ và chứng chỉ tiếp tục dùng People Search. Chưa có lịch sử dự án. |
+| FR-15, UC-12, AC-13 | Dashboard HR tại `/dashboard` lấy tổng hợp theo phòng ban, lọc theo vị trí hiện tại hoặc mục tiêu, xuất CSV chỉ chứa số liệu tổng hợp. Tiến độ với bộ lọc vị trí chỉ tính Roadmap của vị trí đã chọn. |
+
+SRS đầy đủ và Mini SRS cho phép Hội đồng chuyên môn tham gia xác nhận. Phạm vi HR V2 dùng luồng Employee → Manager → HR và không thêm bước ADMIN sau HR. Phân công Manager, chuyển phòng ban và đổi vai trò theo ADMIN V2. Thông báo xét duyệt, chu kỳ định kỳ, phê duyệt chứng chỉ độc lập, cấu hình danh mục loại/cấp độ và lịch sử dự án vẫn là khoảng trống so với SRS đầy đủ. Không có migration mới.

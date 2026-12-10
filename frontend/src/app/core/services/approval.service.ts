@@ -1,8 +1,23 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApprovalRequest, HrReviewPayload, ManagerAssignment,
   ManagerReviewPayload } from '../models/approval.model';
+
+export interface ReviewEntry {
+  stage: 'HR' | 'MANAGER';
+  decision: string;
+  reviewer: string;
+  evaluatedLevel: number | null;
+  comment: string | null;
+  reviewedAt: string;
+}
+
+export interface HrQueueItem {
+  proposal: ApprovalRequest;
+  departmentId: number | null;
+  history: ReviewEntry[];
+}
 
 @Injectable({ providedIn: 'root' })
 export class ApprovalService {
@@ -10,6 +25,14 @@ export class ApprovalService {
 
   getPending(): Observable<ApprovalRequest[]> {
     return this.http.get<ApprovalRequest[]>('/api/approvals');
+  }
+
+  getHrQueue(params: HttpParams): Observable<{items: HrQueueItem[]; total: number}> {
+    return this.http.get<{items: HrQueueItem[]; total: number}>('/api/approvals/hr', {params});
+  }
+
+  getHrSkills(): Observable<{id: number; name: string}[]> {
+    return this.http.get<{id: number; name: string}[]>('/api/approvals/hr/skills');
   }
 
   reviewByManager(id: number, payload: ManagerReviewPayload): Observable<ApprovalRequest> {

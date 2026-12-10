@@ -1,6 +1,10 @@
 package com.skilldevelopment.approval;
 
+import java.util.Comparator;
 import java.util.List;
+import jakarta.validation.constraints.*;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -59,6 +63,39 @@ public class ApprovalController {
         return pending.stream().map(request -> ApprovalDto.from(request, byRequest.get(request.getId()))).toList();
     }
 
+    @GetMapping("/hr")
+    @PreAuthorize("hasRole('HR')")
+    @Transactional(readOnly = true)
+    public HrPage hrQueue(@RequestParam(required = false) SkillRequestStatus status,
+                          @RequestParam(required = false) @PositiveOrZero Long departmentId,
+                          @RequestParam(required = false) @Positive Long skillId,
+                          @RequestParam(defaultValue = "") @Size(max = 120) String employee,
+                          @RequestParam(defaultValue = "0") @Min(0) @Max(1000000) int page,
+                          @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
+        Sort sort = status == SkillRequestStatus.APPROVED_MANAGER
+                ? Sort.by("submittedAt", "id") : Sort.by(Sort.Direction.DESC, "submittedAt", "id");
+        var results = requests.findForHr(status, departmentId, skillId, employee.strip(), PageRequest.of(page, size, sort));
+        if (results.isEmpty()) return new HrPage(List.of(), results.getTotalElements());
+        var history = reviews.findByRequest_IdIn(results.stream().map(SkillUpdateRequest::getId).toList()).stream()
+                .sorted(Comparator.comparing(SkillRequestReview::getReviewedAt)
+                        .thenComparing(SkillRequestReview::getStage))
+                .collect(Collectors.groupingBy(review -> review.getRequest().getId()));
+        return new HrPage(results.stream().map(request -> {
+            var entries = history.getOrDefault(request.getId(), List.of());
+            var manager = entries.stream().filter(review -> review.getStage() == ReviewStage.MANAGER)
+                    .findFirst().orElse(null);
+            return new HrQueueItem(ApprovalDto.from(request, manager), request.getEmployee().getDepartmentId(),
+                    entries.stream().map(ReviewEntry::from).toList());
+        }).toList(), results.getTotalElements());
+    }
+
+    @GetMapping("/hr/skills")
+    @PreAuthorize("hasRole('HR')")
+    @Transactional(readOnly = true)
+    public List<SkillOption> hrSkills() {
+        return requests.findProposedSkills().stream().map(skill -> new SkillOption(skill.getId(), skill.getName())).toList();
+    }
+
     @PostMapping("/{requestId}/manager-review")
     @Transactional(isolation = Isolation.READ_COMMITTED)
     @PreAuthorize("hasRole('MANAGER')")
@@ -108,8 +145,8 @@ public class ApprovalController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
                         "Thiếu đánh giá hợp lệ từ Manager"));
         String comment = normalize(body.comment());
-        if (!body.confirm() && comment == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần ghi lý do từ chối");
+        if (comment == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần ghi lý do xác nhận hoặc từ chối");
         }
         reviews.saveAndFlush(new SkillRequestReview(request, hr, ReviewStage.HR,
                 body.confirm() ? ReviewDecision.CONFIRMED : ReviewDecision.REJECTED, null, comment));

@@ -1,0 +1,113 @@
+@if (selected() === null) {
+  <h1>Hồ sơ nhân viên</h1>
+  <section class="hr-card" aria-label="Danh sách nhân viên">
+    @if (optionError()) {
+      <p class="hr-error" role="alert">{{ optionError() }}
+        <button type="button" (click)="loadOptions()">Tải lại bộ lọc</button>
+      </p>
+    }
+    <form class="hr-filters" (ngSubmit)="search()">
+      <label>Tên nhân viên <input name="q" [(ngModel)]="q" maxlength="120" type="search"></label>
+      <label>Phòng ban <select name="department" [(ngModel)]="departmentId">
+        <option [ngValue]="null">Tất cả</option><option [ngValue]="0">Chưa có phòng ban</option>
+        @for (d of departments(); track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
+      </select></label>
+      <label>Vị trí hiện tại <select name="position" [(ngModel)]="positionId">
+        <option [ngValue]="null">Tất cả</option>
+        @for (p of positions(); track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+      </select></label>
+      <label>Trạng thái <select name="active" [(ngModel)]="active">
+        <option [ngValue]="null">Tất cả</option><option [ngValue]="true">Đang hoạt động</option>
+        <option [ngValue]="false">Đã khóa</option>
+      </select></label>
+      <button type="submit" [disabled]="loading()">Tìm kiếm</button>
+    </form>
+    @if (loading()) { <p role="status">Đang tải danh sách…</p> }
+    @else if (error()) { <p class="hr-error" role="alert">{{ error() }}</p> }
+    @else if (!result().items.length) { <p>Không tìm thấy nhân viên.</p> }
+    @else {
+      <div class="hr-scroll" tabindex="0" aria-label="Bảng nhân viên">
+        <table>
+          <thead><tr><th scope="col">Nhân viên</th><th scope="col">Phòng ban</th><th scope="col">Vị trí hiện tại</th>
+            <th scope="col">Manager</th><th scope="col">Phân công</th></tr></thead>
+          <tbody>
+            @for (employee of result().items; track employee.id) {
+              <tr>
+                <td><button type="button" (click)="open(employee.id)">{{ employee.name }}</button></td>
+                <td>{{ employee.department ?? 'Chưa có phòng ban' }}</td><td>{{ employee.position ?? 'Chưa có vị trí' }}</td>
+                <td>{{ employee.manager ?? '—' }}</td><td>{{ assignmentLabels[employee.assignmentStatus] }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nav class="hr-actions" aria-label="Phân trang nhân viên">
+        <button type="button" [disabled]="page === 0" (click)="load(page - 1)">Trang trước</button>
+        <span>Trang {{ page + 1 }} · {{ result().total }} nhân viên</span>
+        <button type="button" [disabled]="(page + 1) * size >= result().total" (click)="load(page + 1)">Trang sau</button>
+      </nav>
+    }
+  </section>
+} @else {
+  <button type="button" [disabled]="actionLoading()" (click)="selected.set(null)">Về danh sách</button>
+  @if (detailLoading()) { <p role="status">Đang tải hồ sơ…</p> }
+  @if (actionLoading()) { <p role="status">Đang tải dữ liệu…</p> }
+  @if (detailError()) { <p class="hr-error" role="alert">{{ detailError() }}</p> }
+  @if (profile(); as item) {
+    <h1>{{ item.employee.name }}</h1>
+    <section class="hr-card" aria-label="Thông tin nhân viên">
+      <dl class="hr-summary">
+        <div><dt>Mã nhân viên</dt><dd>{{ item.employee.id }}</dd></div>
+        <div><dt>Trạng thái</dt><dd>{{ item.employee.active ? 'Đang hoạt động' : 'Đã khóa' }}</dd></div>
+        <div><dt>Phòng ban</dt><dd>{{ item.employee.department ?? 'Chưa có phòng ban' }}</dd></div>
+        <div><dt>Vị trí hiện tại</dt><dd>{{ item.employee.position ?? 'Chưa có vị trí' }}</dd></div>
+        <div><dt>Manager</dt><dd>{{ item.employee.manager ?? '—' }} · {{ assignmentLabels[item.employee.assignmentStatus] }}</dd></div>
+      </dl>
+    </section>
+    <section class="hr-card">
+      <h2>Kỹ năng chính thức</h2>
+      @if (item.skills.length) {
+        <ul class="hr-lines">@for (skill of item.skills; track skill.id) { <li>{{ skill.name }} · {{ skill.level }}/5</li> }</ul>
+      } @else { <p>Chưa có kỹ năng được xác nhận.</p> }
+      <h2>Chứng chỉ và minh chứng</h2>
+      @if (item.certificates.length) {
+        <ul class="hr-lines">@for (file of item.certificates; track file.id) {
+          <li>{{ file.title }} · {{ file.skill }} @if (file.issuer) { · {{ file.issuer }} }
+            @if (file.issuedOn) { · {{ file.issuedOn | date:'dd/MM/yyyy' }} }
+            · {{ file.reviewStatus ? statusLabels[file.reviewStatus] : 'Chưa liên kết đề xuất' }}
+            <button type="button" [disabled]="actionLoading()" (click)="certificate(file)">Tải tệp</button>
+          </li>
+        }</ul>
+      } @else { <p>Chưa có chứng chỉ hoặc minh chứng.</p> }
+    </section>
+    <section class="hr-card">
+      <h2>Skill Gap</h2>
+      @for (analysis of item.gaps; track analysis.position.id) {
+        <h3>{{ analysis.position.name }} · Đạt {{ analysis.coveragePercent }}%
+          @if (!analysis.position.active) { <small>· Vị trí đã ngừng hoạt động</small> }
+        </h3>
+        <ul class="hr-lines">@for (skill of analysis.skills; track skill.skillId) {
+          <li>{{ skill.name }} · Cấp xác nhận {{ skill.confirmedLevel }}/5 · Yêu cầu {{ skill.requiredLevel }}/5
+            · {{ skill.gap ? 'Thiếu ' + skill.gap + ' cấp' : 'Đã đạt' }}</li>
+        }</ul>
+      } @empty { <p>Chưa có khung năng lực cho vị trí hiện tại hoặc vị trí mục tiêu.</p> }
+      <h2>Lộ trình phát triển</h2>
+      @for (target of item.roadmaps; track target.id) {
+        <div class="hr-section">
+          <button type="button" [disabled]="actionLoading()" (click)="roadmap(target.id)">{{ target.positionName }}</button>
+          @if (activeRoadmap(); as shown) {
+            @if (shown.id === target.id) {
+              <p>Tiến độ {{ shown.data.progress }}%</p>
+              @if (shown.data.steps.length) {
+                <ul class="hr-lines">@for (step of shown.data.steps; track step.id) {
+                  <li>{{ step.skill }} · {{ step.baselineLevel }} → {{ step.targetLevel }}/5 · {{ step.progress }}%</li>
+                }</ul>
+              } @else { <p>Không có bước cần thực hiện.</p> }
+            }
+          }
+        </div>
+      } @empty { <p>Chưa có lộ trình phát triển.</p> }
+    </section>
+  }
+}
+

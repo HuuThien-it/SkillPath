@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.SKILLPATH_QA_PLA
 const password = process.env.SKILLPATH_QA_ADMIN_PASSWORD;
 const apiPort = Number(process.env.SKILLPATH_QA_PORT ?? 38088);
 assert.ok(password);
-const root = resolve('frontend/dist/skill-development-web/browser');
+const root = resolve(process.env.SKILLPATH_QA_WEB_ROOT ?? 'frontend/dist/skill-development-web/browser');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
@@ -49,19 +49,35 @@ try {
   async function noOverflow(page, route) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route + ' overflows');
   }
+  async function api(path, token, data) {
+    const response = await fetch(url + '/api' + path, {
+      method: data ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: data ? JSON.stringify(data) : undefined
+    });
+    assert.ok(response.ok, path + ' returned ' + response.status);
+    return response.json();
+  }
+
+  const suffix = Date.now().toString(36);
+  const positionName = 'Java Developer Browser QA ' + suffix;
+  const courseName = 'Java cấp 4 Browser QA ' + suffix;
+  const reviewComment = 'Browser QA reviewed the evidence ' + suffix;
+  const certificateTitle = 'Chứng chỉ Browser QA ' + suffix;
+
   const hr = await login('qa_hr');
   await hr.getByRole('heading', { name: 'Dashboard năng lực' }).waitFor();
   await hr.getByText('Tổng hợp năng lực nhân viên toàn hệ thống.').waitFor();
   await hr.goto(url + '/positions');
   await hr.getByRole('heading', { name: 'Khung năng lực theo vị trí' }).waitFor();
-  await hr.getByLabel('Tên vị trí', { exact: true }).fill('Java Developer Browser QA');
+  await hr.getByLabel('Tên vị trí', { exact: true }).fill(positionName);
   await hr.getByRole('button', { name: 'Thêm kỹ năng', exact: true }).click();
   await hr.locator('fieldset .entry select').selectOption({ label: 'Java' });
   await hr.getByLabel('Cấp độ yêu cầu').fill('4');
   await hr.getByRole('button', { name: 'Lưu khung năng lực' }).click();
   await hr.getByText('Đã lưu khung năng lực.').waitFor();
   const catalog = hr.locator('app-course-catalog');
-  await catalog.getByLabel('Tên khóa học').fill('Java cấp 4 Browser QA');
+  await catalog.getByLabel('Tên khóa học').fill(courseName);
   await catalog.locator('select[name=skill]').selectOption({ label: 'Java' });
   await catalog.locator('select[name=level]').selectOption({ label: '4/5' });
   await catalog.getByRole('button', { name: 'Thêm khóa học' }).click();
@@ -69,17 +85,68 @@ try {
   await hr.close();
   console.log('PASS browser desktop HR dashboard, create position and course; keyboard login');
 
+  const employeeToken = (await api('/auth/login', null, { username: 'qa_employee', password })).token;
+  const managerToken = (await api('/auth/login', null, { username: 'qa_manager_b', password })).token;
+  const proposal = await api('/my/skill-requests', employeeToken, {skillId: 3, selfLevel: 4});
+  await api('/approvals/' + proposal.id + '/manager-review', managerToken, { approve: true, evaluatedLevel: 4 });
+  const mobileHr = await login('qa_hr', 360);
+  await mobileHr.getByLabel('Phòng ban').selectOption({label: 'Engineering HR QA'});
+  await mobileHr.getByRole('button', {name: 'Áp dụng'}).click();
+  await mobileHr.getByRole('row').filter({hasText: 'Engineering HR QA'}).waitFor();
+  const csv = mobileHr.waitForEvent('download');
+  await mobileHr.getByRole('button', {name: 'Xuất CSV'}).click();
+  assert.equal((await csv).suggestedFilename(), 'skillpath-hr.csv');
+  await noOverflow(mobileHr, 'HR Dashboard at 360px');
+
+  await mobileHr.goto(url + '/approvals');
+  const angular = mobileHr.getByRole('row').filter({hasText: 'Angular'});
+  await angular.getByRole('button', {name: 'Xác nhận', exact: true}).click();
+  assert.equal(await mobileHr.getByRole('button', {name: 'Lưu quyết định'}).isEnabled(), false);
+  await mobileHr.locator('#ap-comment').fill(reviewComment);
+  await mobileHr.getByRole('button', {name: 'Lưu quyết định'}).click();
+  await mobileHr.getByText('Đã xác nhận và cập nhật hồ sơ năng lực nhân viên.').waitFor();
+  await mobileHr.getByLabel('Trạng thái').selectOption({label: 'HR đã xác nhận'});
+  await mobileHr.getByRole('button', {name: 'Áp dụng'}).click();
+  const reviewed = angular.filter({hasText: reviewComment});
+  await reviewed.getByText('Lịch sử xét duyệt').click();
+  await reviewed.getByText(reviewComment).waitFor();
+  await noOverflow(mobileHr, 'HR Approvals at 360px');
+
+  await mobileHr.goto(url + '/hr/employees');
+  await mobileHr.getByLabel('Tên nhân viên').fill('qa_employee');
+  await mobileHr.getByRole('button', {name: 'Tìm kiếm', exact: true}).click();
+  await mobileHr.getByRole('button', {name: 'qa_employee', exact: true}).click();
+  await mobileHr.getByRole('heading', {name: 'qa_employee', exact: true}).waitFor();
+  await mobileHr.getByText('Angular · 4/5', {exact: true}).waitFor();
+  await mobileHr.getByText('qa_manager_b · Đang phụ trách').waitFor();
+  const certificate = mobileHr.getByRole('listitem').filter({hasText: 'QA Java certificate'});
+  const file = mobileHr.waitForEvent('download');
+  await certificate.getByRole('button', {name: 'Tải tệp'}).click();
+  assert.match((await file).suggestedFilename(), /^minh-chung-\d+\.png$/);
+  await mobileHr.getByRole('button', {name: 'Java Developer QA', exact: true}).click();
+  await mobileHr.getByText(/^Tiến độ \d+%$/).waitFor();
+  await noOverflow(mobileHr, 'HR Employee Profile at 360px');
+
+  await mobileHr.goto(url + '/hr/training');
+  await mobileHr.getByRole('heading', {name: 'Kỹ năng cần bổ sung'}).waitFor();
+  await mobileHr.getByRole('cell', {name: 'Java Developer QA', exact: true}).waitFor();
+  await noOverflow(mobileHr, 'HR Training at 360px');
+  await mobileHr.close();
+  console.log('PASS browser HR mobile reports/CSV, approve/history, employee profile/evidence/roadmap and training');
+
   const employee = await login('qa_employee', 360);
+  await employee.goto(url + '/hr/employees');
+  await employee.waitForURL('**/dashboard');
   await employee.goto(url + '/positions');
-  await employee.locator('main select').first().selectOption({ label: 'Java Developer Browser QA' });
+  await employee.locator('main select').first().selectOption({ label: positionName });
   const row = employee.getByRole('row').filter({ hasText: 'Java' });
   await row.waitFor();
   assert.deepEqual((await row.getByRole('cell').allTextContents()).slice(0, 4), ['Java', '3', '4', '1']);
   await noOverflow(employee, 'Skill Gap at 360px');
   await employee.goto(url + '/roadmap');
-  await employee.locator('main select').first().selectOption({ label: 'Java Developer Browser QA' });
+  await employee.locator('main select').first().selectOption({ label: positionName });
   await employee.getByRole('button', { name: 'Tạo hoặc mở lộ trình' }).click();
-  await employee.getByText('Java cấp 4 Browser QA', { exact: true }).waitFor();
+  await employee.getByText(courseName, { exact: true }).waitFor();
   await employee.getByLabel('Tiến độ (%)').fill('60');
   await employee.getByRole('button', { name: 'Lưu tiến độ' }).click();
   await employee.getByText('Tiến độ tổng thể 60%').waitFor();
@@ -87,13 +154,13 @@ try {
   await employee.goto(url + '/my-skills');
   const evidence = employee.locator('app-evidence').first();
   await evidence.locator('select').selectOption({ label: 'Java' });
-  await evidence.getByLabel('Tên chứng chỉ').fill('Chứng chỉ Browser QA');
+  await evidence.getByLabel('Tên chứng chỉ').fill(certificateTitle);
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=', 'base64');
   await evidence.locator('input[type=file]').setInputFiles({ name: 'cert.png', mimeType: 'image/png', buffer: png });
   await evidence.getByRole('button', { name: 'Tải lên' }).click();
-  await evidence.getByText('Chứng chỉ Browser QA').waitFor();
+  await evidence.getByText(certificateTitle).waitFor();
   const download = employee.waitForEvent('download');
-  await evidence.locator('p').filter({ hasText: 'Chứng chỉ Browser QA' }).getByRole('button', { name: 'Tải xuống' }).click();
+  await evidence.locator('p').filter({ hasText: certificateTitle }).getByRole('button', { name: 'Tải xuống' }).click();
   assert.match((await download).suggestedFilename(), /^evidence-\d+\.png$/);
   await noOverflow(employee, 'My Skills at 360px');
   await employee.close();
