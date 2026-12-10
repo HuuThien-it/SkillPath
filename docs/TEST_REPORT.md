@@ -61,3 +61,12 @@ Chạy `npm run build` trong frontend trước khi dùng `node scripts/test-mvp-
 ## Xác minh handoff 10/12/2026
 
 PASS Maven verify 15/15, 0 lỗi, 0 bỏ qua trên bản sao nguồn tạm. PASS Angular production build và git diff --check. Không chạy lại MySQL/Edge trong lượt handoff; giữ bằng chứng PASS từ checkpoint MVP. NOT RUN nâng cấp từ bản sao dữ liệu hiện dùng và kiểm tra bổ sung đã liệt kê ở checkpoint MVP.
+
+## Xác nhận kiểm thử thực tế Google Login và Gmail SMTP/OTP (11/12/2026)
+
+| Luồng | Trạng thái | Nguồn xác nhận và phạm vi |
+|---|---|---|
+| Google Login bằng tài khoản Google thật | **PASS — người dùng xác nhận** | Người dùng đã trực tiếp kiểm tra và xác nhận hoạt động trên môi trường local. Đây là kết quả kiểm thử thủ công do người dùng cung cấp; chưa có log E2E tự động kèm theo. |
+| Gmail SMTP gửi OTP thật | **PASS — người dùng xác nhận** | Người dùng đã trực tiếp kiểm tra và xác nhận hoạt động trên môi trường local. Đây là kết quả kiểm thử thủ công do người dùng cung cấp; chưa có log SMTP/E2E tự động kèm theo. |
+
+**Phân biệt phạm vi:** Trong đợt QA riêng của **HR V2**, hai luồng xác thực trên **không được chạy lại** vì không thuộc phạm vi HR V2. Điều đó **không có nghĩa là chưa từng được kiểm thử hoặc đang lỗi**. Không cần bắt người dùng kiểm thử lại chỉ vì báo cáo của đợt HR V2 ghi "NOT RUN". Ngày trong tiêu đề là ngày xác nhận vào hồ sơ, không khẳng định ngày chạy kiểm thử.
