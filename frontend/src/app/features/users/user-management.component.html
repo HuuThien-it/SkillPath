@@ -1,38 +1,120 @@
-<section class="users-panel" id="users">
-  <div class="users-title"><h2>Quản lý tài khoản</h2><p>Tạo tài khoản và phân vai trò sử dụng hệ thống.</p></div>
-  <form class="users-form" (ngSubmit)="create()">
-    <div><label for="new-user">Tên đăng nhập</label><input id="new-user" name="username" [(ngModel)]="draft.username" minlength="3" maxlength="50" required pattern="[a-zA-Z0-9._-]+" placeholder="Ví dụ: nhanvien01" /></div>
-    <div><label for="new-fullname">Họ và tên</label><input id="new-fullname" name="fullName" [(ngModel)]="draft.fullName" minlength="2" maxlength="120" required placeholder="Họ và tên nhân viên" /></div>
-    <div><label for="new-role">Vai trò</label><select id="new-role" name="role" [(ngModel)]="draft.role"><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
-    <div><label for="new-password">Mật khẩu ban đầu</label><input id="new-password" name="password" type="password" [(ngModel)]="draft.password" minlength="8" maxlength="100" required autocomplete="new-password" /></div>
-    <button type="submit" [disabled]="busy() || draft.password.length < 8 || !draft.username.trim() || !draft.fullName.trim()">{{ busy() ? 'Đang tạo...' : '+ Tạo tài khoản' }}</button>
-  </form>
-  <p class="users-success" *ngIf="notice()">{{ notice() }}</p>
-  <p class="users-error" role="alert" *ngIf="error()">{{ error() }}</p>
-  <h3>Danh sách tài khoản</h3>
-  <div class="users-table"><table><thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody><tr *ngFor="let user of users()"><td>{{ user.username }}</td><td>{{ user.fullName }}</td><td>{{ user.role }}</td><td>{{ user.active ? 'Hoạt động' : 'Đã khóa' }}</td>
-    <td><button type="button" class="assignment-save" [disabled]="updatingStatusId() !== null || user.id === auth.user()?.id"
-                (click)="changeStatus(user)">{{ user.active ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}</button></td></tr></tbody></table></div>
-</section>
+<section class="admin-panel" aria-labelledby="admin-users-title">
+  <header class="admin-header">
+    <h1 id="admin-users-title">Quản lý tài khoản</h1>
+    <button type="button" class="admin-primary" (click)="openCreate()" [disabled]="busy()">Tạo tài khoản</button>
+  </header>
 
-<section class="users-panel manager-assignments">
-  <div class="users-title"><h2>Phân công Manager cho nhân viên</h2>
-    <p>Manager chỉ được xem và đánh giá đề xuất của nhân viên được Admin phân công.</p></div>
-  <div *ngIf="!employees.length" class="assignment-empty">Chưa có tài khoản Employee hoạt động.</div>
-  <div *ngIf="!managers.length" class="assignment-empty">Hãy tạo ít nhất một tài khoản Manager trước khi phân công.</div>
-  <div class="users-table" *ngIf="employees.length && managers.length">
-    <table><thead><tr><th>Nhân viên</th><th>Manager trực tiếp</th><th>Thao tác</th></tr></thead>
-      <tbody>
-        <tr *ngFor="let employee of employees">
-          <td>{{ employee.fullName }} <small>({{ employee.username }})</small></td>
-          <td><select [name]="'manager-' + employee.id" [ngModel]="managerDraft[employee.id] ?? null"
-                      (ngModelChange)="managerDraft[employee.id] = $event">
-              <option [ngValue]="null">-- Chọn Manager --</option>
-              <option *ngFor="let manager of managers" [ngValue]="manager.id">{{ manager.fullName }} ({{ manager.username }})</option>
-            </select></td>
-          <td><button type="button" class="assignment-save" [disabled]="assigningId() !== null || !managerDraft[employee.id]"
-                      (click)="assign(employee.id)">{{ assigningId() === employee.id ? 'Đang lưu...' : 'Lưu phân công' }}</button></td>
-        </tr>
-      </tbody></table>
+  @if (notice()) { <p class="admin-success" role="status">{{ notice() }}</p> }
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+
+  @if (creating()) {
+    <form class="admin-editor" #createForm="ngForm" (ngSubmit)="createForm.valid && create()">
+      <h2>Tài khoản mới</h2>
+      <div class="admin-fields">
+        <label>Tên đăng nhập
+          <input name="username" [(ngModel)]="draft.username" required minlength="3" maxlength="50"
+                 pattern="[a-zA-Z0-9._\-]+" autocomplete="off">
+          <small>3–50 ký tự, gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.</small>
+        </label>
+        <label>Họ và tên
+          <input name="fullName" [(ngModel)]="draft.fullName" required minlength="2" maxlength="120">
+        </label>
+        <label>Mật khẩu ban đầu
+          <input name="password" type="password" [(ngModel)]="draft.password" required
+                 minlength="8" maxlength="72" autocomplete="new-password">
+          <small>Ít nhất 8 ký tự, tối đa 72 byte UTF-8.</small>
+        </label>
+        <label>Vai trò
+          <select name="role" [(ngModel)]="draft.role">
+            @for (option of roles; track option) { <option [value]="option">{{ option }}</option> }
+          </select>
+        </label>
+      </div>
+      <div class="admin-actions">
+        <button class="admin-primary" [disabled]="busy() || createForm.invalid">Lưu tài khoản</button>
+        <button type="button" (click)="closeForm()" [disabled]="busy()">Hủy</button>
+      </div>
+    </form>
+  }
+
+  @if (editing(); as user) {
+    <section class="admin-editor" aria-labelledby="admin-user-edit-title">
+      <h2 id="admin-user-edit-title">Chỉnh sửa {{ user.username }}</h2>
+      <form class="admin-inline" #editForm="ngForm" (ngSubmit)="editForm.valid && rename(user)">
+        <label>Họ và tên
+          <input name="fullName" [(ngModel)]="fullName" required minlength="2" maxlength="120">
+        </label>
+        <button class="admin-primary" [disabled]="busy() || editForm.invalid || user.fullName === fullName.trim()">Lưu họ tên</button>
+      </form>
+      @if (user.id !== auth.user()?.id) {
+        <form class="admin-inline" (ngSubmit)="updateRole(user)">
+          <label>Vai trò
+            <select name="role" [(ngModel)]="role">
+              @for (option of roles; track option) { <option [value]="option">{{ option }}</option> }
+            </select>
+          </label>
+          <button class="admin-primary" [disabled]="busy() || user.role === role">Lưu vai trò</button>
+        </form>
+      }
+      <button type="button" (click)="closeForm()" [disabled]="busy()">Đóng</button>
+    </section>
+  }
+
+  <form class="admin-filters" (ngSubmit)="search()">
+    <label>Tìm theo tên đăng nhập hoặc họ tên
+      <input type="search" name="query" [(ngModel)]="query" maxlength="120">
+    </label>
+    <label>Vai trò
+      <select name="role" [(ngModel)]="roleFilter">
+        <option value="">Tất cả</option>
+        @for (option of roles; track option) { <option [value]="option">{{ option }}</option> }
+      </select>
+    </label>
+    <label>Trạng thái
+      <select name="status" [(ngModel)]="statusFilter">
+        <option value="">Tất cả</option>
+        <option value="true">Hoạt động</option>
+        <option value="false">Đã khóa</option>
+      </select>
+    </label>
+    <button class="admin-primary" [disabled]="loading() || busy()">Tìm kiếm</button>
+  </form>
+
+  <div [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="admin-state" role="status">Đang tải tài khoản…</p>
+    } @else if (loadError()) {
+      <p class="admin-error" role="alert">{{ loadError() }}</p>
+      <button type="button" (click)="load(results()?.page ?? 0)">Thử lại</button>
+    } @else if (results(); as page) {
+      @if (!page.items.length) {
+        <p class="admin-state">Không tìm thấy tài khoản.</p>
+      } @else {
+        <div class="admin-table" role="region" aria-label="Danh sách tài khoản" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Tên đăng nhập</th><th scope="col">Họ và tên</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+              @for (user of page.items; track user.id) {
+                <tr>
+                  <td>{{ user.username }}</td><td>{{ user.fullName }}</td><td>{{ user.role }}</td>
+                  <td><span class="admin-badge" [class.admin-inactive]="!user.active">{{ user.active ? 'Hoạt động' : 'Đã khóa' }}</span></td>
+                  <td class="admin-row-actions">
+                    <button type="button" (click)="openEdit(user)" [disabled]="busy()">Chỉnh sửa</button>
+                    <button type="button" (click)="updateStatus(user)" [disabled]="busy() || user.id === auth.user()?.id">
+                      {{ user.active ? 'Khóa' : 'Mở khóa' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <nav class="admin-pagination" aria-label="Phân trang tài khoản">
+          <button type="button" [disabled]="busy() || page.page === 0" (click)="load(page.page - 1)">Trước</button>
+          <span>Trang {{ page.page + 1 }} / {{ page.totalPages }} · {{ page.totalElements }} tài khoản</span>
+          <button type="button" [disabled]="busy() || page.page + 1 >= page.totalPages" (click)="load(page.page + 1)">Sau</button>
+        </nav>
+      }
+    }
   </div>
 </section>

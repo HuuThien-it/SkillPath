@@ -1,0 +1,139 @@
+<section class="admin-panel" aria-labelledby="admin-dept-title">
+  <header class="admin-header">
+    <h1 id="admin-dept-title">Quản lý phòng ban</h1>
+    <button type="button" class="admin-primary" (click)="openCreate()" [disabled]="busy() || loadingDetail()">Tạo phòng ban</button>
+  </header>
+  @if (notice()) { <p class="admin-success" role="status">{{ notice() }}</p> }
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+
+  @if (creating()) {
+    <form class="admin-editor" #createForm="ngForm" (ngSubmit)="createForm.valid && create()">
+      <h2>Phòng ban mới</h2>
+      <div class="admin-fields">
+        <label>Mã phòng ban
+          <input name="code" [(ngModel)]="code" required minlength="2" maxlength="30" pattern="[A-Za-z0-9_\-]+">
+          <small>2–30 ký tự, gồm chữ, số, gạch ngang hoặc gạch dưới.</small>
+        </label>
+        <label>Tên phòng ban
+          <input name="name" [(ngModel)]="newName" required minlength="2" maxlength="120">
+        </label>
+      </div>
+      <div class="admin-actions">
+        <button class="admin-primary" [disabled]="busy() || createForm.invalid">Lưu phòng ban</button>
+        <button type="button" (click)="creating.set(false)" [disabled]="busy()">Hủy</button>
+      </div>
+    </form>
+  }
+
+  <form class="admin-filters" (ngSubmit)="search()">
+    <label>Tìm theo mã hoặc tên phòng ban
+      <input type="search" name="query" [(ngModel)]="query" maxlength="120">
+    </label>
+    <label>Trạng thái
+      <select name="status" [(ngModel)]="statusFilter">
+        <option value="">Tất cả</option>
+        <option value="true">Hoạt động</option>
+        <option value="false">Đã ngừng</option>
+      </select>
+    </label>
+    <button class="admin-primary" [disabled]="loading() || busy()">Tìm kiếm</button>
+  </form>
+
+  @if (loading()) {
+    <p class="admin-state" role="status">Đang tải phòng ban…</p>
+  } @else if (loadError()) {
+    <p class="admin-error" role="alert">{{ loadError() }}</p>
+    <button type="button" (click)="load()">Thử lại</button>
+  } @else if (!departments().length) {
+    <p class="admin-state">Không tìm thấy phòng ban.</p>
+  } @else {
+    <div class="admin-table" role="region" aria-label="Danh sách phòng ban" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Mã</th><th scope="col">Tên phòng ban</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+        <tbody>
+          @for (department of departments(); track department.id) {
+            <tr>
+              <td>{{ department.code }}</td><td>{{ department.name }}</td>
+              <td><span class="admin-badge" [class.admin-inactive]="!department.active">{{ department.active ? 'Hoạt động' : 'Đã ngừng' }}</span></td>
+              <td><button type="button" (click)="open(department.id)" [disabled]="busy() || loadingDetail()">Xem chi tiết</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (loadingDetail()) { <p class="admin-state" role="status">Đang tải chi tiết…</p> }
+  @if (detail(); as selected) {
+    <section class="admin-editor" aria-labelledby="admin-dept-detail-title">
+      <header class="admin-header">
+        <h2 id="admin-dept-detail-title">{{ selected.department.name }} ({{ selected.department.code }})</h2>
+        <button type="button" (click)="detail.set(null)" [disabled]="busy()">Đóng chi tiết</button>
+      </header>
+      <form class="admin-inline" #editForm="ngForm" (ngSubmit)="editForm.valid && update(selected.department)">
+        <label>Tên phòng ban
+          <input name="name" [(ngModel)]="name" required minlength="2" maxlength="120">
+        </label>
+        <label>Trạng thái phòng ban
+          <select name="active" [(ngModel)]="active">
+            <option [ngValue]="true">Hoạt động</option>
+            <option [ngValue]="false">Ngừng hoạt động</option>
+          </select>
+        </label>
+        <button class="admin-primary" [disabled]="busy() || editForm.invalid">Lưu thông tin phòng ban</button>
+      </form>
+
+      <h3>Thành viên</h3>
+      @if (selected.members.length) {
+        <div class="admin-table" role="region" aria-label="Thành viên phòng ban" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Họ và tên</th><th scope="col">Tên đăng nhập</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th></tr></thead>
+            <tbody>
+              @for (member of selected.members; track member.id) {
+                <tr><td>{{ member.fullName }}</td><td>{{ member.username }}</td><td>{{ member.role }}</td>
+                    <td>{{ member.active ? 'Hoạt động' : 'Đã khóa' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else { <p>Phòng ban chưa có thành viên.</p> }
+
+      @if (selected.department.active) {
+        <form class="admin-inline" (ngSubmit)="move(selected.department)">
+          <label>Thêm hoặc chuyển thành viên vào phòng ban
+            <select name="account" [(ngModel)]="accountId" [disabled]="loading() || !!loadError()">
+              <option [ngValue]="null">Chọn tài khoản</option>
+              @for (account of candidates(selected.department); track account.id) {
+                <option [ngValue]="account.id">{{ account.fullName }} ({{ account.username }}) · {{ location(account) }}</option>
+              }
+            </select>
+          </label>
+          <button class="admin-primary" [disabled]="busy() || accountId === null">Lưu thành viên</button>
+        </form>
+        <small>Phân công Manager chỉ cấp quyền khi Manager và Employee cùng phòng hoặc cùng chưa xếp phòng.</small>
+      }
+
+      <h3>Lịch sử phòng ban</h3>
+      @if (selected.changes.length) {
+        <ul class="admin-history">
+          @for (change of selected.changes; track $index) {
+            <li>{{ change.changedAt | date:'dd/MM/yyyy HH:mm' }} · {{ change.actorName }} ·
+              {{ change.previousName ? change.previousName + ' → ' : 'Tạo phòng ban ' }}{{ change.newName }}
+              ({{ change.newActive ? 'Hoạt động' : 'Đã ngừng' }})
+            </li>
+          }
+        </ul>
+      } @else { <p>Chưa có lịch sử phòng ban.</p> }
+      <h3>Lịch sử chuyển phòng</h3>
+      @if (selected.membershipChanges.length) {
+        <ul class="admin-history">
+          @for (change of selected.membershipChanges; track $index) {
+            <li>{{ change.changedAt | date:'dd/MM/yyyy HH:mm' }} · {{ change.actorName }} ·
+              {{ change.accountName }} · {{ change.previousDepartment || 'Chưa xếp phòng' }} → {{ change.newDepartment }}
+            </li>
+          }
+        </ul>
+      } @else { <p>Chưa có lịch sử chuyển phòng.</p> }
+    </section>
+  }
+</section>

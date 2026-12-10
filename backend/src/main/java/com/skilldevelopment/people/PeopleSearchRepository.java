@@ -15,7 +15,7 @@ public class PeopleSearchRepository {
             JOIN skills s ON s.id=es.skill_id AND s.active=TRUE
             WHERE es.skill_id=:skill AND es.level>=:level
               AND (:role='HR' OR (:role='MANAGER' AND EXISTS (
-                  SELECT 1 FROM employee_manager_assignments a JOIN user_accounts m ON m.id=a.manager_id
+                  SELECT 1 FROM manager_employee_scope a JOIN user_accounts m ON m.id=a.manager_id
                   WHERE a.employee_id=e.id AND m.username=:username)))
               AND (:certificate='' OR EXISTS (
                   SELECT 1 FROM skill_evidence f

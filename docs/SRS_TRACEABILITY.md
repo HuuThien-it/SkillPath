@@ -71,3 +71,16 @@ API Phase 1: `/api/health` và `/api/skills`.
 ## Xác nhận handoff 10/12/2026
 
 Backend và frontend được build lại, không đổi trạng thái SRS ở checkpoint này. FR-15 vẫn PARTIAL vì dùng phân công trực tiếp thay cho phòng ban. FR-01 vẫn PARTIAL do thiếu sửa thông tin tài khoản theo ma trận SRS. Chi tiết nghiệm thu còn lại ở NEXT_SESSION_HANDOFF.md.
+
+## SkillPath ADMIN V2.1
+
+| Yêu cầu | Nghiệp vụ triển khai |
+|---|---|
+| FR-01, UC-15, UC-18 | Tìm theo tên đăng nhập và họ tên, lọc vai trò/trạng thái, phân trang, tạo, sửa họ tên và khóa/mở khóa tài khoản. Tên đăng nhập là định danh cố định. |
+| FR-02, UC-16, NFR-01 | ADMIN đổi vai trò của tài khoản khác. Ghi nhật ký vai trò và tăng phiên JWT khi vai trò thay đổi. Khóa hoặc hạ quyền ADMIN khác yêu cầu một ADMIN đang hoạt động và được khóa giao dịch kiểm tra lại. |
+| C-03, AC-12, FR-07, FR-15 | Manager cần phân công trực tiếp hợp lệ. Nếu một bên đã có phòng ban, cả hai phải thuộc cùng phòng hoạt động. Các cặp chưa xếp phòng vẫn dùng phân công trực tiếp như nhóm hiện hữu. Phân công còn được lưu khi chuyển phòng, đổi vai trò hoặc khóa tài khoản làm quyền tạm mất hiệu lực. |
+| UC-15, UC-16, C-03 | ADMIN tạo, xem, tìm, đổi tên, ngừng hoặc mở lại phòng ban, thêm/chuyển Employee hoặc Manager, và xem lịch sử thay đổi. Tài khoản có phòng ban sau khi đổi vai trò vẫn có thể chuyển phòng. Chỉ ngừng phòng ban khi không còn thành viên. |
+
+SRS đầy đủ, Mini SRS và tài liệu tiêu chí chấp nhận thống nhất về FR-01, FR-02 và phạm vi Manager theo phòng ban hoặc nhóm. Quy tắc nhóm cho tài khoản chưa xếp phòng giữ quyền phân công trực tiếp khi nâng cấp dữ liệu. Phần tổng hợp Dashboard theo từng phòng ban của AC-13 thuộc nghiệm thu Dashboard. Bản ADMIN này dùng phòng ban để giới hạn phạm vi Manager.
+
+Áp dụng `db/16_admin_management.sql` một lần sau các migration hiện hành trước khi chạy backend mới. Cột phòng ban để trống cho tài khoản hiện hữu. Migration giữ nguyên tài khoản, phân công và lịch sử xét duyệt. Kết quả kiểm thử được báo cáo theo môi trường QA.

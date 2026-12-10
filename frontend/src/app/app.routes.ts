@@ -83,6 +83,20 @@ export const routes: Routes = [
           .then(m => m.ApprovalsComponent)
       },
       {
+        path: 'admin/departments',
+        title: 'Quản lý phòng ban | SkillPath',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/users/department-management.component')
+          .then(m => m.DepartmentManagementComponent)
+      },
+      {
+        path: 'admin/manager-assignments',
+        title: 'Phân công Manager | SkillPath',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/users/manager-assignment.component')
+          .then(m => m.ManagerAssignmentComponent)
+      },
+      {
         path: 'admin/users',
         title: 'Quản lý tài khoản | SkillPath',
         canActivate: [adminGuard],

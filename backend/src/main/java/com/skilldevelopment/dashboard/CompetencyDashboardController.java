@@ -22,7 +22,7 @@ public class CompetencyDashboardController {
                 WITH scope AS (
                     SELECT e.id FROM user_accounts e WHERE e.role='EMPLOYEE' AND
                     (:role='HR' OR EXISTS (
-                        SELECT 1 FROM employee_manager_assignments a JOIN user_accounts m ON m.id=a.manager_id
+                        SELECT 1 FROM manager_employee_scope a JOIN user_accounts m ON m.id=a.manager_id
                         WHERE a.employee_id=e.id AND m.username=:actor
                     ))
                 ), confirmed AS (

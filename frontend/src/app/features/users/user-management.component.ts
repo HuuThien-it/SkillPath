@@ -1,113 +1,150 @@
-import { CommonModule } from '@angular/common';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Observable, finalize } from 'rxjs';
 import { AppUser, CreateUserPayload, UserRole } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
-import { ApprovalService } from '../../core/services/approval.service';
-import { ManagerAssignment } from '../../core/models/approval.model';
+import { AdminApi, AdminUser, UserPage, adminError } from './admin-api.service';
 
 @Component({
   selector: 'app-user-management',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.css'
 })
 export class UserManagementComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(AdminApi);
+  private readonly destroyRef = inject(DestroyRef);
   readonly auth = inject(AuthService);
-  private readonly assignmentsApi = inject(ApprovalService);
-  readonly users = signal<AppUser[]>([]);
-  readonly assignments = signal<ManagerAssignment[]>([]);
-  readonly assigningId = signal<number | null>(null);
-  readonly updatingStatusId = signal<number | null>(null);
-  managerDraft: Record<number, number | null> = {};
-  get employees(): AppUser[] { return this.users().filter(u => u.active && u.role === 'EMPLOYEE'); }
-  get managers(): AppUser[] { return this.users().filter(u => u.active && u.role === 'MANAGER'); }
+  readonly roles: UserRole[] = ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'];
+  readonly results = signal<UserPage | null>(null);
+  readonly loading = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly loadError = signal('');
   readonly notice = signal('');
-  readonly roles: UserRole[] = ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'];
-  draft: CreateUserPayload = this.empty();
+  readonly creating = signal(false);
+  readonly editing = signal<AdminUser | null>(null);
+  draft = this.emptyDraft();
+  fullName = '';
+  role: UserRole = 'EMPLOYEE';
+  query = '';
+  roleFilter: UserRole | '' = '';
+  statusFilter = '';
+  private filters: { query: string; role: UserRole | ''; active: string } = {
+    query: '', role: '', active: ''
+  };
 
-  ngOnInit(): void { this.load(); this.loadAssignments(); }
-
-  loadAssignments(): void {
-    this.assignmentsApi.getAssignments().subscribe({
-      next: values => {
-        this.assignments.set(values);
-        for (const value of values) this.managerDraft[value.employeeId] = value.managerId;
-      },
-      error: () => this.error.set('Không thể tải dữ liệu phân công Manager.')
-    });
+  ngOnInit(): void {
+    this.load(0);
   }
 
-  assign(employeeId: number): void {
-    const managerId = this.managerDraft[employeeId];
-    if (!managerId || this.assigningId() !== null) return;
-    this.error.set('');
-    this.notice.set('');
-    this.assigningId.set(employeeId);
-    this.assignmentsApi.assignManager(employeeId, managerId).subscribe({
-      next: value => {
-        this.assigningId.set(null);
-        this.notice.set('Đã phân công ' + value.managerName + ' quản lý nhân viên.');
-        this.loadAssignments();
+  search(): void {
+    this.filters = { query: this.query, role: this.roleFilter, active: this.statusFilter };
+    this.load(0);
+  }
+
+  load(page: number): void {
+    this.loading.set(true);
+    this.loadError.set('');
+    const { query, role, active } = this.filters;
+    this.api.searchUsers(query, role, active, page).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: result => {
+        if (page > 0 && page >= result.totalPages) {
+          this.load(Math.max(0, result.totalPages - 1));
+          return;
+        }
+        this.results.set(result);
+        this.loading.set(false);
       },
-      error: (err: HttpErrorResponse) => {
-        this.assigningId.set(null);
-        this.error.set(err.error?.message || `Không thể phân công Manager (HTTP ${err.status}).`);
+      error: error => {
+        this.loading.set(false);
+        this.loadError.set(adminError(error, 'Không tải được danh sách tài khoản.'));
       }
     });
   }
 
-  load(): void {
-    this.http.get<AppUser[]>('/api/users').subscribe({
-      next: values => this.users.set(values),
-      error: () => this.error.set('Không tải được danh sách tài khoản.')
-    });
+  openCreate(): void {
+    this.editing.set(null);
+    this.clearFeedback();
+    this.draft = this.emptyDraft();
+    this.creating.set(true);
+  }
+
+  openEdit(user: AdminUser): void {
+    this.creating.set(false);
+    this.clearFeedback();
+    this.editing.set(user);
+    this.fullName = user.fullName;
+    this.role = user.role;
+  }
+
+  closeForm(): void {
+    this.creating.set(false);
+    this.editing.set(null);
+    this.draft = this.emptyDraft();
+    this.error.set('');
   }
 
   create(): void {
+    const payload = { ...this.draft, fullName: this.draft.fullName.trim() };
+    if (payload.fullName.length < 2) {
+      this.error.set('Họ và tên phải có ít nhất 2 ký tự.');
+      return;
+    }
+    if (new TextEncoder().encode(payload.password).length > 72) {
+      this.error.set('Mật khẩu vượt quá 72 byte UTF-8.');
+      return;
+    }
+    this.save(this.api.createUser(payload), 'Đã tạo tài khoản.', () => this.closeForm());
+  }
+
+  rename(user: AdminUser): void {
+    const name = this.fullName.trim();
+    if (name.length < 2) {
+      this.error.set('Họ và tên phải có ít nhất 2 ký tự.');
+      return;
+    }
+    this.save(this.api.renameUser(user.id, name), 'Đã cập nhật họ và tên.', updated => {
+      this.editing.set({ ...user, fullName: updated.fullName });
+    });
+  }
+
+  updateRole(user: AdminUser): void {
+    this.save(this.api.changeRole(user.id, this.role), 'Đã đổi vai trò và thu hồi các phiên trước đó.', updated => {
+      this.editing.update(editing => editing?.id === user.id ? { ...editing, role: updated.role } : editing);
+    });
+  }
+
+  updateStatus(user: AdminUser): void {
+    this.save(this.api.changeStatus(user.id, !user.active),
+      user.active ? 'Đã khóa tài khoản.' : 'Đã mở khóa tài khoản.', updated => {
+        this.editing.update(editing => editing?.id === user.id ? { ...editing, active: updated.active } : editing);
+      });
+  }
+
+  private save(request: Observable<AppUser>, message: string, onSuccess: (user: AppUser) => void): void {
     if (this.busy()) return;
+    this.clearFeedback();
     this.busy.set(true);
-    this.error.set('');
-    this.notice.set('');
-    this.http.post<AppUser>('/api/users', this.draft).subscribe({
+    request.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false))).subscribe({
       next: user => {
-        this.busy.set(false);
-        this.draft = this.empty();
-        this.notice.set(`Đã tạo tài khoản ${user.username}.`);
-        this.load();
+        onSuccess(user);
+        this.notice.set(message);
+        this.load(this.results()?.page ?? 0);
       },
-      error: (err: HttpErrorResponse) => {
-        this.busy.set(false);
-        this.error.set(err.status === 409 ? 'Tên đăng nhập đã tồn tại.' :
-          (err.error?.message ?? err.error?.detail ?? `Không tạo được tài khoản (HTTP ${err.status}).`));
-      }
+      error: error => this.error.set(adminError(error, 'Không lưu được thay đổi tài khoản.'))
     });
   }
 
-  changeStatus(user: AppUser): void {
-    if (this.updatingStatusId() !== null) return;
-    this.updatingStatusId.set(user.id);
+  private clearFeedback(): void {
     this.error.set('');
     this.notice.set('');
-    this.http.put<AppUser>(`/api/users/${user.id}/status`, { active: !user.active }).subscribe({
-      next: updated => {
-        this.updatingStatusId.set(null);
-        this.users.update(users => users.map(item => item.id === updated.id ? updated : item));
-        this.notice.set(updated.active ? 'Đã mở khóa tài khoản.' : 'Đã khóa tài khoản.');
-      },
-      error: (err: HttpErrorResponse) => {
-        this.updatingStatusId.set(null);
-        this.error.set(err.error?.detail || `Không thể cập nhật trạng thái (HTTP ${err.status}).`);
-      }
-    });
   }
 
-  private empty(): CreateUserPayload {
+  private emptyDraft(): CreateUserPayload {
     return { username: '', fullName: '', password: '', role: 'EMPLOYEE' };
   }
 }
