@@ -75,6 +75,27 @@ public class ApprovalController {
         Sort sort = status == SkillRequestStatus.APPROVED_MANAGER
                 ? Sort.by("submittedAt", "id") : Sort.by(Sort.Direction.DESC, "submittedAt", "id");
         var results = requests.findForHr(status, departmentId, skillId, employee.strip(), PageRequest.of(page, size, sort));
+        return queuePage(results);
+    }
+
+    @GetMapping("/manager")
+    @PreAuthorize("hasRole('MANAGER')")
+    @Transactional(readOnly = true)
+    public HrPage managerQueue(@AuthenticationPrincipal Jwt jwt,
+                               @RequestParam(required = false) SkillRequestStatus status,
+                               @RequestParam(required = false) @Positive Long skillId,
+                               @RequestParam(defaultValue = "") @Size(max = 120) String employee,
+                               @RequestParam(defaultValue = "0") @Min(0) @Max(1000000) int page,
+                               @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
+        var ids = assignments.findScopedEmployeeIds(currentUser(jwt).getId());
+        if (ids.isEmpty()) return new HrPage(List.of(), 0);
+        var sort = status == SkillRequestStatus.PENDING_MANAGER
+                ? Sort.by("submittedAt", "id") : Sort.by(Sort.Direction.DESC, "submittedAt", "id");
+        return queuePage(requests.findForManager(ids, status, skillId, employee.strip(),
+                PageRequest.of(page, size, sort)));
+    }
+
+    private HrPage queuePage(org.springframework.data.domain.Page<SkillUpdateRequest> results) {
         if (results.isEmpty()) return new HrPage(List.of(), results.getTotalElements());
         var history = reviews.findByRequest_IdIn(results.stream().map(SkillUpdateRequest::getId).toList()).stream()
                 .sorted(Comparator.comparing(SkillRequestReview::getReviewedAt)
@@ -104,9 +125,13 @@ public class ApprovalController {
         UserAccount manager = currentUser(jwt);
         if (manager.getRole() != UserRole.MANAGER) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         SkillUpdateRequest request = findLocked(requestId);
-        if (assignments.findLockedByEmployeeId(request.getEmployee().getId())
+        long employeeId = request.getEmployee().getId();
+        // Match the account lock order used by Admin before checking the effective assignment.
+        java.util.stream.LongStream.of(manager.getId(), employeeId).distinct().sorted()
+                .forEach(users::findLockedById);
+        if (assignments.findLockedByEmployeeId(employeeId)
                 .filter(assignment -> assignment.getManager().getId().equals(manager.getId())).isEmpty()
-                || assignments.countInScope(manager.getId(), request.getEmployee().getId()) == 0) {
+                || assignments.countInScope(manager.getId(), employeeId) == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đề xuất được phân công");
         }
         if (request.getStatus() != SkillRequestStatus.PENDING_MANAGER) {

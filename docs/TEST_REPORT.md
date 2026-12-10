@@ -70,3 +70,34 @@ PASS Maven verify 15/15, 0 lỗi, 0 bỏ qua trên bản sao nguồn tạm. PASS
 | Gmail SMTP gửi OTP thật | **PASS — người dùng xác nhận** | Người dùng đã trực tiếp kiểm tra và xác nhận hoạt động trên môi trường local. Đây là kết quả kiểm thử thủ công do người dùng cung cấp; chưa có log SMTP/E2E tự động kèm theo. |
 
 **Phân biệt phạm vi:** Trong đợt QA riêng của **HR V2**, hai luồng xác thực trên **không được chạy lại** vì không thuộc phạm vi HR V2. Điều đó **không có nghĩa là chưa từng được kiểm thử hoặc đang lỗi**. Không cần bắt người dùng kiểm thử lại chỉ vì báo cáo của đợt HR V2 ghi "NOT RUN". Ngày trong tiêu đề là ngày xác nhận vào hồ sơ, không khẳng định ngày chạy kiểm thử.
+
+## MANAGER V2 — QA ngày 11/12/2026
+
+Worktree `F:/SkillPath_MANAGER_V2`, nhánh `feature/skillpath-manager-v2`, baseline `7df6193`. Dùng MySQL 8.0.46 QA mới trên loopback cổng 33397 và API cổng 38088. Migration 01–17 áp dụng lên schema QA. Các ca tích hợp tạo dữ liệu thử qua API và đọc kết quả từ MySQL QA.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Maven verify | PASS, 35 test, 0 lỗi, 0 bỏ qua. |
+| Angular production build | PASS, bundle ban đầu khoảng 351 kB. |
+| MySQL QA | PASS migration 01–17 và API CONNECTED. Các kịch bản Roadmap, Evidence, Competency MVP, HR V2 và Manager V2 chạy qua dữ liệu QA. |
+| RBAC và phạm vi | PASS 401/403, cô lập giữa Manager, hồ sơ/Skill Gap/chứng chỉ/Roadmap/khóa học ngoài phạm vi, mất quyền sau đổi phân công hoặc chuyển phòng và giới hạn CSV. |
+| Đồng thời | PASS hai yêu cầu review Manager cạnh tranh trả 200/409. Đã kiểm chứng đổi phân công đồng thời, xác nhận HR đồng thời và cập nhật phiên bản bước Roadmap. |
+| Employee → Manager → HR | PASS từ lúc gửi, chờ Manager, chuyển HR, HR xác nhận, lịch sử hai cấp và từ chối. Hồ sơ và Skill Gap chỉ đổi cấp chính thức sau HR xác nhận. Snapshot Roadmap giữ dữ liệu đã lưu. |
+| Thống kê và CSV | PASS số liệu thay đổi theo trạng thái xét duyệt, nhóm phòng ban và vị trí, nhu cầu đào tạo và CSV có lọc/phạm vi. Chuỗi bắt đầu bằng dấu bằng được xuất dạng văn bản. |
+| Edge desktop | PASS Manager xét duyệt và lịch sử, HR tạo khung vị trí và khóa học, ADMIN điều hướng và guard. |
+| Edge mobile 360 px | PASS Dashboard, hồ sơ, tải minh chứng, Skill Gap, Roadmap, khóa học, báo cáo và CSV của Manager. Hồi quy HR, Employee và ADMIN đã chạy. |
+| Git diff và secrets | PASS `git diff --check`. Rà soát theo mẫu credential, JWT và khóa riêng trên các tệp thay đổi; không có mẫu khớp. |
+| Google Login và Gmail SMTP thật | PASS theo kiểm thử thực tế trước đây của Nguyễn Hữu Thiện. NOT RUN trong phạm vi QA MANAGER V2. |
+| Các mục SRS mở | NOT RUN tải 100 người dùng và 1.000 nhân viên, kiểm tra screen reader. Lịch sử dự án, email xét duyệt, chu kỳ đánh giá, yêu cầu bổ sung minh chứng có trạng thái riêng, gợi ý vị trí theo ngưỡng và thời hạn lưu lịch sử vẫn cần nghiệm thu hoặc triển khai riêng. |
+
+Trong lượt QA, kịch bản Competency MVP còn kỳ vọng Manager bị chặn khi đọc gợi ý khóa học. Đã cập nhật kỳ vọng theo phạm vi phân công và chạy phần ca còn lại. Kịch bản Edge mobile đã sửa bộ chọn cho khóa học chỉ có tiêu đề, rồi chạy lại riêng phần Manager mobile. Các lượt này dùng cùng phiên QA, dữ liệu đã được tạo đúng qua API và trình duyệt.
+
+### Tệp thay đổi
+
+| Khu vực | Tệp |
+|---|---|
+| Backend | `approval/ApprovalController.java`, `profile/SkillUpdateRequestRepository.java`, `dashboard/HrReportsController.java`, `dashboard/ManagerReportsController.java`, `hr/HrEmployeesController.java`, `people/EmployeeDirectory.java`, `people/ManagerEmployeesController.java`, `position/CourseController.java`, `position/PositionController.java` |
+| Angular | `app.routes.ts`, `core/services/approval.service.ts`, `features/approvals/approvals.component.{ts,html}`, `features/dashboard/dashboard.component.{ts,html}`, `features/hr/hr-employees.component.{ts,html}`, `features/manager/manager-report.component.{ts,html}`, `layout/app-shell.component.{ts,html}` |
+| Kịch bản QA | `scripts/test-competency-mvp-qa.mjs`, `scripts/test-manager-v2-qa.mjs`, `scripts/test-mvp-browser-qa.mjs` |
+| Tài liệu | `docs/API_DOCUMENTATION.md`, `docs/SRS_TRACEABILITY.md`, `docs/TEST_REPORT.md` |
+| Migration | Không có thay đổi. |

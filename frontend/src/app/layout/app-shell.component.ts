@@ -69,10 +69,13 @@ export class AppShellComponent implements OnDestroy {
     if (path.startsWith('/admin/users')) return 'Quản lý tài khoản';
     if (path.startsWith('/admin/departments')) return 'Quản lý phòng ban';
     if (path.startsWith('/admin/manager-assignments')) return 'Phân công Manager';
+    if (path.startsWith('/manager/employees')) return 'Quản lý nhân viên';
+    if (path.startsWith('/manager/development')) return 'Phát triển năng lực';
+    if (path.startsWith('/manager/reports')) return 'Báo cáo năng lực nhân viên';
     if (path.startsWith('/hr/employees')) return 'Hồ sơ nhân viên';
     if (path.startsWith('/hr/training')) return 'Nhu cầu đào tạo';
     if (path.startsWith('/people-search')) return 'Tìm kiếm nhân sự';
-    if (path.startsWith('/approvals')) return 'Xét duyệt kỹ năng';
+    if (path.startsWith('/approvals')) return this.auth.user()?.role === 'MANAGER' ? 'Đánh giá kỹ năng' : 'Xét duyệt kỹ năng';
     if (path.startsWith('/roadmap')) return 'Lộ trình phát triển';
     if (path.startsWith('/positions')) return this.auth.user()?.role === 'HR' ? 'Khung năng lực' : 'Skill Gap';
     if (path.startsWith('/skills')) return 'Danh mục kỹ năng';

@@ -106,3 +106,9 @@ SRS đầy đủ nêu AC-13 theo phòng ban. Mini SRS và tài liệu tiêu chí
 | FR-15, UC-12, AC-13 | Dashboard HR tại `/dashboard` lấy tổng hợp theo phòng ban, lọc theo vị trí hiện tại hoặc mục tiêu, xuất CSV chỉ chứa số liệu tổng hợp. Tiến độ với bộ lọc vị trí chỉ tính Roadmap của vị trí đã chọn. |
 
 SRS đầy đủ và Mini SRS cho phép Hội đồng chuyên môn tham gia xác nhận. Phạm vi HR V2 dùng luồng Employee → Manager → HR và không thêm bước ADMIN sau HR. Phân công Manager, chuyển phòng ban và đổi vai trò theo ADMIN V2. Thông báo xét duyệt, chu kỳ định kỳ, phê duyệt chứng chỉ độc lập, cấu hình danh mục loại/cấp độ và lịch sử dự án vẫn là khoảng trống so với SRS đầy đủ. Không có migration mới.
+
+## MANAGER V2
+
+- FR-07–09, UC-05–06, UC-17 và AC-05–07. Phần thuật ngữ của SRS đầy đủ nhắc bước Admin; AC-07 và phạm vi MANAGER V2 dùng HR là bước xác nhận cuối. Mini SRS cho phép Hội đồng chuyên môn; luồng hiện hành giữ HR. Hai tài liệu mô tả thông báo và yêu cầu bổ sung minh chứng. MANAGER V2 lưu nhận xét/lý do qua luồng quyết định hiện có; email xét duyệt và trạng thái yêu cầu bổ sung riêng vẫn là khoảng trống.
+- C-03, AC-12. Phạm vi dùng phân công có hiệu lực theo migration 16. Nhân viên bị khóa hoặc bị chuyển khỏi nhóm/phòng phù hợp không còn xuất hiện trong phạm vi Manager. Số nhân viên trong phạm vi và số đang hoạt động do đó trùng nhau theo quy tắc hiện hành.
+- FR-10–12, FR-14–15, UC-07–09, UC-11–12. Phân tích theo vị trí hiện tại và mục tiêu đã lưu; các chỉ số Skill Gap dùng cấp chính thức, còn phần trăm lộ trình dùng tiến độ đã lưu. Lịch sử dự án và khuyến nghị vị trí theo ngưỡng SRS vẫn nằm ngoài phần triển khai.

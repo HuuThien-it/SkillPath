@@ -27,8 +27,8 @@ export class ApprovalService {
     return this.http.get<ApprovalRequest[]>('/api/approvals');
   }
 
-  getHrQueue(params: HttpParams): Observable<{items: HrQueueItem[]; total: number}> {
-    return this.http.get<{items: HrQueueItem[]; total: number}>('/api/approvals/hr', {params});
+  getQueue(params: HttpParams, manager: boolean): Observable<{items: HrQueueItem[]; total: number}> {
+    return this.http.get<{items: HrQueueItem[]; total: number}>('/api/approvals/' + (manager ? 'manager' : 'hr'), {params});
   }
 
   getHrSkills(): Observable<{id: number; name: string}[]> {

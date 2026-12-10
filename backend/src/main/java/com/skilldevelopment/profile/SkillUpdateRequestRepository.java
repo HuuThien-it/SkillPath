@@ -36,6 +36,17 @@ public interface SkillUpdateRequestRepository extends JpaRepository<SkillUpdateR
             """)
     List<Skill> findProposedSkills();
 
+    @EntityGraph(attributePaths = {"employee", "skill"})
+    @Query("""
+            select r from SkillUpdateRequest r
+            where r.employee.id in :employeeIds
+              and (:status is null or r.status = :status)
+              and (:skillId is null or r.skill.id = :skillId)
+              and (:employee = '' or locate(lower(:employee), lower(r.employee.fullName)) > 0)
+            """)
+    Page<SkillUpdateRequest> findForManager(List<Long> employeeIds, SkillRequestStatus status, Long skillId,
+                                           String employee, Pageable page);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select request from SkillUpdateRequest request where request.id = :id")
     Optional<SkillUpdateRequest> lockById(@Param("id") Long id);

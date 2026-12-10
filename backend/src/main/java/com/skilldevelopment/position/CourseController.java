@@ -112,9 +112,10 @@ public class CourseController {
     }
 
     @GetMapping("/roadmaps/{id}/courses")
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('EMPLOYEE','MANAGER')")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public List<Suggestion> suggestions(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
-        roadmaps.get(id, jwt.getSubject(), "EMPLOYEE");
+        roadmaps.get(id, jwt.getSubject(), jwt.getClaimAsString("role"));
         return db.sql("""
                 SELECT s.id,s.skill_name,s.baseline_level,s.target_level,c.id AS course_id,c.title,c.resource_url
                 FROM career_roadmap_steps s JOIN skill_courses c

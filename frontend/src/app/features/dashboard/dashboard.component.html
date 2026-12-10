@@ -1,7 +1,7 @@
 @if (role === 'HR') {
   <app-hr-reports />
 } @else if (role === 'MANAGER') {
-  <app-competency-dashboard [manager]="true" />
+  <app-manager-report view="dashboard" />
 } @else {
 <section id="overview">
         <div class="eyebrow"><span class="eyebrow-dot"></span> NỀN TẢNG PHÁT TRIỂN NHÂN SỰ</div>

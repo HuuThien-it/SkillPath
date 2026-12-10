@@ -17,7 +17,7 @@ public class PositionController {
     public PositionController(PositionService service) { this.service = service; }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('HR','EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('HR','EMPLOYEE','MANAGER')")
     public List<Position> list(@AuthenticationPrincipal Jwt token) {
         return service.list(!"HR".equals(token.getClaimAsString("role")));
     }

@@ -27,3 +27,21 @@ Thiếu JWT trả 401. Sai vai trò trả 403. Với lộ trình ngoài phạm v
 | `GET /api/employee-positions`, `PUT /api/employee-positions/{employeeId}` | HR xem và gán `positionId` đang hoạt động cho Employee. |
 | `GET /api/employee-positions/me` | Employee xem vị trí do HR gán, có thể chưa thiết lập. |
 | `GET /api/roadmaps/{id}/courses` | Employee chỉ xem lộ trình của mình. Gợi ý khớp kỹ năng và cấp độ mục tiêu trong bước, gồm lý do và URL nếu có. |
+
+## MANAGER V2
+
+Các API dưới đây yêu cầu JWT của Manager đang hoạt động. Dữ liệu Employee được giới hạn bởi phân công có hiệu lực và kiểm tra lại trong mỗi yêu cầu.
+
+| API | Tham số và kết quả |
+|---|---|
+| `GET /api/manager/employees` | `q`, `positionId` (vị trí hiện tại), `skillId`, `minLevel` (1–5), `certificate`, `page` (từ 0), `size` (1–50). Trả `items` và `total`. |
+| `GET /api/manager/employees/{id}` | Hồ sơ, vị trí, phòng ban, kỹ năng chính thức, chứng chỉ và minh chứng, Skill Gap hiện tại và mục tiêu Roadmap. Ngoài phạm vi trả 404. |
+| `GET /api/approvals/manager` | `status`, `skillId`, `employee`, `page`, `size`. Trả `items` gồm đề xuất và lịch sử hai cấp, cùng `total`. Bỏ trống trạng thái để xem tất cả. |
+| `POST /api/approvals/{id}/manager-review` | API hiện có. `approve`, `evaluatedLevel` (1–5 khi duyệt), `comment` (lý do bắt buộc khi từ chối). Quyết định đã xử lý trả 409. HR xác nhận qua API hiện có. |
+| `GET /api/manager/reports` | `q`, `positionId` (vị trí hiện tại hoặc mục tiêu). Tổng hợp, nhóm theo phòng ban và vị trí hiện tại, chi tiết theo nhân viên. Nếu lọc vị trí, Skill Gap, nhu cầu đào tạo và tiến độ chỉ tính cho vị trí được chọn. |
+| `GET /api/manager/training-needs` | Cùng bộ lọc báo cáo. Trả các vị trí đang hoạt động, kỹ năng và cấp yêu cầu, số nhân viên còn thiếu, khóa học đang hoạt động khớp kỹ năng và cấp. |
+| `GET /api/manager/reports.csv` | Cùng phạm vi và bộ lọc báo cáo. CSV UTF-8 có hàng năng lực và hàng nhu cầu đào tạo, xử lý ô văn bản có tiền tố công thức. |
+| `GET /api/evidence/{id}/file`, `GET /api/roadmaps/{id}`, `GET /api/roadmaps/{id}/courses` | Tái sử dụng API minh chứng, Roadmap và gợi ý khóa học theo snapshot, có kiểm tra phân công. |
+| `GET /api/positions` | Manager đọc danh mục vị trí đang hoạt động để chọn bộ lọc. |
+
+Angular dùng `/dashboard`, `/manager/employees`, `/manager/employees/:id`, `/approvals`, `/manager/development` và `/manager/reports` cho Manager.
