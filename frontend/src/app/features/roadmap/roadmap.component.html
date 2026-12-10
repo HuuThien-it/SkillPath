@@ -1,0 +1,67 @@
+<h1>Lộ trình phát triển</h1>
+<p>Vị trí hiện tại: {{ currentPosition() ?? 'Chưa được HR thiết lập' }}</p>
+<p>Tạo lộ trình từ kỹ năng đã xác nhận và theo dõi tiến độ học tập của bạn.</p>
+<section class="roadmap-card controls" aria-label="Chọn lộ trình">
+  <label>Vị trí mục tiêu
+    <select [(ngModel)]="positionId" [disabled]="busy()">
+      <option [ngValue]="null">Chọn vị trí</option>
+      @for (position of positions(); track position.id) {
+        <option [ngValue]="position.id">{{ position.name }}</option>
+      }
+    </select>
+  </label>
+  <button type="button" (click)="create()" [disabled]="busy() || positionId === null">Tạo hoặc mở lộ trình</button>
+  <label>Lộ trình đã lưu
+    <select [ngModel]="roadmapId" (ngModelChange)="open($event)" [disabled]="busy()">
+      <option [ngValue]="null">Chọn lộ trình</option>
+      @for (target of targets(); track target.id) {
+        <option [ngValue]="target.id">{{ target.positionName }}</option>
+      }
+    </select>
+  </label>
+</section>
+@if (busy()) { <p role="status">Đang xử lý…</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (roadmap(); as current) {
+  <section class="roadmap-card">
+    <h2>{{ current.target.positionName }}</h2>
+    <label>Tiến độ tổng thể {{ current.progress }}%
+      <progress [value]="current.progress" max="100"></progress>
+    </label>
+    <button type="button" (click)="open(current.target.id)" [disabled]="busy()">Tải lại lộ trình</button>
+    @if (!current.steps.length) { <p>Bạn đã đạt tất cả yêu cầu tại thời điểm tạo lộ trình.</p> }
+  </section>
+  @for (step of current.steps; track step.id) {
+    <section class="roadmap-card">
+      <h3>{{ step.skill }}</h3>
+      <p>Cấp đã xác nhận khi tạo {{ step.baselineLevel }}/5 · Mục tiêu {{ step.targetLevel }}/5</p>
+      <p>{{ labels[step.status] }} · Đã lưu {{ step.progress }}%</p>
+      <p>{{ step.action }}</p>
+      @if (suggestionError()) { <p role="alert">Không tải được gợi ý khóa học.</p> }
+      @else if (!busy()) {
+        <h4>Khóa học gợi ý</h4>
+        @for (course of coursesFor(step.id); track course.courseId) {
+          <p><strong>{{ course.title }}</strong> · {{ course.reason }}
+            @if (course.resourceUrl) {
+              <a [href]="course.resourceUrl" target="_blank" rel="noopener noreferrer">Mở tài liệu</a>
+            }
+          </p>
+        } @empty { <p>Chưa có khóa học phù hợp với cấp độ mục tiêu.</p> }
+      }
+      <div class="controls">
+        <label>Tiến độ (%) <input type="number" min="0" max="100" step="1" [(ngModel)]="inputs[step.id]" [disabled]="busy()" /></label>
+        <button type="button" (click)="save(step)" [disabled]="busy()">Lưu tiến độ</button>
+      </div>
+    </section>
+  }
+  <section class="roadmap-card">
+    <h2>Lịch sử tiến độ</h2>
+    @for (change of current.history; track $index) {
+      <p>{{ change.changedAt | date:'dd/MM/yyyy HH:mm' }} · {{ stepName(current, change.stepId) }} · {{ change.previousProgress }}% → {{ change.progress }}%</p>
+    } @empty {
+      <p>Chưa có thay đổi tiến độ.</p>
+    }
+  </section>
+} @else if (!busy() && !error()) {
+  <p>Chọn vị trí mục tiêu hoặc mở lộ trình đã lưu.</p>
+}

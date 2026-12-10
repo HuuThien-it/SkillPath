@@ -32,3 +32,30 @@ Kiểm tra gửi đồng thời có thể chạy lại với `node scripts/test-
 Maven verify chạy 1 unit test và 1 integration test HTTP/H2, cả hai đều PASS. Test tích hợp kiểm tra quyền Admin/Employee, khóa đồng thời, audit, việc từ chối JWT cũ sau khóa và sau mở khóa, cùng khả năng đăng nhập lại. Angular production build PASS. Sau khi chạy migration 07 trên MySQL QA, Computer Use xác nhận Admin khóa và mở khóa tài khoản, Employee bị đưa về trang đăng nhập khi phiên cũ bị thu hồi và vào lại được bằng phiên mới. MySQL lưu hai bản ghi audit. Script gửi đề xuất đồng thời tiếp tục PASS.
 
 Bổ sung bảo vệ Admin do SRS chưa quy định tự khóa. Maven verify chạy 7 test (1 unit, 6 integration), tất cả PASS. MySQL 8 QA kiểm tra migration 06 → 07 giữ tài khoản có sẵn và hai Admin khóa chéo chỉ tạo một sự kiện khóa. Computer Use xác nhận Admin không thể bấm tự khóa và vẫn mở khóa được Admin khác. FR-01 vẫn PARTIAL vì còn thiếu sửa thông tin tài khoản.
+
+## Skill Gap và Roadmap
+
+- PASS Maven verify, 13 test, không lỗi. Angular production build PASS.
+- PASS migration 01–09 trên MySQL QA mới và HTTP script `scripts/test-roadmap-qa.mjs`.
+- PASS phân quyền, cạnh tranh đổi Manager/xét duyệt và quy trình HR xác nhận. PASS tạo lộ trình đồng thời, hai lần cập nhật cùng phiên bản trả 200/409, độc lập kỹ năng chính thức, lịch sử và snapshot.
+- BLOCKED browser QA cho cả hai màn hình. Chưa xác minh loading, refresh, bàn phím, desktop hoặc 360 px trong trình duyệt.
+
+
+## Checkpoint chứng chỉ, Dashboard và Roadmap
+
+| Kiểm thử | Kết quả |
+|---|---|
+| Maven verify | PASS 15/15, 0 lỗi, 0 bỏ qua. Build xác nhận trên bản sao nguồn tạm vì thao tác repackage trong checkout gặp lỗi đổi tên JAR trên Windows. |
+| Angular production build | PASS. |
+| MySQL QA | PASS migration 01–11 trên MySQL 8.0 riêng, loopback. Regression Manager → HR → Skill Gap → Roadmap, đồng thời và phiên bản bước. |
+| Minh chứng | PASS PDF/PNG unit, HTTP upload PNG, sai MIME/nội dung, quá 5 MiB, quyền theo JWT và phân công, sai liên kết kỹ năng/đề xuất, download đúng bytes, không có bản ghi sau yêu cầu bị từ chối. |
+| Dashboard và khóa học | PASS HTTP với số liệu kiểm chứng HR và Manager, gợi ý khớp kỹ năng/cấp, tắt khóa, gán vị trí hiện tại, URL sai và truy cập ngoài scope. |
+| Edge + Playwright | PASS HR đăng nhập Tab/Enter, xem Dashboard, tạo vị trí và khóa học ở desktop. PASS Employee 360 px xem Gap, tạo Roadmap, thấy gợi ý, lưu 60%, upload/tải file. PASS Manager 360 px xem đúng một nhân viên. Các trang Employee đã kiểm tra và Dashboard Manager không cuộn ngang toàn trang. |
+| Nghiệm thu bổ sung | NOT RUN kiểm tra toàn bộ thứ tự focus, screen reader, mô phỏng mất kết nối MySQL khi đang upload, thử thao tác tải file từ màn hình xét duyệt và kiểm tra thêm viewport. |
+
+Chạy `node scripts/test-roadmap-qa.mjs`, `node scripts/test-evidence-qa.mjs`, rồi `node scripts/test-competency-mvp-qa.mjs` trên cùng QA mới có seed Admin `qa_admin` cổng 38088. Đặt `SKILLPATH_QA_ADMIN_PASSWORD` từ mật khẩu QA và chạy `npm run build` trong frontend trước khi dùng `node scripts/test-mvp-browser-qa.mjs`. Browser test dùng Edge đã cài, đọc đường dẫn gói playwright-core từ `SKILLPATH_QA_PLAYWRIGHT` và có thể cấu hình cổng QA bằng `SKILLPATH_QA_PORT`.
+
+
+## Xác minh handoff 10/12/2026
+
+PASS Maven verify 15/15, 0 lỗi, 0 bỏ qua trên bản sao nguồn tạm. PASS Angular production build và git diff --check. Không chạy lại MySQL/Edge trong lượt handoff; giữ bằng chứng PASS từ checkpoint MVP. NOT RUN nâng cấp từ bản sao dữ liệu hiện dùng và kiểm tra bổ sung đã liệt kê ở checkpoint MVP.

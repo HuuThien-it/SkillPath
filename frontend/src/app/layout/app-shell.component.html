@@ -8,14 +8,16 @@
       <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/my-skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">◎</span> Kỹ năng của tôi</a>
       <a *ngIf="currentUser.role === 'MANAGER' || currentUser.role === 'HR'" class="nav-link" routerLink="/approvals" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">✓</span> Xét duyệt kỹ năng</a>
       <a *ngIf="auth.isAdmin()" class="nav-link" routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">♙</span> Quản lý tài khoản</a>
+      <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/positions" routerLinkActive="active" ariaCurrentWhenActive="page">{{ currentUser.role === 'HR' ? 'Khung năng lực' : 'Skill Gap' }}</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/roadmap" routerLinkActive="active" ariaCurrentWhenActive="page">Lộ trình phát triển</a>
     </nav>
   </aside>
 
   <main class="main">
     <header class="topbar">
       <nav class="crumb" aria-label="Đường dẫn"><a routerLink="/dashboard">SkillPath</a><span aria-hidden="true">/</span><b aria-current="page">{{ pageTitle() }}</b></nav>
-      <details class="sp-account">
-        <summary><span class="avatar" aria-hidden="true">{{ currentUser.username.slice(0, 2).toUpperCase() }}</span><span class="sp-account-name">{{ currentUser.fullName }}</span><span aria-hidden="true">⌄</span><span class="sp-account-label">Tài khoản</span></summary>
+      <details #accountDetails class="sp-account">
+        <summary #accountTrigger><span class="avatar" aria-hidden="true">{{ currentUser.username.slice(0, 2).toUpperCase() }}</span><span class="sp-account-name">{{ currentUser.fullName }}</span><span aria-hidden="true">⌄</span><span class="sp-account-label">Tài khoản</span></summary>
         <div class="sp-account-panel">
           <strong>{{ currentUser.fullName }}</strong>
           <small>{{ currentUser.role }}</small>

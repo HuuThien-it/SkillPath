@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from './core/services/auth.service';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
@@ -20,6 +23,21 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/app-shell.component')
       .then(m => m.AppShellComponent),
     children: [
+      {
+        path: 'roadmap',
+        title: 'Lộ trình phát triển | SkillPath',
+        canActivate: [employeeGuard],
+        loadComponent: () => import('./features/roadmap/roadmap.component').then(m => m.RoadmapComponent)
+      },
+      {
+        path: 'positions',
+        title: 'Khung năng lực và Skill Gap | SkillPath',
+        canActivate: [() => {
+          const role = inject(AuthService).user()?.role;
+          return role === 'HR' || role === 'EMPLOYEE' || inject(Router).createUrlTree(['/dashboard']);
+        }],
+        loadComponent: () => import('./features/positions/positions.component').then(m => m.PositionsComponent)
+      },
       {
         path: 'dashboard',
         title: 'Tổng quan | SkillPath',

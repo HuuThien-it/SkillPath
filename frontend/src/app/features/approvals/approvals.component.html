@@ -24,6 +24,7 @@
           <tr *ngFor="let request of pending()">
             <td><strong>{{ request.employeeName }}</strong><small>Nhân viên #{{ request.employeeId }}</small></td>
             <td><strong>{{ request.skillName }}</strong><small>{{ request.skillCode }}</small>
+              <app-evidence [readonly]="true" [requestId]="request.id" />
               <small *ngIf="request.experience">{{ request.experience }}</small>
               <a *ngIf="request.evidenceUrl" [href]="request.evidenceUrl" target="_blank" rel="noopener noreferrer">Xem minh chứng</a>
             </td>

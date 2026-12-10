@@ -1,3 +1,5 @@
+import { CompetencyDashboardComponent } from './competency-dashboard.component';
+import { AuthService } from '../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Skill } from '../../core/models/skill.model';
@@ -6,17 +8,18 @@ import { SkillService } from '../../core/services/skill.service';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, CompetencyDashboardComponent],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit {
   private readonly skillService = inject(SkillService);
+  readonly role = inject(AuthService).user()?.role;
   readonly skills = signal<Skill[]>([]);
   readonly dbConnected = signal(false);
   readonly technicalCount = computed(() => this.skills().filter(s => s.category === 'TECHNICAL').length);
   readonly softCount = computed(() => this.skills().filter(s => s.category === 'SOFT').length);
 
-  ngOnInit(): void { this.refresh(); }
+  ngOnInit(): void { if (this.role !== 'HR' && this.role !== 'MANAGER') this.refresh(); }
 
   refresh(): void {
     this.skillService.checkHealth().subscribe({

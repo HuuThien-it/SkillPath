@@ -1,0 +1,109 @@
+package com.skilldevelopment.position;
+
+import com.skilldevelopment.position.PositionModels.*;
+import java.sql.Statement;
+import java.util.HashSet;
+import java.util.List;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class PositionService {
+    private static final RowMapper<Position> POSITION = (row, index) -> new Position(
+            row.getLong("id"), row.getString("name"), row.getString("description"), row.getBoolean("active"));
+    private final JdbcTemplate jdbc;
+
+    public PositionService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    @Transactional(readOnly = true)
+    public List<Position> list(boolean activeOnly) {
+        return jdbc.query("SELECT id, name, description, active FROM job_positions"
+                + (activeOnly ? " WHERE active = TRUE" : "") + " ORDER BY name, id", POSITION);
+    }
+
+    @Transactional(readOnly = true)
+    public Framework framework(long id) {
+        return new Framework(position(id, false), jdbc.query("""
+                SELECT s.id, s.name, r.required_level
+                FROM position_skill_requirements r JOIN skills s ON s.id = r.skill_id
+                WHERE r.position_id = ? ORDER BY s.name, s.id
+                """, (row, index) -> new RequiredSkill(row.getLong(1), row.getString(2), row.getInt(3)), id));
+    }
+
+    @Transactional
+    public Framework save(Long id, Edit edit) {
+        var seen = new HashSet<Long>();
+        for (Requirement requirement : edit.skills()) {
+            if (!seen.add(requirement.skillId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Kỹ năng bị trùng trong khung năng lực");
+            }
+            if (jdbc.queryForObject("SELECT COUNT(*) FROM skills WHERE id = ?", Integer.class,
+                    requirement.skillId()) != 1) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Kỹ năng không tồn tại");
+            }
+        }
+        long positionId;
+        try {
+            if (id == null) {
+                var key = new GeneratedKeyHolder();
+                jdbc.update(connection -> {
+                    var statement = connection.prepareStatement(
+                            "INSERT INTO job_positions(name, description, active) VALUES (?, ?, ?)",
+                            Statement.RETURN_GENERATED_KEYS);
+                    statement.setString(1, edit.name().strip());
+                    statement.setString(2, edit.description());
+                    statement.setBoolean(3, edit.active());
+                    return statement;
+                }, key);
+                positionId = java.util.Objects.requireNonNull(key.getKey()).longValue();
+            } else {
+                position(id, true);
+                positionId = id;
+                jdbc.update("UPDATE job_positions SET name = ?, description = ?, active = ? WHERE id = ?",
+                        edit.name().strip(), edit.description(), edit.active(), positionId);
+                jdbc.update("DELETE FROM position_skill_requirements WHERE position_id = ?", positionId);
+            }
+        } catch (DuplicateKeyException exception) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Tên vị trí đã tồn tại", exception);
+        }
+        for (Requirement requirement : edit.skills()) {
+            jdbc.update("INSERT INTO position_skill_requirements VALUES (?, ?, ?)",
+                    positionId, requirement.skillId(), requirement.level());
+        }
+        return framework(positionId);
+    }
+
+    @Transactional(readOnly = true)
+    public Analysis analyze(long id, String username) {
+        Position target = position(id, false);
+        if (!target.active()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Vị trí không còn hoạt động");
+        }
+        List<Gap> gaps = jdbc.query("""
+                SELECT s.id, s.name, r.required_level, COALESCE(es.level, 0)
+                FROM position_skill_requirements r JOIN skills s ON s.id = r.skill_id
+                LEFT JOIN employee_skills es ON es.skill_id = s.id
+                    AND es.employee_id = (SELECT id FROM user_accounts WHERE username = ?)
+                WHERE r.position_id = ? ORDER BY s.name, s.id
+                """, (row, index) -> Gap.compare(new RequiredSkill(row.getLong(1), row.getString(2),
+                        row.getInt(3)), row.getInt(4)), username, id);
+        if (gaps.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Vị trí chưa có khung năng lực");
+        }
+        long achieved = gaps.stream().filter(gap -> gap.status() == State.ACHIEVED).count();
+        return new Analysis(target, gaps, achieved, gaps.size() - achieved,
+                (int) Math.round(100.0 * achieved / gaps.size()));
+    }
+
+    private Position position(long id, boolean lock) {
+        return jdbc.query("SELECT id, name, description, active FROM job_positions WHERE id = ?"
+                + (lock ? " FOR UPDATE" : ""), POSITION, id).stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy vị trí"));
+    }
+}

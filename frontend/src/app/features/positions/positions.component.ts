@@ -1,0 +1,108 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { CourseCatalogComponent } from './course-catalog.component';
+import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
+
+interface Position { id: number; name: string; description: string | null; active: boolean; }
+interface Requirement { skillId: number | null; level: number; }
+interface Skill { id: number; name: string; }
+interface Gap { skillId: number; name: string; confirmedLevel: number; requiredLevel: number; gap: number; status: string; }
+interface Analysis { position: Position; skills: Gap[]; achieved: number; outstanding: number; coveragePercent: number; }
+
+@Component({
+  standalone: true,
+  imports: [FormsModule, CourseCatalogComponent],
+  templateUrl: './positions.component.html',
+  styles: [`
+    :host { display: block; }
+    form, section { background: white; padding: 1rem; border-radius: .75rem; margin-block: 1rem; }
+    label { display: block; margin-block: .6rem; }
+    input, select, textarea, button { padding: .5rem; }
+    .entry { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .65rem; border-bottom: 1px solid #d8e1ee; }
+  `]
+})
+export class PositionsComponent {
+  private readonly http = inject(HttpClient);
+  readonly isHr = inject(AuthService).user()?.role === 'HR';
+  readonly positions = signal<Position[]>([]);
+  readonly catalog = signal<Skill[]>([]);
+  readonly result = signal<Analysis | null>(null);
+  readonly busy = signal(false);
+  readonly error = signal('');
+  readonly notice = signal('');
+  readonly statusLabels: Record<string, string> = {
+    ACHIEVED: 'Đã đạt', MISSING: 'Chưa xác nhận', NEED_IMPROVEMENT: 'Cần nâng cấp'
+  };
+  readonly draftReady = signal(true);
+  selectedId: number | null = null;
+  draft = { name: '', description: '', active: true, skills: [] as Requirement[] };
+
+  constructor() {
+    void this.run(async () => {
+      await this.loadPositions();
+      if (this.isHr) this.catalog.set(await firstValueFrom(this.http.get<Skill[]>('/api/skills')));
+    });
+  }
+
+  async select(id: number | null): Promise<void> {
+    this.selectedId = id;
+    this.draftReady.set(id === null);
+    this.result.set(null);
+    await this.run(async () => {
+      if (id === null) {
+        this.draft = { name: '', description: '', active: true, skills: [] };
+      } else if (this.isHr) {
+        const framework = await firstValueFrom(this.http.get<{ position: Position; skills: Requirement[] }>(
+          '/api/positions/' + id));
+        this.draft = { ...framework.position, description: framework.position.description ?? '',
+          skills: framework.skills.map(({ skillId, level }) => ({ skillId, level })) };
+        this.draftReady.set(true);
+      } else {
+        this.result.set(await firstValueFrom(this.http.get<Analysis>('/api/positions/' + id + '/gap')));
+      }
+    });
+  }
+
+  async save(): Promise<void> {
+    if (!this.draftReady()) return;
+    await this.run(async () => {
+      const seen = new Set(this.draft.skills.map(row => row.skillId));
+      if (!this.draft.name.trim() || seen.has(null) || seen.size !== this.draft.skills.length ||
+          this.draft.skills.some(row => !Number.isInteger(row.level) || row.level < 1 || row.level > 5)) {
+        this.error.set('Kiểm tra tên, kỹ năng trùng và cấp độ yêu cầu từ 1 đến 5.');
+        return;
+      }
+      const request = this.selectedId === null ? this.http.post<{ position: Position }>('/api/positions', this.draft)
+        : this.http.put<{ position: Position }>('/api/positions/' + this.selectedId, this.draft);
+      const saved = await firstValueFrom(request);
+      this.selectedId = saved.position.id;
+      await this.loadPositions();
+      this.notice.set('Đã lưu khung năng lực.');
+    });
+  }
+
+  private async loadPositions(): Promise<void> {
+    this.positions.set(await firstValueFrom(this.http.get<Position[]>('/api/positions')));
+  }
+
+  private async run(operation: () => Promise<void>): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    this.notice.set('');
+    try {
+      await operation();
+    } catch (error) {
+      this.error.set(error instanceof HttpErrorResponse
+        ? error.error?.detail ?? error.error?.message ?? `Yêu cầu thất bại (HTTP ${error.status}).`
+        : 'Không thể xử lý yêu cầu.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
