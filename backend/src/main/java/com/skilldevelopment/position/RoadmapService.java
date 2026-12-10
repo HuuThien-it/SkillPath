@@ -82,7 +82,7 @@ public class RoadmapService {
         return jdbc.query("""
                 SELECT r.* FROM career_roadmaps r
                 WHERE r.employee_id = ? AND (? = 'HR' OR EXISTS (
-                    SELECT 1 FROM employee_manager_assignments a JOIN user_accounts m ON m.id = a.manager_id
+                    SELECT 1 FROM manager_employee_scope a JOIN user_accounts m ON m.id = a.manager_id
                     WHERE a.employee_id = r.employee_id AND m.username = ?
                 )) ORDER BY r.created_at DESC, r.id DESC
                 """, TARGET, employeeId, role, username);
@@ -117,7 +117,7 @@ public class RoadmapService {
                 SELECT r.* FROM career_roadmaps r JOIN user_accounts e ON e.id = r.employee_id
                 WHERE r.id = ? AND (? = 'HR' OR (? = 'EMPLOYEE' AND e.username = ?)
                     OR (? = 'MANAGER' AND EXISTS (
-                        SELECT 1 FROM employee_manager_assignments a JOIN user_accounts m ON m.id = a.manager_id
+                        SELECT 1 FROM manager_employee_scope a JOIN user_accounts m ON m.id = a.manager_id
                         WHERE a.employee_id = r.employee_id AND m.username = ?
                     )))
                 """, TARGET, id, role, role, username, role, username)

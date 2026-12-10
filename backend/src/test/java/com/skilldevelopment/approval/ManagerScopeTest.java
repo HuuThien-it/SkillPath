@@ -7,7 +7,8 @@ import com.skilldevelopment.profile.EmployeeSkillRepository;
 import com.skilldevelopment.profile.SkillUpdateRequest;
 import com.skilldevelopment.profile.SkillUpdateRequestRepository;
 import java.util.Optional;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,8 +17,9 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.*;
 
 class ManagerScopeTest {
-    @Test
-    void previousManagerCannotReviewAfterReassignment() {
+    @ParameterizedTest
+    @ValueSource(longs = {1L, 2L})
+    void managerCannotReviewWhenDirectAssignmentIsOutOfScope(long recordedManagerId) {
         var users = mock(UserAccountRepository.class);
         var assignments = mock(EmployeeManagerAssignmentRepository.class);
         var requests = mock(SkillUpdateRequestRepository.class);
@@ -32,7 +34,7 @@ class ManagerScopeTest {
         when(oldManager.isActive()).thenReturn(true);
         when(oldManager.getRole()).thenReturn(UserRole.MANAGER);
         when(oldManager.getId()).thenReturn(1L);
-        when(newManager.getId()).thenReturn(2L);
+        when(newManager.getId()).thenReturn(recordedManagerId);
         when(employee.getId()).thenReturn(3L);
         when(request.getEmployee()).thenReturn(employee);
         when(assignment.getManager()).thenReturn(newManager);

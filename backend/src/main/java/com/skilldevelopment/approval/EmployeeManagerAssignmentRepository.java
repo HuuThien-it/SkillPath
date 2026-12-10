@@ -13,5 +13,11 @@ public interface EmployeeManagerAssignmentRepository extends JpaRepository<Emplo
     @Query("select assignment from EmployeeManagerAssignment assignment where assignment.employeeId = :employeeId")
     Optional<EmployeeManagerAssignment> findLockedByEmployeeId(@Param("employeeId") Long employeeId);
     List<EmployeeManagerAssignment> findAllByOrderByEmployeeIdAsc();
-    List<EmployeeManagerAssignment> findByManager_Id(Long managerId);
+    @Query(value = "SELECT employee_id FROM manager_employee_scope WHERE manager_id = :managerId", nativeQuery = true)
+    List<Long> findScopedEmployeeIds(@Param("managerId") long managerId);
+
+    @Query(value = """
+            SELECT COUNT(*) FROM manager_employee_scope WHERE manager_id = :managerId AND employee_id = :employeeId
+            """, nativeQuery = true)
+    long countInScope(@Param("managerId") long managerId, @Param("employeeId") long employeeId);
 }

@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -42,8 +43,7 @@ public class ApprovalController {
         UserAccount reviewer = currentUser(jwt);
         List<SkillUpdateRequest> pending;
         if (reviewer.getRole() == UserRole.MANAGER) {
-            List<Long> employeeIds = assignments.findByManager_Id(reviewer.getId()).stream()
-                    .map(EmployeeManagerAssignment::getEmployeeId).toList();
+            List<Long> employeeIds = assignments.findScopedEmployeeIds(reviewer.getId());
             if (employeeIds.isEmpty()) return List.of();
             pending = requests.findByStatusAndEmployee_IdInOrderBySubmittedAtAsc(
                     SkillRequestStatus.PENDING_MANAGER, employeeIds);
@@ -60,7 +60,7 @@ public class ApprovalController {
     }
 
     @PostMapping("/{requestId}/manager-review")
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     @PreAuthorize("hasRole('MANAGER')")
     public ApprovalDto reviewManager(@PathVariable Long requestId, @Valid @RequestBody ManagerReviewRequest body,
                                       @AuthenticationPrincipal Jwt jwt) {
@@ -68,7 +68,8 @@ public class ApprovalController {
         if (manager.getRole() != UserRole.MANAGER) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         SkillUpdateRequest request = findLocked(requestId);
         if (assignments.findLockedByEmployeeId(request.getEmployee().getId())
-                .filter(assignment -> assignment.getManager().getId().equals(manager.getId())).isEmpty()) {
+                .filter(assignment -> assignment.getManager().getId().equals(manager.getId())).isEmpty()
+                || assignments.countInScope(manager.getId(), request.getEmployee().getId()) == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đề xuất được phân công");
         }
         if (request.getStatus() != SkillRequestStatus.PENDING_MANAGER) {

@@ -5,10 +5,11 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
+public interface UserAccountRepository extends JpaRepository<UserAccount, Long>, JpaSpecificationExecutor<UserAccount> {
     Optional<UserAccount> findByUsernameIgnoreCase(String username);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<UserAccount> findOneByUsernameIgnoreCase(String username);
@@ -22,4 +23,6 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
     boolean existsByUsernameIgnoreCase(String username);
     List<UserAccount> findAllByOrderByIdAsc();
+    List<UserAccount> findByDepartmentIdOrderByIdAsc(long departmentId);
+    boolean existsByDepartmentId(long departmentId);
 }

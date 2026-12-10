@@ -1,5 +1,6 @@
 package com.skilldevelopment.dashboard;
 
+import com.skilldevelopment.dashboard.DepartmentCompetencyService.DepartmentStats;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,7 +14,20 @@ public class CompetencyDashboardController {
     public record Count(String label, long count) { }
     private final JdbcClient db;
 
-    public CompetencyDashboardController(JdbcClient db) { this.db = db; }
+    private final DepartmentCompetencyService departmentCompetencies;
+
+    public CompetencyDashboardController(JdbcClient db, DepartmentCompetencyService departmentCompetencies) {
+        this.db = db;
+        this.departmentCompetencies = departmentCompetencies;
+    }
+
+    @GetMapping("/competencies/departments")
+    @PreAuthorize("hasAnyRole('HR','MANAGER')")
+    public List<DepartmentStats> departments(@AuthenticationPrincipal Jwt jwt) {
+        return "HR".equals(jwt.getClaimAsString("role"))
+                ? departmentCompetencies.summarizeAll()
+                : departmentCompetencies.summarizeForManager(jwt.getSubject());
+    }
 
     @GetMapping("/competencies")
     @PreAuthorize("hasAnyRole('HR','MANAGER')")
@@ -22,7 +36,7 @@ public class CompetencyDashboardController {
                 WITH scope AS (
                     SELECT e.id FROM user_accounts e WHERE e.role='EMPLOYEE' AND
                     (:role='HR' OR EXISTS (
-                        SELECT 1 FROM employee_manager_assignments a JOIN user_accounts m ON m.id=a.manager_id
+                        SELECT 1 FROM manager_employee_scope a JOIN user_accounts m ON m.id=a.manager_id
                         WHERE a.employee_id=e.id AND m.username=:actor
                     ))
                 ), confirmed AS (

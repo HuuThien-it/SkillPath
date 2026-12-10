@@ -1,0 +1,37 @@
+<section class="admin-panel" aria-labelledby="admin-overview-title">
+  <header class="admin-header">
+    <h1 id="admin-overview-title">Tổng quan quản trị</h1>
+    <button type="button" (click)="load()" [disabled]="loading()">Tải lại</button>
+  </header>
+  @if (loading()) {
+    <p class="admin-state" role="status">Đang tải tổng quan…</p>
+  } @else if (failed()) {
+    <p class="admin-error" role="alert">Không tải được tổng quan quản trị. Hãy thử lại.</p>
+  } @else if (overview(); as data) {
+    <dl class="admin-metrics">
+      <div><dt>Tổng tài khoản</dt><dd>{{ data.accounts.total }}</dd></div>
+      <div><dt>Đang hoạt động</dt><dd>{{ data.accounts.active }}</dd></div>
+      <div><dt>Tài khoản bị khóa</dt><dd>{{ data.accounts.locked }}</dd></div>
+      <div><dt>Phòng ban</dt><dd>{{ data.departments }}<small>{{ data.activeDepartments }} đang hoạt động</small></dd></div>
+      <div><dt>Nhân viên chưa phân phòng</dt><dd>{{ data.unassignedEmployees }}</dd></div>
+    </dl>
+    <section aria-labelledby="admin-role-count-title">
+      <h2 id="admin-role-count-title">Tài khoản theo vai trò</h2>
+      <dl class="admin-role-count">
+        @for (role of roles; track role.key) {
+          <div>
+            <dt>{{ role.label }}</dt>
+            <dd>{{ data.accounts[role.key] }}</dd>
+            <meter [attr.aria-label]="role.label" min="0" [max]="data.accounts.total || 1"
+                   [value]="data.accounts[role.key]"></meter>
+          </div>
+        }
+      </dl>
+    </section>
+  }
+</section>
+@if (overview(); as data) {
+  @if (!loading() && !failed()) {
+    <app-department-competencies [rows]="data.departmentCompetencies" [showManagers]="true" />
+  }
+}

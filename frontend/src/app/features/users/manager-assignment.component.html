@@ -1,0 +1,52 @@
+<section class="admin-panel" aria-labelledby="admin-assignment-title">
+  <header class="admin-header"><h1 id="admin-assignment-title">Phân công Manager</h1></header>
+
+  @if (notice()) { <p class="admin-success" role="status">{{ notice() }}</p> }
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+  @if (loading()) {
+    <p class="admin-state" role="status">Đang tải phân công…</p>
+  } @else if (loadError()) {
+    <p class="admin-error" role="alert">{{ loadError() }}</p>
+    <button type="button" (click)="load()">Thử lại</button>
+  } @else {
+    <div class="admin-fields">
+      <label>Tìm Employee theo tên hoặc tên đăng nhập
+        <input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)" [disabled]="busy()">
+      </label>
+      <label>Employee
+        <select [ngModel]="employeeId()" (ngModelChange)="selectEmployee($event)" [disabled]="busy() || !employees().length">
+          <option [ngValue]="null">Chọn Employee</option>
+          @for (option of employees(); track option.id) {
+            <option [ngValue]="option.id">{{ option.fullName }} ({{ option.username }}) · {{ location(option) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    @if (!employees().length) { <p class="admin-state">Không tìm thấy Employee hoạt động.</p> }
+    @if (employee(); as selected) {
+      <form class="admin-editor" (ngSubmit)="assign(selected)">
+        <h2>{{ selected.fullName }} · {{ location(selected) }}</h2>
+        @if (assignment(); as current) {
+          <p>Manager trực tiếp đã lưu: <strong>{{ current.managerName }}</strong>
+            @if (!assignmentActive()) { <span class="admin-badge admin-inactive">Tạm mất hiệu lực</span> }
+          </p>
+        } @else { <p>Employee chưa có Manager trực tiếp.</p> }
+        @if (managers().length) {
+          <div class="admin-inline">
+            <label>Manager trực tiếp
+              <select name="manager" [ngModel]="managerId()" (ngModelChange)="managerId.set($event)" [disabled]="busy()">
+                <option [ngValue]="null">Chọn Manager</option>
+                @for (option of managers(); track option.id) {
+                  <option [ngValue]="option.id">{{ option.fullName }} ({{ option.username }})</option>
+                }
+              </select>
+            </label>
+            <button class="admin-primary" [disabled]="busy() || managerId() === null || assignment()?.managerId === managerId()">
+              Lưu phân công
+            </button>
+          </div>
+        } @else { <p class="admin-state">Chưa có Manager hoạt động cùng phòng ban hoặc cùng nhóm chưa xếp phòng.</p> }
+      </form>
+    }
+  }
+</section>

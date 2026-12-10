@@ -1,0 +1,35 @@
+app-department-competencies { display: block; margin-top: 16px; }
+
+.admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 12px;
+  margin: 20px 0 26px;
+}
+
+.admin-metrics > div {
+  background: var(--sp-primary-soft, #f2eeff);
+  border: 1px solid var(--sp-border, #e7e0f3);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.admin-metrics dt, .admin-role-count dt { font-size: .875rem; font-weight: 650; }
+.admin-metrics dd { margin: 5px 0 0; font-size: 1.7rem; font-weight: 700; color: var(--sp-primary-hover); }
+.admin-metrics small { display: block; color: var(--sp-text); font-weight: 400; }
+
+.admin-role-count { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 14px; }
+.admin-role-count > div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+.admin-role-count dd { margin: 0; }
+.admin-role-count meter { grid-column: 1 / -1; width: 100%; }
+.admin-role-count meter::-webkit-meter-optimum-value { background: var(--sp-primary); }
+
+.admin-table table { min-width: 48rem; }
+.admin-table th[scope="row"] { background: white; }
+.admin-table small { display: block; margin-top: 4px; }
+.admin-table tbody td { vertical-align: top; }
+.audit-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.admin-confirm { border-color: var(--sp-primary); }
+.admin-confirm p { margin-top: 0; }
+.admin-form-note { display: block; margin: .75rem 0; }

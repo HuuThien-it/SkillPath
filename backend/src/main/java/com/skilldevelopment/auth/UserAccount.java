@@ -30,6 +30,9 @@ public class UserAccount {
     @Column(name = "session_version", nullable = false)
     private long sessionVersion;
 
+    @Column(name = "department_id")
+    private Long departmentId;
+
     protected UserAccount() { }
 
     public UserAccount(String username, String passwordHash, String fullName, UserRole role) {
@@ -48,12 +51,33 @@ public class UserAccount {
     public boolean isActive() { return active; }
     public long getSessionVersion() { return sessionVersion; }
 
+    public Long getDepartmentId() { return departmentId; }
+
+    public void moveToDepartment(long departmentId) {
+        this.departmentId = departmentId;
+    }
+
+    void rename(String fullName) {
+        this.fullName = fullName;
+    }
+
+    long revokeSessions() {
+        return ++sessionVersion;
+    }
+
+    boolean changeRole(UserRole desired) {
+        if (role == desired) return false;
+        role = desired;
+        revokeSessions();
+        return true;
+    }
+
     boolean changeActive(boolean desired) {
         if (active == desired) {
             return false;
         }
         active = desired;
-        sessionVersion++;
+        revokeSessions();
         return true;
     }
 }

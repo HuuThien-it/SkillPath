@@ -1,10 +1,12 @@
 import { HttpClient } from '@angular/common/http';
+import { DepartmentCompetenciesComponent, DepartmentCompetency } from '../admin/department-competencies.component';
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 
 interface Count { label: string; count: number; }
 
 @Component({
   selector: 'app-competency-dashboard',
+  imports: [DepartmentCompetenciesComponent],
   template: `
     <h1>Dashboard năng lực</h1>
     <p>{{ manager() ? 'Nhân viên được phân công trực tiếp cho bạn.' : 'Tổng hợp năng lực nhân viên toàn hệ thống.' }}</p>
@@ -44,9 +46,11 @@ interface Count { label: string; count: number; }
         </section>
       </div>
     }
+    <app-department-competencies [rows]="departmentRows()" [loading]="departmentLoading()" [failed]="departmentFailed()" />
   `,
   styles: [`
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+    app-department-competencies { display: block; margin-top: 16px; }
     section { background: var(--sp-surface, white); padding: 1rem; border-radius: .75rem; min-width: 0; }
     h2 { font-size: 1rem; }
     strong { font-size: 1.75rem; }
@@ -59,6 +63,9 @@ export class CompetencyDashboardComponent implements OnInit {
   readonly data = signal<Record<string, number>>({});
   readonly loading = signal(true);
   readonly error = signal(false);
+  readonly departmentRows = signal<DepartmentCompetency[]>([]);
+  readonly departmentLoading = signal(true);
+  readonly departmentFailed = signal(false);
   readonly levels = [1, 2, 3, 4, 5];
   readonly categories = [{ key: 'TECHNICAL', label: 'Kỹ thuật' }, { key: 'SOFT', label: 'Kỹ năng mềm' }];
 
@@ -67,6 +74,12 @@ export class CompetencyDashboardComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set(false);
+    this.departmentLoading.set(true);
+    this.departmentFailed.set(false);
+    this.http.get<DepartmentCompetency[]>('/api/dashboard/competencies/departments').subscribe({
+      next: rows => { this.departmentRows.set(rows); this.departmentLoading.set(false); },
+      error: () => { this.departmentFailed.set(true); this.departmentLoading.set(false); }
+    });
     this.http.get<Count[]>('/api/dashboard/competencies').subscribe({
       next: rows => {
         this.data.set(Object.fromEntries(rows.map(row => [row.label, row.count])));

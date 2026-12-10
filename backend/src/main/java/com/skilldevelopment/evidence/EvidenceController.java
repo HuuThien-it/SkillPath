@@ -29,7 +29,7 @@ public class EvidenceController {
             FROM skill_evidence e JOIN user_accounts owner ON owner.id=e.employee_id
             WHERE (:role='HR' OR (:role='EMPLOYEE' AND owner.username=:actor)
               OR (:role='MANAGER' AND EXISTS (
-                  SELECT 1 FROM employee_manager_assignments a JOIN user_accounts m ON m.id=a.manager_id
+                  SELECT 1 FROM manager_employee_scope a JOIN user_accounts m ON m.id=a.manager_id
                   WHERE a.employee_id=e.employee_id AND m.username=:actor)))
             """;
     private final JdbcClient db;
