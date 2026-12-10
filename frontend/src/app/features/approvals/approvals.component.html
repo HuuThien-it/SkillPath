@@ -11,17 +11,18 @@
 
   <p *ngIf="error()" class="ap-message error" role="alert">{{ error() }}</p>
   <p *ngIf="notice()" class="ap-message success" role="status">{{ notice() }}</p>
-  @if (!isManager) {
     <div class="hr-card">
       @if (filterError()) {
         <p class="hr-error" role="alert">{{ filterError() }} <button type="button" (click)="loadFilters()">Tải lại bộ lọc</button></p>
       }
       <form class="hr-filters" (ngSubmit)="applyFilters()">
         <label>Tên nhân viên <input name="employee" [(ngModel)]="employee" maxlength="120" type="search"></label>
+        @if (!isManager) {
         <label>Phòng ban <select name="department" [(ngModel)]="departmentId">
           <option [ngValue]="null">Tất cả</option><option [ngValue]="0">Chưa có phòng ban</option>
           @for (d of departments(); track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
         </select></label>
+        }
         <label>Kỹ năng <select name="skill" [(ngModel)]="skillId">
           <option [ngValue]="null">Tất cả</option>
           @for (s of skills(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
@@ -33,16 +34,14 @@
         <button type="submit" [disabled]="loading() || submitting()">Áp dụng</button>
       </form>
     </div>
-  }
   <div class="ap-card">
-    <div class="ap-card-heading"><h2>{{ isManager ? 'Danh sách chờ xử lý' : 'Đề xuất kỹ năng' }}</h2><span>{{ isManager ? pending().length : total() }} đề xuất</span></div>
+    <div class="ap-card-heading"><h2>Đề xuất kỹ năng</h2><span>{{ total() }} đề xuất</span></div>
     <div *ngIf="loading()" class="ap-empty">Đang tải danh sách...</div>
-    <div *ngIf="!loading() && !error() && !pending().length" class="ap-empty">{{ isManager ? 'Không có đề xuất chờ xử lý.' : 'Không có đề xuất phù hợp.' }}
-      <small *ngIf="isManager">Admin cần phân công nhân viên cho bạn trước khi các đề xuất xuất hiện.</small>
+    <div *ngIf="!loading() && !error() && !pending().length" class="ap-empty">Không có đề xuất phù hợp.
     </div>
     <div class="ap-table-wrap" tabindex="0" aria-label="Bảng đề xuất" *ngIf="!loading() && pending().length">
       <table>
-        <thead><tr><th>Nhân viên</th><th>Kỹ năng</th><th>Tự đánh giá</th><th *ngIf="!isManager">Manager đánh giá</th><th>Gửi lúc</th><th>Thao tác</th></tr></thead>
+        <thead><tr><th>Nhân viên</th><th>Kỹ năng</th><th>Tự đánh giá</th><th>Đánh giá và lịch sử</th><th>Gửi lúc</th><th>Thao tác</th></tr></thead>
         <tbody>
           <tr *ngFor="let request of pending()">
             <td><strong>{{ request.employeeName }}</strong><small>Nhân viên #{{ request.employeeId }}</small>
@@ -53,7 +52,7 @@
               <a *ngIf="request.evidenceUrl" [href]="request.evidenceUrl" target="_blank" rel="noopener noreferrer">Xem minh chứng</a>
             </td>
             <td>{{ request.selfLevel }}/5</td>
-            <td *ngIf="!isManager">{{ request.managerLevel === null ? '—' : request.managerLevel + '/5' }}
+            <td>{{ request.managerLevel === null ? '—' : request.managerLevel + '/5' }}
               <small>{{ statusLabels[request.status] }}</small>
               <details>
                 <summary>Lịch sử xét duyệt</summary>
@@ -70,7 +69,7 @@
             </td>
             <td>{{ request.submittedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</td>
             <td>
-              @if (isManager || request.status === 'APPROVED_MANAGER') {
+              @if (request.status === (isManager ? 'PENDING_MANAGER' : 'APPROVED_MANAGER')) {
                 <div class="ap-actions"><button type="button" class="ap-button primary" (click)="choose(request, true)">{{ isManager ? 'Duyệt' : 'Xác nhận' }}</button>
                   <button type="button" class="ap-button danger" (click)="choose(request, false)">Từ chối</button></div>
               }
@@ -81,7 +80,7 @@
     </div>
   </div>
 
-  @if (!isManager && !loading() && total() > size) {
+  @if (!loading() && total() > size) {
     <nav class="hr-actions" aria-label="Phân trang đề xuất">
       <button type="button" [disabled]="page === 0" (click)="reload(page - 1)">Trang trước</button>
       <span>Trang {{ page + 1 }}</span>
@@ -90,8 +89,8 @@
   }
 
   <div class="ap-overlay" *ngIf="selectedId() !== null" (click)="cancel()">
-    <form class="ap-dialog" (click)="$event.stopPropagation()" (ngSubmit)="submit()">
-      <h2>{{ selectedApprove() ? (isManager ? 'Duyệt đánh giá kỹ năng' : 'HR xác nhận kỹ năng') : 'Từ chối đề xuất' }}</h2>
+    <form class="ap-dialog" role="dialog" aria-modal="true" aria-labelledby="ap-dialog-title" (keydown.escape)="cancel()" (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+      <h2 id="ap-dialog-title">{{ selectedApprove() ? (isManager ? 'Duyệt đánh giá kỹ năng' : 'HR xác nhận kỹ năng') : 'Từ chối đề xuất' }}</h2>
       <p *ngIf="isManager && selectedApprove()">Chọn mức đánh giá thực tế. Mức này sẽ được HR xác nhận ở bước tiếp theo.</p>
       <p *ngIf="!isManager && selectedApprove()">Khi xác nhận, mức Manager đánh giá sẽ được cập nhật vào hồ sơ chính thức.</p>
       <label *ngIf="isManager && selectedApprove()" for="ap-level">Mức đánh giá của Manager</label>

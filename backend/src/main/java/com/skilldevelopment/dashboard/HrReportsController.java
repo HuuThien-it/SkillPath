@@ -109,7 +109,7 @@ public class HrReportsController {
         return db.sql(TRAINING + select).param("departmentId", departmentId).param("positionId", positionId);
     }
 
-    private static void append(StringBuilder csv, Object... values) {
+    static void append(StringBuilder csv, Object... values) {
         csv.append(Stream.of(values).map(HrReportsController::cell).collect(Collectors.joining(","))).append("\r\n");
     }
 
@@ -122,4 +122,3 @@ public class HrReportsController {
         return "\"" + text.replace("\"", "\"\"") + "\"";
     }
 }
-

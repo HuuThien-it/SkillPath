@@ -1,0 +1,113 @@
+<h1>{{ titles[view()] }}</h1>
+@if (view() !== 'dashboard') {
+  <section class="hr-card" aria-label="Bộ lọc năng lực">
+    @if (optionError()) {
+      <p class="hr-error" role="alert">{{ optionError() }} <button type="button" (click)="loadOptions()">Tải lại bộ lọc</button></p>
+    }
+    <form class="hr-filters" (ngSubmit)="load()">
+      <label>Tên nhân viên <input type="search" name="q" [(ngModel)]="q" maxlength="120"></label>
+      <label>Vị trí hiện tại hoặc mục tiêu <select name="position" [(ngModel)]="positionId">
+        <option [ngValue]="null">Tất cả</option>
+        @for (position of positions(); track position.id) {
+          <option [ngValue]="position.id">{{ position.name }}</option>
+        }
+      </select></label>
+      <button type="submit" [disabled]="loading() || exporting()">Áp dụng</button>
+      @if (view() === 'report') {
+        <button type="button" (click)="download()" [disabled]="loading() || exporting() || !!error() || !report()">
+          {{ exporting() ? 'Đang xuất…' : 'Xuất CSV' }}
+        </button>
+      }
+    </form>
+    @if (exportMessage()) {
+      <p [class.hr-error]="exportFailed()" [attr.role]="exportFailed() ? 'alert' : 'status'">{{ exportMessage() }}</p>
+    }
+  </section>
+}
+@if (loading()) { <p role="status">Đang tải dữ liệu năng lực…</p> }
+@else if (error()) {
+  <p class="hr-error" role="alert">{{ error() }} <button type="button" (click)="load()">Thử lại</button></p>
+}
+@else if (report(); as data) {
+  @if (view() !== 'development') {
+    <section class="hr-card" aria-label="Chỉ số năng lực">
+      <dl class="hr-summary">
+        <div><dt>Nhân viên được quản lý</dt><dd>{{ data.summary.employees }}</dd></div>
+        <div><dt>Đang hoạt động</dt><dd>{{ data.summary.active }}</dd></div>
+        <div><dt>Chờ Manager</dt><dd>{{ data.summary.pendingManager }}</dd></div>
+        <div><dt>Chờ HR</dt><dd>{{ data.summary.pendingHr }}</dd></div>
+        <div><dt>Kỹ năng chính thức</dt><dd>{{ data.summary.confirmed }}</dd></div>
+        <div><dt>Yêu cầu kỹ năng còn thiếu</dt><dd>{{ data.summary.missing }}</dd></div>
+        <div><dt>Lộ trình hoàn tất</dt><dd>{{ data.summary.completed }}/{{ data.summary.roadmaps }}</dd></div>
+        <div><dt>Tiến độ trung bình</dt><dd>{{ data.summary.progress === null ? '—' : data.summary.progress + '%' }}</dd></div>
+      </dl>
+    </section>
+  }
+  @if (!data.employees.length) {
+    <p>Không có nhân viên phù hợp trong phạm vi quản lý.</p>
+  } @else {
+    <section class="hr-card">
+      <h2>{{ view() === 'development' ? 'Tiến độ và mục tiêu của nhân viên' : 'Năng lực theo nhân viên' }}</h2>
+      <div class="hr-scroll" tabindex="0" aria-label="Bảng năng lực theo nhân viên"><table>
+        <thead><tr>
+          <th scope="col">Nhân viên</th><th scope="col">Vị trí hiện tại</th>
+          @if (view() !== 'development') {
+            <th scope="col">Kỹ năng chính thức</th><th scope="col">Chờ Manager</th><th scope="col">Chờ HR</th>
+            <th scope="col">HR đã xác nhận</th><th scope="col">Đã từ chối</th>
+          }
+          <th scope="col">Yêu cầu còn thiếu</th><th scope="col">Lộ trình hoàn tất</th><th scope="col">Tiến độ</th>
+        </tr></thead>
+        <tbody>@for (row of data.employees; track row.id) {
+          <tr>
+            <td><a [routerLink]="['/manager/employees', row.id]">{{ row.name }}</a></td>
+            <td>{{ row.position ?? 'Chưa có vị trí' }}</td>
+            @if (view() !== 'development') {
+              <td>{{ row.confirmed }}</td><td>{{ row.pendingManager }}</td><td>{{ row.pendingHr }}</td>
+              <td>{{ row.approved }}</td><td>{{ row.rejected }}</td>
+            }
+            <td>{{ row.missing }}</td><td>{{ row.completed }}/{{ row.roadmaps }}</td>
+            <td>{{ row.progress === null ? '—' : row.progress + '%' }}</td>
+          </tr>
+        }</tbody>
+      </table></div>
+    </section>
+    @if (view() !== 'development') {
+      @for (group of [{title: 'Vị trí hiện tại', rows: data.positions}, {title: 'Phòng ban', rows: data.departments}]; track group.title) {
+        <section class="hr-card">
+          <h2>{{ group.title }}</h2>
+          <div class="hr-scroll" tabindex="0" [attr.aria-label]="'Bảng năng lực theo ' + group.title.toLowerCase()"><table>
+            <thead><tr><th scope="col">{{ group.title }}</th><th scope="col">Nhân viên</th>
+              <th scope="col">Kỹ năng chính thức</th><th scope="col">Chờ Manager</th><th scope="col">Chờ HR</th>
+              <th scope="col">Yêu cầu còn thiếu</th><th scope="col">Tiến độ</th></tr></thead>
+            <tbody>@for (row of group.rows; track row.id) {
+              <tr><td>{{ row.name ?? 'Chưa xác định' }}</td><td>{{ row.metrics.employees }}</td>
+                <td>{{ row.metrics.confirmed }}</td><td>{{ row.metrics.pendingManager }}</td><td>{{ row.metrics.pendingHr }}</td>
+                <td>{{ row.metrics.missing }}</td><td>{{ row.metrics.progress === null ? '—' : row.metrics.progress + '%' }}</td></tr>
+            }</tbody>
+          </table></div>
+        </section>
+      }
+    }
+  }
+  @if (view() !== 'dashboard') {
+    <section class="hr-card">
+      <h2>Nhu cầu đào tạo</h2>
+      @if (!needs().length) { <p>Không có nhu cầu đào tạo trong phạm vi đã chọn.</p> }
+      @else {
+        <div class="hr-scroll" tabindex="0" aria-label="Bảng nhu cầu đào tạo"><table>
+          <thead><tr><th scope="col">Vị trí</th><th scope="col">Kỹ năng</th><th scope="col">Cấp yêu cầu</th>
+            <th scope="col">Nhân viên còn thiếu</th><th scope="col">Khóa học phù hợp</th></tr></thead>
+          <tbody>@for (need of needs(); track need.positionId + ':' + need.skillId) {
+            <tr><td>{{ need.position }}</td><td>{{ need.skill }}</td><td>{{ need.requiredLevel }}/5</td><td>{{ need.employees }}</td>
+              <td>@for (course of need.courses; track course.id) {
+                <div>@if (course.resourceUrl) {
+                  <a [href]="course.resourceUrl" target="_blank" rel="noopener noreferrer">{{ course.title }}</a>
+                } @else { {{ course.title }} }</div>
+              } @empty { Chưa có khóa học }</td>
+            </tr>
+          }</tbody>
+        </table></div>
+      }
+    </section>
+  }
+}

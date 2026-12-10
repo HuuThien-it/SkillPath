@@ -1,3 +1,4 @@
+import { SkillService } from '../../core/services/skill.service';
 import { EvidenceComponent } from '../evidence/evidence.component';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -20,6 +21,7 @@ export class ApprovalsComponent implements OnInit {
   private readonly api = inject(ApprovalService);
   readonly auth = inject(AuthService);
   private readonly hrApi = inject(HrApi);
+  private readonly skillService = inject(SkillService);
   readonly departments = signal<Department[]>([]);
   readonly skills = signal<{id: number; name: string}[]>([]);
   readonly filterError = signal('');
@@ -34,7 +36,7 @@ export class ApprovalsComponent implements OnInit {
   readonly statuses = Object.entries(proposalStatus);
   page = 0;
   employee = '';
-  status: string | null = 'APPROVED_MANAGER';
+  status: string | null = this.isManager ? 'PENDING_MANAGER' : 'APPROVED_MANAGER';
   skillId: number | null = null;
   departmentId: number | null = null;
   private appliedFilters = hrParams({status: this.status});
@@ -51,12 +53,19 @@ export class ApprovalsComponent implements OnInit {
   get isManager(): boolean { return this.auth.user()?.role === 'MANAGER'; }
 
   ngOnInit(): void {
-    if (!this.isManager) this.loadFilters();
+    this.loadFilters();
     this.reload();
   }
 
   loadFilters(): void {
     this.filterError.set('');
+    if (this.isManager) {
+      this.skillService.getSkills().subscribe({
+        next: skills => this.skills.set(skills),
+        error: () => this.filterError.set('Không thể tải bộ lọc kỹ năng.')
+      });
+      return;
+    }
     forkJoin({departments: this.hrApi.departments(), skills: this.api.getHrSkills()}).subscribe({
       next: ({departments, skills}) => { this.departments.set(departments); this.skills.set(skills); },
       error: () => this.filterError.set('Không thể tải bộ lọc phòng ban và kỹ năng.')
@@ -79,33 +88,23 @@ export class ApprovalsComponent implements OnInit {
     if (this.loading()) return;
     this.loading.set(true);
     this.error.set('');
-    if (!this.isManager) {
-      this.api.getHrQueue(this.appliedFilters.set('page', page).set('size', this.size)).subscribe({
-        next: ({items, total}) => {
-          this.loading.set(false);
-          if (!items.length && page > 0 && page * this.size >= total) {
-            this.reload(Math.max(0, Math.ceil(total / this.size) - 1));
-            return;
-          }
-          this.page = page;
-          this.total.set(total);
-          this.pending.set(items.map(item => item.proposal));
-          this.departmentByRequest.set(Object.fromEntries(items.map(item => [item.proposal.id, item.departmentId])));
-          this.history.set(Object.fromEntries(items.map(item => [item.proposal.id, item.history])));
-        },
-        error: () => {
-          this.pending.set([]);
-          this.total.set(0);
-          this.error.set('Không thể tải danh sách đề xuất.');
-          this.loading.set(false);
+    this.api.getQueue(this.appliedFilters.set('page', page).set('size', this.size), this.isManager).subscribe({
+      next: ({items, total}) => {
+        this.loading.set(false);
+        if (!items.length && page > 0 && page * this.size >= total) {
+          this.reload(Math.max(0, Math.ceil(total / this.size) - 1));
+          return;
         }
-      });
-      return;
-    }
-    this.api.getPending().subscribe({
-      next: items => { this.pending.set(items); this.loading.set(false); },
-      error: (err: HttpErrorResponse) => {
-        this.error.set(err.error?.message ?? `Không thể tải danh sách (HTTP ${err.status}).`);
+        this.page = page;
+        this.total.set(total);
+        this.pending.set(items.map(item => item.proposal));
+        this.departmentByRequest.set(Object.fromEntries(items.map(item => [item.proposal.id, item.departmentId])));
+        this.history.set(Object.fromEntries(items.map(item => [item.proposal.id, item.history])));
+      },
+      error: () => {
+        this.pending.set([]);
+        this.total.set(0);
+        this.error.set('Không thể tải danh sách đề xuất.');
         this.loading.set(false);
       }
     });

@@ -10,6 +10,8 @@ import { approvalGuard } from './core/guards/approval.guard';
 
 const hrGuard = () => inject(AuthService).user()?.role === 'HR' || inject(Router).createUrlTree(['/dashboard']);
 
+const managerGuard = () => inject(AuthService).user()?.role === 'MANAGER' || inject(Router).createUrlTree(['/dashboard']);
+
 export const routes: Routes = [
   {
     path: 'forgot-password',
@@ -31,6 +33,32 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/app-shell.component')
       .then(m => m.AppShellComponent),
     children: [
+      {
+        path: 'manager/employees',
+        title: 'Quản lý nhân viên | SkillPath',
+        canActivate: [managerGuard],
+        loadComponent: () => import('./features/hr/hr-employees.component').then(m => m.HrEmployeesComponent)
+      },
+      {
+        path: 'manager/employees/:id',
+        title: 'Hồ sơ nhân viên | SkillPath',
+        canActivate: [managerGuard],
+        loadComponent: () => import('./features/hr/hr-employees.component').then(m => m.HrEmployeesComponent)
+      },
+      {
+        path: 'manager/development',
+        title: 'Phát triển năng lực | SkillPath',
+        canActivate: [managerGuard],
+        data: {mode: 'development'},
+        loadComponent: () => import('./features/manager/manager-report.component').then(m => m.ManagerReportComponent)
+      },
+      {
+        path: 'manager/reports',
+        title: 'Báo cáo năng lực nhân viên | SkillPath',
+        canActivate: [managerGuard],
+        data: {mode: 'report'},
+        loadComponent: () => import('./features/manager/manager-report.component').then(m => m.ManagerReportComponent)
+      },
       {
         path: 'hr/employees',
         title: 'Hồ sơ nhân viên | SkillPath',

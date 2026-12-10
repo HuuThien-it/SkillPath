@@ -52,8 +52,9 @@ await call(201, '/courses', hr, 'POST', { ...course, title: 'Wrong target level 
 const saved = (await call(200, '/courses', hr)).find(row => row.title === course.title);
 const suggestions = '/roadmaps/' + owned.id + '/courses';
 await call(404, suggestions, peer);
-await call(403, suggestions, manager);
+await call(404, suggestions, outsider);
 const matching = await call(200, suggestions, employee);
+assert.deepEqual(await call(200, suggestions, manager), matching);
 assert.equal(matching.length, 1);
 assert.equal(matching[0].courseId, saved.id);
 assert.equal(matching[0].targetLevel, 4);
