@@ -1,3 +1,4 @@
+import { HrReportsComponent } from '../hr/hr-reports.component';
 import { CompetencyDashboardComponent } from './competency-dashboard.component';
 import { AuthService } from '../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
@@ -8,7 +9,7 @@ import { SkillService } from '../../core/services/skill.service';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, CompetencyDashboardComponent],
+  imports: [CommonModule, CompetencyDashboardComponent, HrReportsComponent],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit {

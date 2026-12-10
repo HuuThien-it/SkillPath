@@ -4,6 +4,7 @@ import com.skilldevelopment.position.PositionModels.*;
 import java.sql.Statement;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -85,20 +86,29 @@ public class PositionService {
         if (!target.active()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Vị trí không còn hoạt động");
         }
+        Long employeeId = jdbc.queryForObject("SELECT id FROM user_accounts WHERE username = ?", Long.class, username);
+        return analyze(target, employeeId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.CONFLICT, "Vị trí chưa có khung năng lực"));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Analysis> analyzeForHr(long positionId, long employeeId) {
+        return analyze(position(positionId, false), employeeId);
+    }
+
+    private Optional<Analysis> analyze(Position target, long employeeId) {
         List<Gap> gaps = jdbc.query("""
                 SELECT s.id, s.name, r.required_level, COALESCE(es.level, 0)
                 FROM position_skill_requirements r JOIN skills s ON s.id = r.skill_id
                 LEFT JOIN employee_skills es ON es.skill_id = s.id
-                    AND es.employee_id = (SELECT id FROM user_accounts WHERE username = ?)
+                    AND es.employee_id = ?
                 WHERE r.position_id = ? ORDER BY s.name, s.id
                 """, (row, index) -> Gap.compare(new RequiredSkill(row.getLong(1), row.getString(2),
-                        row.getInt(3)), row.getInt(4)), username, id);
-        if (gaps.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Vị trí chưa có khung năng lực");
-        }
+                        row.getInt(3)), row.getInt(4)), employeeId, target.id());
+        if (gaps.isEmpty()) return Optional.empty();
         long achieved = gaps.stream().filter(gap -> gap.status() == State.ACHIEVED).count();
-        return new Analysis(target, gaps, achieved, gaps.size() - achieved,
-                (int) Math.round(100.0 * achieved / gaps.size()));
+        return Optional.of(new Analysis(target, gaps, achieved, gaps.size() - achieved,
+                (int) Math.round(100.0 * achieved / gaps.size())));
     }
 
     private Position position(long id, boolean lock) {

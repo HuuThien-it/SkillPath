@@ -1,6 +1,7 @@
 package com.skilldevelopment.approval;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import jakarta.validation.constraints.*;
 import com.skilldevelopment.profile.SkillRequestStatus;
 import com.skilldevelopment.profile.SkillUpdateRequest;
@@ -20,6 +21,17 @@ public final class ApprovalModels {
     public record ManagerReviewRequest(boolean approve, @Min(1) @Max(5) Integer evaluatedLevel,
                                        @Size(max=500) String comment) { }
     public record HrReviewRequest(boolean confirm, @Size(max=500) String comment) { }
+
+    public record SkillOption(long id, String name) { }
+    public record HrPage(List<HrQueueItem> items, long total) { }
+    public record HrQueueItem(ApprovalDto proposal, Long departmentId, List<ReviewEntry> history) { }
+    public record ReviewEntry(ReviewStage stage, ReviewDecision decision, String reviewer,
+                              Integer evaluatedLevel, String comment, LocalDateTime reviewedAt) {
+        static ReviewEntry from(SkillRequestReview review) {
+            return new ReviewEntry(review.getStage(), review.getDecision(), review.getReviewerName(),
+                    review.getEvaluatedLevel(), review.getComment(), review.getReviewedAt());
+        }
+    }
 
     public record ApprovalDto(Long id, Long employeeId, String employeeName, String skillName,
                               String skillCode, int selfLevel, String experience, String evidenceUrl,

@@ -54,6 +54,7 @@ public class SkillRequestReview {
     }
 
     public SkillUpdateRequest getRequest() { return request; }
+    String getReviewerName() { return reviewer.getFullName(); }
     public ReviewStage getStage() { return stage; }
     public ReviewDecision getDecision() { return decision; }
     public Integer getEvaluatedLevel() { return evaluatedLevel; }

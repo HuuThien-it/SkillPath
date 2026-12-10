@@ -1,0 +1,24 @@
+:host { display: block; min-width: 0; }
+.hr-card {
+  margin-block: 1rem;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  background: var(--sp-surface, white);
+  border: 1px solid var(--sp-border, #e5dff0);
+  border-radius: .9rem;
+}
+.hr-filters, .hr-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; }
+.hr-filters label { display: grid; gap: .3rem; flex: 1 1 9rem; min-width: 0; }
+.hr-filters :is(input, select), .hr-actions select { min-width: 0; max-width: 100%; }
+.hr-scroll { overflow-x: auto; }
+.hr-scroll :is(th, td) { padding: .7rem; font-size: .875rem; }
+.hr-scroll th { color: inherit; }
+.hr-scroll table { min-width: 34rem; }
+.hr-actions { margin-block: .8rem; }
+.hr-error { color: #a01939; }
+.hr-section { margin-block: 1.2rem; }
+.hr-summary { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; }
+.hr-summary div { flex: 1 1 9rem; }
+.hr-summary dd { margin: .25rem 0; font-weight: 700; overflow-wrap: anywhere; }
+.hr-lines { padding-left: 1.3rem; overflow-wrap: anywhere; }
+.hr-lines li { margin-block: .45rem; }
+

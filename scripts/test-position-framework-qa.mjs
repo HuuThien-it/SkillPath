@@ -37,7 +37,7 @@ await ok(403,'/positions/'+position.id+'/gap','GET',hr.token);
 const path='/positions/'+position.id+'/gap';
 let gap=await ok(200,path,'GET',employee.token);
 assert.deepEqual(gap.skills.map(s=>s.status),['MISSING','MISSING']);
-await ok(200,'/approvals/'+request.id+'/hr-review','POST',hr.token,{confirm:true});
+await ok(200,'/approvals/'+request.id+'/hr-review','POST',hr.token,{confirm:true,comment:'QA verified'});
 gap=await ok(200,path,'GET',employee.token);
 assert.equal(gap.skills.find(s=>s.skillId===1).confirmedLevel,3);
 assert.equal(gap.skills.find(s=>s.skillId===1).gap,1);

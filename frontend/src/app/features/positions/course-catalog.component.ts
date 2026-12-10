@@ -103,7 +103,7 @@ export class CourseCatalogComponent implements OnInit {
   async assign(): Promise<void> {
     const employee = this.employeeId;
     const positionId = this.positionId;
-    if (employee === null || positionId === null) return;
+    if (employee === null || positionId === null || !window.confirm('Lưu thay đổi vị trí hiện tại của nhân viên?')) return;
     await this.run(async () => {
       await firstValueFrom(this.http.put('/api/employee-positions/' + employee, { positionId }));
       this.employees.update(rows => rows.map(row => row.id === employee ? { ...row, positionId } : row));
@@ -112,6 +112,8 @@ export class CourseCatalogComponent implements OnInit {
   }
 
   async save(): Promise<void> {
+    const current = this.courses().find(course => course.id === this.draft.id);
+    if (current?.active && !this.draft.active && !window.confirm('Ngừng hoạt động khóa học này?')) return;
     await this.run(async () => {
       const body = { ...this.draft, title: this.draft.title.trim(), resourceUrl: this.draft.resourceUrl || null };
       const request = this.draft.id ? this.http.put('/api/courses/' + this.draft.id, body)

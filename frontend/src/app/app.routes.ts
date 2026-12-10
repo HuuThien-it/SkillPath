@@ -8,6 +8,8 @@ import { adminGuard } from './core/guards/admin.guard';
 import { employeeGuard } from './core/guards/employee.guard';
 import { approvalGuard } from './core/guards/approval.guard';
 
+const hrGuard = () => inject(AuthService).user()?.role === 'HR' || inject(Router).createUrlTree(['/dashboard']);
+
 export const routes: Routes = [
   {
     path: 'forgot-password',
@@ -29,6 +31,18 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/app-shell.component')
       .then(m => m.AppShellComponent),
     children: [
+      {
+        path: 'hr/employees',
+        title: 'Hồ sơ nhân viên | SkillPath',
+        canActivate: [hrGuard],
+        loadComponent: () => import('./features/hr/hr-employees.component').then(m => m.HrEmployeesComponent)
+      },
+      {
+        path: 'hr/training',
+        title: 'Nhu cầu đào tạo | SkillPath',
+        canActivate: [hrGuard],
+        loadComponent: () => import('./features/hr/hr-training.component').then(m => m.HrTrainingComponent)
+      },
       {
         path: 'profile',
         title: 'Hồ sơ cá nhân | SkillPath',

@@ -1,0 +1,68 @@
+@if (training()) {
+  <h1>Nhu cầu đào tạo</h1>
+  <p>Kỹ năng còn thiếu ở vị trí hiện tại hoặc vị trí mục tiêu trong lộ trình của nhân viên đang hoạt động.</p>
+  <a routerLink="/positions">Quản lý danh mục khóa học</a>
+} @else {
+  <h1>Dashboard năng lực</h1>
+  <p>Tổng hợp năng lực nhân viên toàn hệ thống.</p>
+}
+<section class="hr-card" aria-label="Bộ lọc báo cáo">
+  @if (optionError()) {
+    <p class="hr-error" role="alert">{{ optionError() }}
+      <button type="button" (click)="loadOptions()">Tải lại bộ lọc</button>
+    </p>
+  }
+  <form class="hr-filters" (ngSubmit)="load()">
+    <label>Phòng ban <select name="department" [(ngModel)]="departmentId">
+      <option [ngValue]="null">Tất cả</option><option [ngValue]="0">Chưa có phòng ban</option>
+      @for (d of departments(); track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
+    </select></label>
+    <label>Vị trí <select name="position" [(ngModel)]="positionId">
+      <option [ngValue]="null">Tất cả</option>
+      @for (p of positions(); track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+    </select></label>
+    <button type="submit" [disabled]="loading()">Áp dụng</button>
+    @if (!training()) {
+      <button type="button" (click)="export()" [disabled]="loading() || exporting() || !!error() || !report()">
+        {{ exporting() ? 'Đang xuất…' : 'Xuất CSV' }}
+      </button>
+    }
+  </form>
+  @if (exportError()) { <p role="alert" class="hr-error">{{ exportError() }}</p> }
+</section>
+@if (loading()) { <p role="status">Đang tải dữ liệu…</p> }
+@else if (error()) { <p class="hr-error" role="alert">{{ error() }}</p> }
+@else if (training()) {
+  <section class="hr-card">
+    <h2>Kỹ năng cần bổ sung</h2>
+    @if (needs().length) {
+      <div class="hr-scroll" tabindex="0" aria-label="Bảng nhu cầu đào tạo"><table>
+        <thead><tr><th scope="col">Phòng ban</th><th scope="col">Vị trí</th><th scope="col">Kỹ năng</th>
+          <th scope="col">Cấp yêu cầu</th><th scope="col">Nhân viên còn thiếu</th><th scope="col">Khóa học phù hợp</th></tr></thead>
+        <tbody>@for (need of needs(); track [need.departmentId, need.positionId, need.skillId].join('/')) {
+          <tr><td>{{ need.department ?? 'Chưa có phòng ban' }}</td><td>{{ need.position }}</td>
+            <td>{{ need.skill }}</td><td>{{ need.requiredLevel }}/5</td><td>{{ need.employees }}</td><td>{{ need.courses }}</td></tr>
+        }</tbody>
+      </table></div>
+    } @else { <p>Không có nhu cầu đào tạo trong phạm vi đã chọn.</p> }
+  </section>
+} @else if (report(); as data) {
+  <section class="hr-card">
+    <h2>Năng lực theo phòng ban</h2>
+    <p>Yêu cầu kỹ năng còn thiếu của nhân viên đang hoạt động: <strong>{{ data.missingRequirements }}</strong></p>
+    @if (data.departments.length) {
+      <div class="hr-scroll" tabindex="0" aria-label="Bảng năng lực theo phòng ban"><table>
+        <thead><tr><th scope="col">Phòng ban</th><th scope="col">Nhân viên</th>
+          <th scope="col">Kỹ năng đã xác nhận</th><th scope="col">Yêu cầu còn thiếu</th><th scope="col">Chờ Manager</th><th scope="col">Chờ HR</th>
+          <th scope="col">Lộ trình hoàn tất</th><th scope="col">Tiến độ trung bình</th></tr></thead>
+        <tbody>@for (row of data.departments; track row.departmentId) {
+          <tr><td>{{ row.name ?? 'Chưa có phòng ban' }}</td><td>{{ row.employees }}</td>
+            <td>{{ row.confirmedSkills }}</td><td>{{ data.missingByDepartment[row.departmentId ?? 0] ?? 0 }}</td><td>{{ row.pendingManager }}</td><td>{{ row.pendingHr }}</td>
+            <td>{{ row.completedRoadmaps }}/{{ row.roadmaps }}</td>
+            <td>{{ row.averageProgress === null ? '—' : row.averageProgress + '%' }}</td></tr>
+        }</tbody>
+      </table></div>
+    } @else { <p>Không có dữ liệu phòng ban trong phạm vi đã chọn.</p> }
+  </section>
+}
+

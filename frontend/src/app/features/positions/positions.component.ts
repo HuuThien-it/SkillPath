@@ -70,6 +70,8 @@ export class PositionsComponent {
 
   async save(): Promise<void> {
     if (!this.draftReady()) return;
+    const current = this.positions().find(position => position.id === this.selectedId);
+    if (current?.active && !this.draft.active && !window.confirm('Ngừng hoạt động vị trí này?')) return;
     await this.run(async () => {
       const seen = new Set(this.draft.skills.map(row => row.skillId));
       if (!this.draft.name.trim() || seen.has(null) || seen.size !== this.draft.skills.length ||
