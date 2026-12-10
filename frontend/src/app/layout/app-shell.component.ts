@@ -64,11 +64,13 @@ export class AppShellComponent implements OnDestroy {
 
   private titleFor(path: string): string {
     if (path.startsWith('/admin/users')) return 'Quản lý tài khoản';
+    if (path.startsWith('/people-search')) return 'Tìm kiếm nhân sự';
     if (path.startsWith('/approvals')) return 'Xét duyệt kỹ năng';
     if (path.startsWith('/roadmap')) return 'Lộ trình phát triển';
     if (path.startsWith('/positions')) return this.auth.user()?.role === 'HR' ? 'Khung năng lực' : 'Skill Gap';
     if (path.startsWith('/skills')) return 'Danh mục kỹ năng';
     if (path.startsWith('/my-skills')) return 'Kỹ năng của tôi';
+    if (path.startsWith('/profile')) return 'Hồ sơ cá nhân';
     return 'Tổng quan';
   }
 }

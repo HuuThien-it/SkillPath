@@ -1,35 +1,41 @@
-<main class="auth-page">
-  <section class="auth-story" aria-labelledby="brand-message">
-    <a class="sp-brand" href="/" aria-label="SkillPath"><span class="sp-mark" aria-hidden="true"></span><span><strong>SkillPath</strong><small>Talent &amp; Growth</small></span></a>
-    <div class="story-body">
-      <h1 id="brand-message">Năng lực hôm nay.<br><span>Thành công ngày mai.</span></h1>
-      <div class="profile-art" aria-hidden="true">
-        <div class="art-grid"></div>
-        <div class="art-card"><div class="art-heading"><span class="art-avatar">◎</span><span>Hồ sơ năng lực</span></div>
-          <div class="art-row"><span>Kỹ năng</span><i></i></div>
-          <div class="art-row"><span>Đánh giá</span><i></i></div>
-          <div class="art-row"><span>Phát triển</span><i></i></div>
-        </div>
-        <div class="art-steps"><i></i><i></i><i></i><i></i></div>
+<div class="auth-page rv-auth-page">
+  <aside class="rv-auth-brand" aria-label="Giới thiệu SkillPath">
+    <div class="auth-brand rv-brand-mark"><span class="rv-mark">S</span><span><strong>SkillPath</strong><small>TALENT INTELLIGENCE</small></span></div>
+    <div class="rv-auth-story">
+      <p class="rv-kicker">HỆ THỐNG PHÁT TRIỂN NĂNG LỰC</p>
+      <h1>Khơi mở tiềm năng,<br /><span>vững bước sự nghiệp.</span></h1>
+      <p>Ghi nhận kỹ năng đã được xác nhận, hiểu rõ khoảng cách năng lực và xây dựng lộ trình phát triển cho mỗi nhân viên.</p>
+      <div class="rv-illustration" aria-hidden="true">
+        <div class="rv-illus-title">BẢN ĐỒ NĂNG LỰC</div>
+        <div class="rv-illus-bars"><i></i><i></i><i></i><i></i></div>
+        <div class="rv-illus-captions"><span>Kỹ năng</span><span>Đánh giá</span><span>Học tập</span><span>Lộ trình</span></div>
       </div>
     </div>
-  </section>
-  <section class="auth-panel" aria-labelledby="signin-title">
-    <div class="auth-form-wrap">
-      <h2 id="signin-title">Đăng nhập</h2>
-      <p class="intro">Sử dụng tài khoản do quản trị viên cấp để truy cập SkillPath.</p>
-      <form (ngSubmit)="submit()">
+    <p class="rv-brand-foot">SKILLPATH · NĂNG LỰC LÀ NỀN TẢNG PHÁT TRIỂN</p>
+  </aside>
+
+  <main class="rv-auth-main">
+    <div class="auth-panel rv-auth-card">
+      <div class="rv-mobile-brand"><span class="rv-mark">S</span><strong>SkillPath</strong></div>
+      <p class="rv-login-label">CHÀO MỪNG TRỞ LẠI</p>
+      <h2>Đăng nhập hệ thống</h2>
+      <p class="intro rv-intro">Sử dụng tài khoản được quản trị viên cấp để tiếp tục hành trình phát triển năng lực.</p>
+      <form (ngSubmit)="submit()" autocomplete="on">
         <label for="login-username">Tên đăng nhập</label>
-        <input id="login-username" name="username" [(ngModel)]="username" autocomplete="username" required maxlength="50" placeholder="Nhập tên đăng nhập" />
+        <input id="login-username" name="username" [(ngModel)]="username" autocomplete="username" maxlength="50" required placeholder="Nhập tên đăng nhập" />
         <label for="login-password">Mật khẩu</label>
-        <div class="password-field">
-          <input id="login-password" name="password" [type]="showPassword() ? 'text' : 'password'" [(ngModel)]="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" />
-          <button class="password-toggle" type="button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">{{ showPassword() ? 'Ẩn' : 'Hiện' }}</button>
-        </div>
-        <p class="auth-error" role="alert" *ngIf="error()">{{ error() }}</p>
-        <button class="sign-in" type="submit" [disabled]="busy() || !username.trim() || !password">{{ busy() ? 'Đang xác thực...' : 'Đăng nhập' }} <span aria-hidden="true">→</span></button>
+        <div class="rv-password-wrap">
+  <input id="login-password" name="password" [type]="rvPasswordVisible ? 'text' : 'password'" [(ngModel)]="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" />
+  <button type="button" class="rv-password-toggle" (click)="rvPasswordVisible = !rvPasswordVisible" [attr.aria-pressed]="rvPasswordVisible" aria-label="Hiện hoặc ẩn mật khẩu">{{ rvPasswordVisible ? 'Ẩn' : 'Hiện' }}</button>
+</div>
+        <div *ngIf="error()" class="auth-error rv-login-error" role="alert">{{ error() }}</div>
+        <button type="submit" [disabled]="busy() || !username.trim() || !password">{{ busy() ? 'Đang xác thực...' : 'Đăng nhập' }}</button>
       </form>
+    <div class="rv-forgot-link"><a href="/forgot-password">Quên mật khẩu?</a></div>
+      <div class="rv-google-divider"><span>HOẶC</span></div>
+      <app-google-signin mode="login" (loggedIn)="onGoogleLoggedIn()"></app-google-signin>
+      <p class="rv-auth-tip">Tài khoản do quản trị viên quản lý. Liên hệ Admin nếu cần hỗ trợ đăng nhập.</p>
+      <p class="login-foot rv-auth-copyright">© 2026 SkillPath · Nền tảng phát triển năng lực</p>
     </div>
-    <p class="login-foot">© 2026 SkillPath</p>
-  </section>
-</main>
+  </main>
+</div>

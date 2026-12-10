@@ -9,6 +9,12 @@ import { employeeGuard } from './core/guards/employee.guard';
 import { approvalGuard } from './core/guards/approval.guard';
 
 export const routes: Routes = [
+  {
+    path: 'forgot-password',
+    title: 'Quên mật khẩu | SkillPath',
+    loadComponent: () => import('./features/auth/forgot-password/forgot-password.component')
+      .then(m => m.ForgotPasswordComponent)
+  },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'login',
@@ -23,6 +29,12 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/app-shell.component')
       .then(m => m.AppShellComponent),
     children: [
+      {
+        path: 'profile',
+        title: 'Hồ sơ cá nhân | SkillPath',
+        loadComponent: () => import('./features/profile/profile.component')
+          .then(m => m.ProfileComponent)
+      },
       {
         path: 'roadmap',
         title: 'Lộ trình phát triển | SkillPath',
@@ -56,6 +68,12 @@ export const routes: Routes = [
         canActivate: [employeeGuard],
         loadComponent: () => import('./features/my-skills/my-skills.component')
           .then(m => m.MySkillsComponent)
+      },
+      {
+        path: 'people-search',
+        title: 'Tìm kiếm nhân sự | SkillPath',
+        canActivate: [approvalGuard],
+        loadComponent: () => import('./features/people-search/people-search.component').then(m => m.PeopleSearchComponent)
       },
       {
         path: 'approvals',

@@ -1,0 +1,44 @@
+<div class="sp-people-polish">
+<h1>Tìm kiếm nhân sự</h1>
+<p>Kết quả dựa trên cấp độ kỹ năng đã được HR xác nhận.</p>
+<form (ngSubmit)="search()">
+  <label for="people-skill">Kỹ năng</label>
+  <select id="people-skill" name="skill" [(ngModel)]="criteria.skillId" required [disabled]="loading()">
+    <option [ngValue]="null">Chọn kỹ năng</option>
+    @for (skill of skills(); track skill.id) { <option [ngValue]="skill.id">{{ skill.name }}</option> }
+  </select>
+  <label for="people-level">Cấp độ tối thiểu</label>
+  <select id="people-level" name="level" [(ngModel)]="criteria.minLevel" [disabled]="loading()">
+    @for (level of levels; track level) { <option [ngValue]="level">{{ level }}/5</option> }
+  </select>
+  <label for="people-certificate">Tên hoặc tổ chức cấp chứng chỉ</label>
+  <input id="people-certificate" name="certificate" [(ngModel)]="criteria.certificate" maxlength="150" [disabled]="loading()">
+  <button type="submit" [disabled]="loading() || criteria.skillId === null">Tìm kiếm</button>
+</form>
+@if (loading()) { <p role="status">Đang tải…</p> }
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+  @if (!skills().length) { <button type="button" (click)="loadSkills()">Tải lại danh mục</button> }
+}
+@if (!loading() && !error() && !skills().length) { <p>Chưa có kỹ năng đang hoạt động.</p> }
+@if (result(); as page) {
+  <section aria-label="Kết quả tìm kiếm">
+    <h2>Kết quả</h2>
+    @if (page.total === 0) { <p role="status">Không tìm thấy nhân viên phù hợp.</p> }
+    @else {
+      <p role="status">{{ page.total }} nhân viên phù hợp · Trang {{ page.page + 1 }}</p>
+      <ul>
+        @for (match of page.items; track match.employeeId) {
+          <li><strong>{{ match.fullName }}</strong> · {{ match.skillName }} cấp {{ match.level }}/5
+            @if (match.certificateMatched) { <small> · Có minh chứng tải lên khớp bộ lọc</small> }
+          </li>
+        }
+      </ul>
+      <div class="pages">
+        <button type="button" (click)="open(page.page - 1)" [disabled]="loading() || page.page === 0">Trang trước</button>
+        <button type="button" (click)="open(page.page + 1)" [disabled]="loading() || (page.page + 1) * page.size >= page.total">Trang sau</button>
+      </div>
+    }
+  </section>
+}
+</div>
