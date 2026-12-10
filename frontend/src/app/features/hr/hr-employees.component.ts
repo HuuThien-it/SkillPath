@@ -1,3 +1,5 @@
+import { EmployeeProject } from '../employee/employee.models';
+import { ProjectSummaryComponent } from '../employee/project-summary.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
@@ -21,6 +23,7 @@ interface Profile {
   employee: Employee;
   skills: { id: number; name: string; level: number }[];
   certificates: Certificate[];
+  projects: EmployeeProject[];
   gaps: { position: Position; coveragePercent: number; skills: Gap[] }[];
   roadmaps: { id: number; positionName: string }[];
 }
@@ -31,7 +34,7 @@ interface Roadmap {
 }
 
 @Component({
-  imports: [FormsModule, DatePipe, RouterLink],
+  imports: [FormsModule, DatePipe, RouterLink, ProjectSummaryComponent],
   templateUrl: './hr-employees.component.html',
   styleUrl: './hr.css'
 })
@@ -48,6 +51,7 @@ export class HrEmployeesComponent implements OnInit {
   skillId: number | null = null;
   minLevel: number | null = null;
   certificateQuery = '';
+  projectQuery = '';
   readonly departments = signal<Department[]>([]);
   readonly positions = signal<Position[]>([]);
   readonly result = signal<Page<Employee>>({items: [], total: 0});
@@ -98,7 +102,8 @@ export class HrEmployeesComponent implements OnInit {
   search(): Promise<void> {
     if (this.loading()) return Promise.resolve();
     this.filters = hrParams({ q: this.q.trim(), departmentId: this.departmentId, positionId: this.positionId,
-      active: this.active, skillId: this.skillId, minLevel: this.minLevel, certificate: this.certificateQuery.trim() });
+      active: this.active, skillId: this.skillId, minLevel: this.minLevel, certificate: this.certificateQuery.trim(),
+      project: this.isManager ? null : this.projectQuery.trim() });
     return this.load(0);
   }
 

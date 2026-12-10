@@ -45,3 +45,26 @@ Các API dưới đây yêu cầu JWT của Manager đang hoạt động. Dữ l
 | `GET /api/positions` | Manager đọc danh mục vị trí đang hoạt động để chọn bộ lọc. |
 
 Angular dùng `/dashboard`, `/manager/employees`, `/manager/employees/:id`, `/approvals`, `/manager/development` và `/manager/reports` cho Manager.
+
+## EMPLOYEE V2
+
+| API | Quyền và kết quả |
+|---|---|
+| `GET /api/my/employment` | Employee. Thông tin phòng ban, trạng thái phân công Manager và vị trí hiện tại của người gọi. |
+| `GET /api/my/dashboard` | Employee. Kỹ năng chính thức kèm loại và cấp, số đề xuất ở mỗi hàng chờ, đề xuất bị từ chối, tổng tệp minh chứng, vị trí hiện tại, Skill Gap hiện hành và tiến độ từng lộ trình đã lưu. |
+| `GET /api/my/skills` | Employee. Giữ các trường hiện có, thêm `category`. |
+| `GET /api/my/skill-requests` | Employee. Thêm quyết định và thời điểm xét duyệt từng cấp, cùng `confirmedLevel` của đề xuất được HR xác nhận. |
+| `GET /api/my/projects` | Employee. Danh sách dự án của chính mình, gồm `version` và tên các kỹ năng liên kết. |
+| `POST /api/my/projects` | Employee. 201 sau khi ghi dự án và liên kết kỹ năng trong cùng giao dịch. |
+| `PUT /api/my/projects/{id}` | Employee sở hữu. Nhận dữ liệu dự án và `version`, trả 204. |
+| `DELETE /api/my/projects/{id}?version=…` | Employee sở hữu. Xóa dự án và các liên kết kỹ năng, trả 204. |
+| `GET /api/hr/employees?project=…` | HR. Kết hợp bộ lọc sẵn có với từ khóa dự án theo tên, vai trò, công nghệ hoặc tên kỹ năng danh mục. |
+| `GET /api/hr/employees/{id}`, `GET /api/manager/employees/{id}` | Thêm trường `projects`. Manager tiếp tục dùng phạm vi phân công hiện hành. |
+| `GET /api/positions/recommendations` | Employee. Trả các vị trí hoạt động có khung năng lực và tỷ lệ đạt tối thiểu 70%, sắp xếp từ tỷ lệ cao xuống thấp, rồi theo tên và ID. Mỗi phần tử cùng cấu trúc với Skill Gap. |
+| `GET /api/positions/{id}/gap/courses` | Employee. Khóa học đang hoạt động khớp kỹ năng còn thiếu và cấp mục tiêu. `stepId` trong phản hồi này là ID kỹ năng và được dùng cùng `courseId` làm khóa hiển thị. |
+| `PUT /api/evidence/{id}/request?requestId=…` | Employee sở hữu cả hai bản ghi. Liên kết chứng chỉ chưa được gắn với đề xuất cùng kỹ năng đang chờ Manager. Trả 204. |
+| `GET /api/evidence`, `POST /api/evidence` | Metadata thêm `review_status`. Chỉ nhận upload có `requestId` khi đề xuất cùng kỹ năng đang chờ Manager. Tệp lưu riêng vẫn được hỗ trợ. |
+
+Dữ liệu dự án gồm `name`, `projectRole`, `startedOn`, `endedOn`, `description`, `technologies`, `status`, `outcome` và `skillIds`. Ngày dùng ISO yyyy-MM-dd. `ONGOING` để trống ngày kết thúc. `COMPLETED` và `CANCELLED` cần ngày kết thúc từ ngày bắt đầu đến hiện tại. Mã 400 báo dữ liệu không hợp lệ, 404 báo bản ghi ngoài phạm vi hoặc không tồn tại, 409 báo phiên bản cũ hoặc đề xuất đã qua bước Manager.
+
+Menu Employee bổ sung `/evidence`, `/projects` và `/job-recommendations`. `/positions?position=…` mở Skill Gap của vị trí và `/roadmap?position=…` chọn vị trí để tạo lộ trình. `/roadmap?roadmap=…` mở lộ trình đã lưu.

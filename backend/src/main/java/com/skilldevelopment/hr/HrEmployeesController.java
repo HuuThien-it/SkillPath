@@ -25,9 +25,10 @@ public class HrEmployeesController {
                      @RequestParam(required = false) @PositiveOrZero Long departmentId,
                      @RequestParam(required = false) @Positive Long positionId,
                      @RequestParam(required = false) Boolean active,
+                     @RequestParam(defaultValue = "") @Size(max = 120) String project,
                      @RequestParam(defaultValue = "0") @Min(0) int page,
                      @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
-        return directory.list(null, q, departmentId, positionId, active, null, null, "", page, size);
+        return directory.list(null, q, departmentId, positionId, active, null, null, "", project, page, size);
     }
 
     @GetMapping("/employees/{id}")

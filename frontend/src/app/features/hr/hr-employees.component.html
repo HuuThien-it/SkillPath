@@ -29,6 +29,8 @@
         </select></label>
         <label>Chứng chỉ <input name="certificate" [(ngModel)]="certificateQuery" maxlength="120" type="search"></label>
       } @else {
+      <label>Lịch sử dự án <input name="project" [(ngModel)]="projectQuery" maxlength="120" type="search"
+        placeholder="Tên, vai trò, kỹ năng hoặc công nghệ"></label>
       <label>Trạng thái <select name="active" [(ngModel)]="active">
         <option [ngValue]="null">Tất cả</option><option [ngValue]="true">Đang hoạt động</option>
         <option [ngValue]="false">Đã khóa</option>
@@ -97,6 +99,11 @@
           </li>
         }</ul>
       } @else { <p>Chưa có chứng chỉ hoặc minh chứng.</p> }
+    </section>
+    <section class="hr-card">
+      <h2>Lịch sử dự án</h2>
+      @for (project of item.projects; track project.id) { <app-project-summary [project]="project" /> }
+      @empty { <p>Chưa có dự án trong hồ sơ.</p> }
     </section>
     <section class="hr-card">
       <h2>Skill Gap</h2>

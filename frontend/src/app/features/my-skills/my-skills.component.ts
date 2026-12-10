@@ -1,4 +1,5 @@
 import { EvidenceComponent } from '../evidence/evidence.component';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -12,7 +13,7 @@ import { MySkillService } from '../../core/services/my-skill.service';
 @Component({
   selector: 'app-my-skills',
   standalone: true,
-  imports: [EvidenceComponent, CommonModule, FormsModule],
+  imports: [EvidenceComponent, CommonModule, FormsModule, RouterLink],
   templateUrl: './my-skills.component.html',
   styleUrl: './my-skills.component.css'
 })
@@ -28,7 +29,29 @@ export class MySkillsComponent implements OnInit {
   readonly error = signal('');
   readonly success = signal('');
 
+  readonly historyStatuses: SkillRequestStatus[] = ['PENDING_MANAGER', 'APPROVED_MANAGER', 'REJECTED', 'CONFIRMED_HR'];
+  confirmedQuery = '';
+  category = '';
+  historyQuery = '';
+  historyStatus = inject(ActivatedRoute).snapshot.queryParamMap.get('status') ?? '';
   skillId: number | null = null;
+
+  confirmedMatches(): ConfirmedSkill[] {
+    const query = this.confirmedQuery.trim().toLocaleLowerCase('vi');
+    return this.confirmed().filter(skill => (!this.category || skill.category === this.category)
+      && (skill.skillName + ' ' + skill.skillCode).toLocaleLowerCase('vi').includes(query));
+  }
+
+  historyMatches(): MySkillRequest[] {
+    const query = this.historyQuery.trim().toLocaleLowerCase('vi');
+    return this.requests().filter(request => (!this.historyStatus || request.status === this.historyStatus)
+      && (request.skillName + ' ' + request.skillCode).toLocaleLowerCase('vi').includes(query));
+  }
+
+  decisionLabel(decision: string): string {
+    const labels: Record<string, string> = { APPROVED: 'Đã duyệt', CONFIRMED: 'Đã xác nhận', REJECTED: 'Từ chối' };
+    return labels[decision] ?? decision;
+  }
   selfLevel = 1;
   experience = '';
   evidenceUrl = '';
@@ -100,7 +123,7 @@ export class MySkillsComponent implements OnInit {
   statusLabel(status: SkillRequestStatus): string {
     switch (status) {
       case 'PENDING_MANAGER': return 'Chờ Manager duyệt';
-      case 'APPROVED_MANAGER': return 'Đã được Manager duyệt';
+      case 'APPROVED_MANAGER': return 'Chờ HR xác nhận';
       case 'REJECTED': return 'Bị từ chối';
       case 'CONFIRMED_HR': return 'HR đã xác nhận';
     }

@@ -25,7 +25,7 @@ public class ManagerEmployeesController {
                      @RequestParam(defaultValue = "") @Size(max = 120) String certificate,
                      @RequestParam(defaultValue = "0") @Min(0) int page,
                      @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
-        return directory.list(jwt.getSubject(), q, null, positionId, null, skillId, minLevel, certificate, page, size);
+        return directory.list(jwt.getSubject(), q, null, positionId, null, skillId, minLevel, certificate, "", page, size);
     }
 
     @GetMapping("/{id}")

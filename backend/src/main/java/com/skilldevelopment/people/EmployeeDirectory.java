@@ -22,7 +22,7 @@ public class EmployeeDirectory {
     public record ConfirmedSkill(long id, String name, int level) { }
     public record Certificate(long id, String title, String issuer, LocalDate issuedOn, String skill, String reviewStatus) { }
     public record Profile(Employee employee, List<ConfirmedSkill> skills, List<Certificate> certificates,
-                          List<Analysis> gaps, List<Target> roadmaps) { }
+                          List<Analysis> gaps, List<Target> roadmaps, List<EmployeeProjects.Project> projects) { }
 
     private static final String EMPLOYEES = """
             FROM user_accounts e
@@ -50,10 +50,13 @@ public class EmployeeDirectory {
     private final PositionService positions;
     private final RoadmapService roadmaps;
 
-    public EmployeeDirectory(JdbcClient db, PositionService positions, RoadmapService roadmaps) {
+    private final EmployeeProjects projects;
+
+    public EmployeeDirectory(JdbcClient db, PositionService positions, RoadmapService roadmaps, EmployeeProjects projects) {
         this.db = db;
         this.positions = positions;
         this.roadmaps = roadmaps;
+        this.projects = projects;
     }
 
     public List<Department> departments() {
@@ -63,13 +66,22 @@ public class EmployeeDirectory {
 
     @Transactional(readOnly = true)
     public Page list(String manager, String q, Long departmentId, Long positionId, Boolean active,
-                     Long skillId, Integer minLevel, String certificate, int page, int size) {
+                     Long skillId, Integer minLevel, String certificate, String project, int page, int size) {
         String scope = EMPLOYEES + """
                 AND (:manager IS NULL OR (scope.manager_id IS NOT NULL AND m.username=:manager))
                 AND (:q='' OR LOCATE(:q,e.full_name)>0)
                 AND (:departmentId IS NULL OR COALESCE(d.id,0)=:departmentId)
                 AND (:positionId IS NULL OR p.id=:positionId)
                 AND (:active IS NULL OR e.active=:active)
+                AND (:project='' OR EXISTS (
+                    SELECT 1 FROM employee_projects ep WHERE ep.employee_id=e.id AND (
+                        LOCATE(:project,ep.name)>0 OR LOCATE(:project,ep.project_role)>0
+                        OR LOCATE(:project,ep.technologies)>0 OR EXISTS (
+                            SELECT 1 FROM employee_project_skills ps JOIN skills s ON s.id=ps.skill_id
+                            WHERE ps.project_id=ep.id AND LOCATE(:project,s.name)>0
+                        )
+                    )
+                ))
                 AND ((:skillId IS NULL AND :minLevel IS NULL) OR EXISTS (
                     SELECT 1 FROM employee_skills es WHERE es.employee_id=e.id
                       AND (:skillId IS NULL OR es.skill_id=:skillId)
@@ -82,11 +94,16 @@ public class EmployeeDirectory {
                 ))
                 """;
         var items = filter(COLUMNS + scope + " ORDER BY e.full_name,e.id LIMIT :size OFFSET :offset",
-                manager, q, departmentId, positionId, active, skillId, minLevel, certificate).param("size", size).param("offset", (long) page * size)
+                manager, q, departmentId, positionId, active, skillId, minLevel, certificate, project).param("size", size).param("offset", (long) page * size)
                 .query(EMPLOYEE).list();
-        long total = filter("SELECT COUNT(*) " + scope, manager, q, departmentId, positionId, active, skillId, minLevel, certificate)
+        long total = filter("SELECT COUNT(*) " + scope, manager, q, departmentId, positionId, active, skillId, minLevel, certificate, project)
                 .query(Long.class).single();
         return new Page(items, total);
+    }
+
+    public Employee self(long id, String username) {
+        return db.sql(COLUMNS + EMPLOYEES + " AND e.id=:id AND e.username=:username AND e.active")
+                .param("id", id).param("username", username).query(EMPLOYEE).single();
     }
 
     @Transactional(readOnly = true)
@@ -111,13 +128,13 @@ public class EmployeeDirectory {
         if (employee.positionId() != null) positionIds.add(employee.positionId());
         targets.forEach(target -> positionIds.add(target.positionId()));
         var gaps = positionIds.stream().flatMap(positionId -> positions.analyzeForHr(positionId, id).stream()).toList();
-        return new Profile(employee, skills, certificates, gaps, targets);
+        return new Profile(employee, skills, certificates, gaps, targets, projects.list(id));
     }
 
     private JdbcClient.StatementSpec filter(String sql, String manager, String q, Long departmentId, Long positionId,
-                                            Boolean active, Long skillId, Integer minLevel, String certificate) {
+                                            Boolean active, Long skillId, Integer minLevel, String certificate, String project) {
         return db.sql(sql).param("manager", manager).param("q", q.strip()).param("departmentId", departmentId)
                 .param("positionId", positionId).param("active", active).param("skillId", skillId)
-                .param("minLevel", minLevel).param("certificate", certificate.strip());
+                .param("minLevel", minLevel).param("certificate", certificate.strip()).param("project", project.strip());
     }
 }

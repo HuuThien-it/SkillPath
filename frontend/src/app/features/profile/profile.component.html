@@ -58,3 +58,51 @@
     </div>
   </ng-container>
 </section>
+
+@if (employee) {
+  @if (employeeLoading()) { <p role="status">Đang tải hồ sơ năng lực…</p> }
+  @if (employeeError()) {
+    <p role="alert">Không thể tải thông tin công việc và hồ sơ năng lực.</p>
+    <button type="button" (click)="loadEmployee()">Tải lại</button>
+  }
+  @if (employment(); as work) {
+    <section class="employee-card">
+      <h2>Thông tin công việc</h2>
+      <dl>
+        <dt>Phòng ban</dt><dd>{{ work.department ?? 'Chưa xếp phòng' }}</dd>
+        <dt>Manager phụ trách</dt><dd>{{ work.assignmentStatus === 'ASSIGNED' ? work.manager : 'Chưa có phân công hiệu lực' }}</dd>
+        <dt>Vị trí hiện tại</dt><dd>{{ work.position ?? 'Chưa có vị trí' }}</dd>
+      </dl>
+    </section>
+    <section class="employee-card">
+      <h2>Kỹ năng và chứng chỉ</h2>
+      <h3>Kỹ năng chính thức</h3>
+      <ul class="employee-list">
+        @for (skill of skills(); track skill.skillId) { <li>{{ skill.skillName }} · Cấp {{ skill.level }}/5</li> }
+        @empty { <li>Chưa có kỹ năng được HR xác nhận.</li> }
+      </ul>
+      <h3>Chứng chỉ và minh chứng</h3>
+      <ul class="employee-list">
+        @for (file of evidence(); track file.id) { <li>{{ file.title }}</li> }
+        @empty { <li>Chưa có chứng chỉ hoặc minh chứng.</li> }
+      </ul>
+      <div class="employee-controls">
+        <a routerLink="/my-skills">Xem kỹ năng</a>
+        <a routerLink="/evidence">Xem minh chứng</a>
+      </div>
+    </section>
+    <section class="employee-card">
+      <h2>Kinh nghiệm tự khai</h2>
+      <ul class="employee-list">
+        @for (entry of experience(); track entry.id) { <li>{{ entry.skillName }} · {{ entry.experience }}</li> }
+        @empty { <li>Chưa có mô tả kinh nghiệm trong đề xuất kỹ năng.</li> }
+      </ul>
+    </section>
+    <section class="employee-card">
+      <h2>Lịch sử dự án</h2>
+      @for (project of projects(); track project.id) { <app-project-summary [project]="project" /> }
+      @empty { <p>Chưa có dự án trong hồ sơ.</p> }
+      <a routerLink="/projects">Quản lý dự án</a>
+    </section>
+  }
+}

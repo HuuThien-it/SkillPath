@@ -106,6 +106,24 @@ export const routes: Routes = [
           .then(m => m.SkillsPageComponent)
       },
       {
+        path: 'evidence',
+        title: 'Chứng chỉ và minh chứng | SkillPath',
+        canActivate: [employeeGuard],
+        loadComponent: () => import('./features/evidence/employee-evidence.component').then(m => m.EmployeeEvidenceComponent)
+      },
+      {
+        path: 'projects',
+        title: 'Lịch sử dự án | SkillPath',
+        canActivate: [employeeGuard],
+        loadComponent: () => import('./features/employee/projects.component').then(m => m.ProjectsComponent)
+      },
+      {
+        path: 'job-recommendations',
+        title: 'Gợi ý vị trí công việc | SkillPath',
+        canActivate: [employeeGuard],
+        loadComponent: () => import('./features/employee/job-recommendations.component').then(m => m.JobRecommendationsComponent)
+      },
+      {
         path: 'my-skills',
         title: 'Kỹ năng của tôi | SkillPath',
         canActivate: [employeeGuard],

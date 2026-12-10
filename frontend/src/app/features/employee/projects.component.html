@@ -1,0 +1,49 @@
+<h1>Lịch sử dự án</h1>
+<div class="employee-controls">
+  <button type="button" [disabled]="busy()" (click)="edit()">Thêm dự án</button>
+  <button type="button" [disabled]="busy()" (click)="load()">Tải lại</button>
+</div>
+@if (busy()) { <p role="status">Đang xử lý…</p> }
+@if (notice()) { <p role="status">{{ notice() }}</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (editing()) {
+  <section class="employee-card">
+    <h2>{{ draft.id ? 'Chỉnh sửa dự án' : 'Thêm dự án' }}</h2>
+    <form (ngSubmit)="save()" #projectForm="ngForm">
+      <fieldset class="employee-form" [disabled]="busy()">
+        <label>Tên dự án <input name="name" [(ngModel)]="draft.name" maxlength="150" required></label>
+        <label>Vai trò <input name="role" [(ngModel)]="draft.projectRole" maxlength="120" required></label>
+        <label>Ngày bắt đầu <input type="date" name="start" [(ngModel)]="draft.startedOn" required></label>
+        <label>Trạng thái <select name="status" [(ngModel)]="draft.status">
+          @for (status of statusOptions; track status) { <option [ngValue]="status">{{ statuses[status] }}</option> }
+        </select></label>
+        @if (draft.status !== 'ONGOING') {
+          <label>Ngày kết thúc <input type="date" name="end" [(ngModel)]="draft.endedOn" [min]="draft.startedOn" required></label>
+        }
+        <label>Công nghệ <input name="technology" [(ngModel)]="draft.technologies" maxlength="300"></label>
+        <label>Kỹ năng trong danh mục
+          <select name="skills" multiple [(ngModel)]="draft.skillIds">
+            @for (skill of skillOptions(); track skill.id) { <option [ngValue]="skill.id">{{ skill.name }}</option> }
+          </select>
+        </label>
+        <label>Mô tả công việc <textarea name="description" [(ngModel)]="draft.description" maxlength="1000" required></textarea></label>
+        <label>Kết quả <textarea name="outcome" [(ngModel)]="draft.outcome" maxlength="600"></textarea></label>
+      </fieldset>
+      <div class="employee-controls">
+        <button type="submit" [disabled]="busy() || projectForm.invalid">Lưu dự án</button>
+        <button type="button" [disabled]="busy()" (click)="editing.set(false)">Hủy</button>
+      </div>
+    </form>
+  </section>
+}
+@for (project of projects(); track project.id) {
+  <article class="employee-card">
+    <app-project-summary [project]="project" />
+    <div class="employee-controls">
+      <button type="button" [disabled]="busy()" (click)="edit(project)">Sửa</button>
+      <button type="button" [disabled]="busy()" (click)="remove(project)">Xóa</button>
+    </div>
+  </article>
+} @empty {
+  @if (!busy() && !error()) { <p>Chưa có dự án trong hồ sơ.</p> }
+}

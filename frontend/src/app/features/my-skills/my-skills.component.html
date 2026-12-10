@@ -12,14 +12,19 @@
   <div *ngIf="success()" class="my-message my-success" role="status">{{ success() }}</div>
   <div *ngIf="loading()" class="my-message">Đang tải hồ sơ...</div>
 
-  <section class="my-card"><app-evidence [skills]="skills()" /></section>
+  <p><a routerLink="/evidence">Quản lý chứng chỉ và minh chứng</a></p>
   <div class="my-grid">
     <section class="my-card">
       <h2>Kỹ năng đã xác nhận</h2>
       <p class="my-caption">Chỉ dữ liệu được duyệt chính thức mới được tính vào hồ sơ năng lực.</p>
       <div *ngIf="!confirmed().length && !loading()" class="my-empty">Bạn chưa có kỹ năng được xác nhận.</div>
-      <div class="my-confirmed-item" *ngFor="let skill of confirmed()">
-        <span><strong>{{ skill.skillName }}</strong><small>{{ skill.skillCode }}</small></span>
+      <label>Tìm kỹ năng <input type="search" [(ngModel)]="confirmedQuery"></label>
+      <label>Loại kỹ năng <select [(ngModel)]="category">
+        <option value="">Tất cả</option><option value="TECHNICAL">Chuyên môn</option><option value="SOFT">Kỹ năng mềm</option>
+      </select></label>
+      @if (confirmed().length && !confirmedMatches().length) { <p>Không có kỹ năng phù hợp.</p> }
+      <div class="my-confirmed-item" *ngFor="let skill of confirmedMatches()">
+        <span><strong>{{ skill.skillName }}</strong><small>{{ skill.skillCode }} · {{ skill.category === 'TECHNICAL' ? 'Chuyên môn' : 'Kỹ năng mềm' }}</small></span>
         <b>Cấp {{ skill.level }}/5</b>
       </div>
     </section>
@@ -43,7 +48,7 @@
       <label for="my-evidence">Liên kết minh chứng (không bắt buộc)</label>
       <input id="my-evidence" name="evidenceUrl" type="url" maxlength="500"
              [(ngModel)]="evidenceUrl" placeholder="https://..." />
-      <small>Giai đoạn này chỉ nhận liên kết; upload PDF/JPG/PNG sẽ bổ sung ở giai đoạn sau.</small>
+      <small>Sau khi gửi, bạn có thể đính kèm PDF, JPG hoặc PNG khi đề xuất đang chờ Manager.</small>
       <button class="my-submit" type="submit" [disabled]="saving() || loading() || !skillId">
         {{ saving() ? 'Đang gửi...' : 'Gửi đề xuất' }}
       </button>
@@ -53,15 +58,30 @@
   <section class="my-card my-history">
     <h2>Lịch sử đề xuất của tôi</h2>
     <div *ngIf="!requests().length && !loading()" class="my-empty">Bạn chưa gửi đề xuất nào.</div>
-    <div class="my-table-wrap" *ngIf="requests().length">
+    <label>Tìm đề xuất theo kỹ năng <input type="search" [(ngModel)]="historyQuery"></label>
+    <label>Trạng thái <select [(ngModel)]="historyStatus">
+      <option value="">Tất cả</option>
+      @for (status of historyStatuses; track status) {
+        <option [value]="status">{{ statusLabel(status) }}</option>
+      }
+    </select></label>
+    @if (requests().length && !historyMatches().length) { <p>Không có đề xuất phù hợp.</p> }
+    <div class="my-table-wrap" *ngIf="historyMatches().length">
       <table>
-        <thead><tr><th>Kỹ năng</th><th>Tự đánh giá</th><th>Manager đánh giá</th><th>Trạng thái / Nhận xét</th><th>Thời gian</th></tr></thead>
+        <thead><tr><th>Kỹ năng</th><th>Tự đánh giá</th><th>Manager đánh giá</th><th>Cấp HR xác nhận</th><th>Trạng thái / Nhận xét</th><th>Thời gian</th></tr></thead>
         <tbody>
-          <tr *ngFor="let request of requests()">
-            <td>{{ request.skillName }}<details><summary>Minh chứng của đề xuất</summary><app-evidence [skillId]="request.skillId" [requestId]="request.id" /></details></td>
+          <tr *ngFor="let request of historyMatches()">
+            <td>{{ request.skillName }}<details><summary>Minh chứng của đề xuất</summary><app-evidence [skillId]="request.skillId" [requestId]="request.id" [editable]="request.status === 'PENDING_MANAGER'" /></details></td>
             <td>{{ request.selfLevel }}/5</td>
             <td>{{ request.managerLevel == null ? '—' : request.managerLevel + '/5' }}</td>
+            <td>{{ request.confirmedLevel == null ? '—' : request.confirmedLevel + '/5' }}</td>
             <td><span class="my-status">{{ statusLabel(request.status) }}</span>
+              @if (request.managerDecision) {
+                <small class="my-review-note">Manager · {{ decisionLabel(request.managerDecision) }} · {{ request.managerReviewedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</small>
+              }
+              @if (request.hrDecision) {
+                <small class="my-review-note">HR · {{ decisionLabel(request.hrDecision) }} · {{ request.hrReviewedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</small>
+              }
               <small *ngIf="request.managerComment" class="my-review-note">Manager: {{ request.managerComment }}</small>
               <small *ngIf="request.hrComment" class="my-review-note">HR: {{ request.hrComment }}</small>
             </td>

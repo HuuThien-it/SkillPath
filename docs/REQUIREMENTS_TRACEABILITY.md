@@ -27,3 +27,15 @@ Nguồn chính là bản SRS đầy đủ. Mini SRS, đặc tả Use Case và ti
 | NFR-04 | Responsive từ 360 px | Giao diện web | — | CSS responsive | — | UI điều hướng Employee tại 360 px | PARTIAL | Cần kiểm tra viewport và điều hướng các vai trò |
 | NFR-05 | Thời hạn thông báo | Sự kiện hệ thống | — | — | — | NOT RUN | TODO | Theo dõi cùng FR-16 |
 | NFR-06 (Mini SRS) | Truy vết | UC-17 | Nhật ký xét duyệt | Lịch sử đề xuất | skill_request_reviews | Kiểm tra luồng mẫu | PARTIAL | Đối chiếu C-09 và FR-09 của SRS đầy đủ |
+
+## Cập nhật EMPLOYEE V2
+
+| Yêu cầu | Backend và dữ liệu | Angular và phạm vi |
+|---|---|---|
+| FR-05–09, FR-17/18 | `MySkillController`, `EvidenceController`, `employee_skills`, `skill_evidence`, `skill_request_reviews` | `/my-skills`, `/evidence`. Hồ sơ chính thức, bộ lọc, tự đánh giá, minh chứng, quyết định và nhận xét hai cấp. |
+| FR-10–12 | `PositionService`, `RoadmapService`, `CourseController`, danh mục khóa học HR | `/positions`, `/roadmap`. Gap hiện hành, snapshot có phiên bản, lịch sử và gợi ý theo kỹ năng mục tiêu. |
+| FR-13 | `GET /api/positions/recommendations`. Ngưỡng 70% theo yêu cầu IREB, đối chiếu SRS đầy đủ và Mini SRS | `/job-recommendations`. Xếp hạng, giải thích theo yêu cầu kỹ năng và liên kết phân tích hoặc tạo lộ trình. |
+| FR-14, C-03 | Migration 18, API dự án cá nhân và hồ sơ nhân viên theo phạm vi | `/projects`, `/profile`, hồ sơ HR và Manager hiện hữu. HR lọc theo từ khóa dự án. |
+| FR-15 | `GET /api/my/dashboard` tổng hợp dữ liệu MySQL của người đăng nhập | `/dashboard`. Phân bố cấp kỹ năng, hàng chờ, lý do từ chối, minh chứng, vị trí, Gap và lộ trình. |
+
+Xem `TEST_REPORT.md` để đối chiếu từng bước xác minh và `SRS_TRACEABILITY.md` để xem diễn giải công thức cùng khoảng trống SRS.
