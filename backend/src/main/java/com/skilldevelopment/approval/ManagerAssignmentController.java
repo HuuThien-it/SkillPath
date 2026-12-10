@@ -38,7 +38,7 @@ public class ManagerAssignmentController {
                 .filter(UserAccount::isActive)
                 .filter(u -> u.getRole() == UserRole.ADMIN)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền quản lý"));
-        UserAccount employee = users.findById(employeeId)
+        UserAccount employee = users.findLockedById(employeeId)
                 .filter(UserAccount::isActive)
                 .filter(u -> u.getRole() == UserRole.EMPLOYEE)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tài khoản Employee không hợp lệ"));
@@ -46,7 +46,7 @@ public class ManagerAssignmentController {
                 .filter(UserAccount::isActive)
                 .filter(u -> u.getRole() == UserRole.MANAGER)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tài khoản Manager không hợp lệ"));
-        EmployeeManagerAssignment assignment = assignments.findById(employee.getId())
+        EmployeeManagerAssignment assignment = assignments.findLockedByEmployeeId(employee.getId())
                 .orElseGet(() -> new EmployeeManagerAssignment(employee, manager, admin));
         assignment.update(manager, admin);
         return AssignmentDto.from(assignments.saveAndFlush(assignment));

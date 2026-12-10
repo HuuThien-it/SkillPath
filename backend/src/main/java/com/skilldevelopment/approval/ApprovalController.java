@@ -67,7 +67,8 @@ public class ApprovalController {
         UserAccount manager = currentUser(jwt);
         if (manager.getRole() != UserRole.MANAGER) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         SkillUpdateRequest request = findLocked(requestId);
-        if (!assignments.existsByEmployeeIdAndManager_Id(request.getEmployee().getId(), manager.getId())) {
+        if (assignments.findLockedByEmployeeId(request.getEmployee().getId())
+                .filter(assignment -> assignment.getManager().getId().equals(manager.getId())).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đề xuất được phân công");
         }
         if (request.getStatus() != SkillRequestStatus.PENDING_MANAGER) {
