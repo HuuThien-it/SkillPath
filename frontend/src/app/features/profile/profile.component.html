@@ -1,0 +1,60 @@
+<section class="rv-profile-page">
+  <header class="rv-profile-intro">
+    <div><p class="rv-overline">KHÔNG GIAN CÁ NHÂN</p><h1>Hồ sơ cá nhân</h1><p>Quản lý thông tin cá nhân và thông tin liên hệ của bạn trên SkillPath.</p></div>
+    <button type="button" class="rv-btn rv-btn-secondary" (click)="load()" [disabled]="loading() || saving() || editing()">Tải lại</button>
+  </header>
+
+  <p class="rv-profile-alert rv-profile-alert-error" *ngIf="error()" role="alert">{{ error() }}</p>
+  <p class="rv-profile-alert rv-profile-alert-success" *ngIf="notice()" role="status" aria-live="polite">{{ notice() }}</p>
+  <p class="rv-profile-alert" *ngIf="loading()" role="status">Đang tải thông tin hồ sơ...</p>
+
+  <ng-container *ngIf="profile() as person">
+    <div class="rv-profile-hero">
+      <div class="rv-profile-avatar" aria-hidden="true">{{ initials(person.fullName) }}</div>
+      <div class="rv-hero-details"><h2>{{ person.fullName }}</h2><p>{{ person.username }} · {{ person.role }}</p><span class="rv-status" [class.rv-status-inactive]="!person.active">{{ person.active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}</span></div>
+      <div class="rv-hero-actions"><button type="button" class="rv-btn rv-btn-hero" *ngIf="!editing()" (click)="beginEdit()">Chỉnh sửa hồ sơ</button><span *ngIf="editing()" class="rv-edit-badge">Đang chỉnh sửa</span></div>
+    </div>
+
+    <div class="rv-profile-grid">
+      <section class="rv-profile-card">
+        <div class="rv-card-head"><div><h2>{{ editing() ? 'Chỉnh sửa thông tin' : 'Thông tin cá nhân' }}</h2><p>{{ editing() ? 'Những thay đổi chỉ được lưu khi bạn nhấn Lưu thay đổi.' : 'Thông tin liên hệ và giới thiệu đang được lưu trong hồ sơ của bạn.' }}</p></div></div>
+                <p class="sp-google-email-notice">Đăng nhập bằng Google: lưu email Gmail chính xác trong hồ sơ. Lần đầu chọn Google tại trang đăng nhập, SkillPath sẽ xác minh Google và tự nhận diện tài khoản theo email, không cần liên kết thủ công.</p>
+        <ng-container *ngIf="!editing(); else editForm">
+          <div class="rv-info-grid">
+            <div class="rv-read-field"><span>Họ và tên</span><strong>{{ person.fullName }}</strong></div>
+            <div class="rv-read-field"><span>Email đăng nhập Google</span><strong>{{ person.email || 'Chưa cập nhật' }}</strong></div>
+            <div class="rv-read-field"><span>Số điện thoại</span><strong>{{ person.phone || 'Chưa cập nhật' }}</strong></div>
+            <div class="rv-read-field"><span>Địa điểm</span><strong>{{ person.location || 'Chưa cập nhật' }}</strong></div>
+            <div class="rv-read-field rv-full"><span>Giới thiệu</span><strong>{{ person.bio || 'Chưa có thông tin giới thiệu' }}</strong></div>
+          </div>
+        </ng-container>
+        <ng-template #editForm>
+          <form (ngSubmit)="save()" class="rv-edit-form" #profileForm="ngForm">
+            <div class="rv-form-grid">
+              <div class="rv-form-group"><label for="rv-fullName">Họ và tên <span>*</span></label><input id="rv-fullName" name="fullName" type="text" required minlength="2" maxlength="120" [(ngModel)]="draft.fullName" autocomplete="name" /></div>
+              <div class="rv-form-group"><label for="rv-email">Email dùng cho Google Login</label><input id="rv-email" name="email" type="email" maxlength="160" [(ngModel)]="draft.email" autocomplete="email" placeholder="ten@example.com" /></div>
+                            <div class="rv-form-group rv-full rv-confirm-email-password" *ngIf="draft.email.trim().toLowerCase() !== (person.email || '').trim().toLowerCase()">
+                <label for="rv-email-password">Xác nhận mật khẩu SkillPath để thay đổi email <span>*</span></label>
+                <input id="rv-email-password" name="emailPassword" type="password" required maxlength="100" [(ngModel)]="emailPassword" autocomplete="current-password" placeholder="Nhập mật khẩu SkillPath hiện tại" />
+                <small>Người sở hữu email Google đã lưu có thể đăng nhập vào tài khoản này. Hãy nhập đúng email của bạn.</small>
+              </div>
+              <div class="rv-form-group"><label for="rv-phone">Số điện thoại</label><input id="rv-phone" name="phone" type="tel" maxlength="32" [(ngModel)]="draft.phone" autocomplete="tel" placeholder="Nhập số điện thoại" /></div>
+              <div class="rv-form-group"><label for="rv-location">Địa điểm</label><input id="rv-location" name="location" type="text" maxlength="140" [(ngModel)]="draft.location" placeholder="Ví dụ: Quy Nhơn" /></div>
+              <div class="rv-form-group rv-full"><label for="rv-bio">Giới thiệu ngắn</label><textarea id="rv-bio" name="bio" maxlength="600" [(ngModel)]="draft.bio" rows="4" placeholder="Giới thiệu về công việc, kinh nghiệm và mục tiêu phát triển..."></textarea><small>{{ draft.bio.length }}/600 ký tự</small></div>
+            </div>
+            <div class="rv-form-actions"><button class="rv-btn rv-btn-secondary" type="button" (click)="cancelEdit()" [disabled]="saving()">Hủy thay đổi</button><button class="rv-btn rv-btn-primary" type="submit" [disabled]="saving() || !profileForm.valid">{{ saving() ? 'Đang lưu...' : 'Lưu thay đổi' }}</button></div>
+          </form>
+        </ng-template>
+      </section>
+
+      <aside class="rv-profile-card rv-work-card">
+        <div class="rv-card-head"><div><h2>Công việc & tài khoản</h2><p>Những dữ liệu do hệ thống quản lý</p></div></div>
+        <div class="rv-account-row"><span>Tên đăng nhập</span><strong>{{ person.username }}</strong></div>
+        <div class="rv-account-row"><span>Vai trò</span><strong class="rv-role-badge">{{ person.role }} · Chỉ đọc</strong></div>
+        <div class="rv-account-row"><span>Trạng thái</span><strong>{{ person.active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}</strong></div>
+        <div class="rv-note">Username, vai trò và trạng thái được quản lý bởi Admin. Người dùng không được tự thay đổi quyền truy cập.</div>
+        <div class="rv-tip"><span aria-hidden="true">✓</span><div><strong>Bảo mật theo tài khoản</strong><p>Thông tin cập nhật chỉ áp dụng cho tài khoản đang đăng nhập.</p></div></div>
+      </aside>
+    </div>
+  </ng-container>
+</section>

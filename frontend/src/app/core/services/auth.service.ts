@@ -21,6 +21,11 @@ export class AuthService {
     );
   }
 
+  loginWithGoogle(idToken: string): Observable<AuthSession> {
+    return this.http.post<AuthSession>('/api/auth/google', { idToken }).pipe(
+      tap(session => this.save(session))
+    );
+  }
   verify(): Observable<AppUser> {
     return this.http.get<AppUser>('/api/auth/me').pipe(
       tap(user => {

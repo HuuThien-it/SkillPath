@@ -1,0 +1,154 @@
+import { CommonModule } from '@angular/common';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
+
+interface UserProfile {
+  id: number;
+  username: string;
+  fullName: string;
+  role: string;
+  active: boolean;
+  email: string;
+  phone: string;
+  location: string;
+  bio: string;
+}
+
+type EditableProfile = Pick<UserProfile, 'fullName' | 'email' | 'phone' | 'location' | 'bio'>;
+
+@Component({
+  selector: 'app-profile',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './profile.component.html',
+  styleUrl: './profile.component.css'
+})
+export class ProfileComponent implements OnInit {
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+
+  readonly profile = signal<UserProfile | null>(null);
+  readonly loading = signal(false);
+  readonly saving = signal(false);
+  readonly editing = signal(false);
+  readonly error = signal('');
+  readonly notice = signal('');
+  draft: EditableProfile = this.emptyDraft();
+  emailPassword = '';
+
+  ngOnInit(): void { this.load(); }
+
+  load(): void {
+    if (this.loading()) return;
+    this.loading.set(true);
+    this.error.set('');
+    this.http.get<UserProfile>('/api/profile/me').subscribe({
+      next: profile => {
+        this.profile.set(profile);
+        this.draft = this.fromProfile(profile);
+        this.loading.set(false);
+      },
+      error: err => {
+        this.loading.set(false);
+        this.error.set(this.messageFor(err));
+      }
+    });
+  }
+
+  beginEdit(): void {
+    const existing = this.profile();
+    if (!existing) return;
+    this.draft = this.fromProfile(existing);
+    this.emailPassword = '';
+    this.editing.set(true);
+    this.error.set('');
+    this.notice.set('');
+  }
+
+  cancelEdit(): void {
+    if (this.saving()) return;
+    this.emailPassword = '';
+    this.editing.set(false);
+    const existing = this.profile();
+    if (existing) this.draft = this.fromProfile(existing);
+    this.error.set('');
+  }
+
+  save(): void {
+    if (!this.editing() || this.saving()) return;
+    const payload: EditableProfile = {
+      fullName: this.draft.fullName.trim(),
+      email: this.draft.email.trim(),
+      phone: this.draft.phone.trim(),
+      location: this.draft.location.trim(),
+      bio: this.draft.bio.trim()
+    };
+    if (payload.fullName.length < 2 || payload.fullName.length > 120) {
+      this.error.set('Họ tên phải có từ 2 đến 120 ký tự.');
+      return;
+    }
+    if (payload.email.length > 160 || (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email))) {
+      this.error.set('Email liên hệ không hợp lệ.');
+      return;
+    }
+    if (payload.phone.length > 32 || payload.location.length > 140 || payload.bio.length > 600) {
+      this.error.set('Một trong các trường đã vượt quá độ dài cho phép.');
+      return;
+    }
+    const emailChanged = payload.email.toLowerCase() !== (this.profile()?.email ?? '').trim().toLowerCase();
+    if (emailChanged && !this.emailPassword) {
+      this.error.set('Để đổi email đăng nhập Google, hãy nhập mật khẩu SkillPath hiện tại.');
+      return;
+    }
+    const requestPayload = { ...payload, currentPassword: emailChanged ? this.emailPassword : '' };
+    this.saving.set(true);
+    this.error.set('');
+    this.notice.set('');
+    this.http.put<UserProfile>('/api/profile/me', requestPayload).subscribe({
+      next: updated => {
+        this.profile.set(updated);
+        this.draft = this.fromProfile(updated);
+        this.saving.set(false);
+        this.editing.set(false);
+        this.emailPassword = '';
+        this.notice.set('Lưu thay đổi thành công. Hồ sơ của bạn đã được cập nhật.');
+        // Refresh the navbar's displayed name without changing the JWT or permissions.
+        this.auth.verify().subscribe({ error: () => { /* Profile save already succeeded. */ } });
+      },
+      error: err => {
+        this.saving.set(false);
+        this.error.set(this.messageFor(err));
+      }
+    });
+  }
+
+  initials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'SP';
+    return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toLocaleUpperCase('vi');
+  }
+
+  private fromProfile(profile: UserProfile): EditableProfile {
+    return {
+      fullName: profile.fullName,
+      email: profile.email ?? '',
+      phone: profile.phone ?? '',
+      location: profile.location ?? '',
+      bio: profile.bio ?? ''
+    };
+  }
+
+  private emptyDraft(): EditableProfile {
+    return { fullName: '', email: '', phone: '', location: '', bio: '' };
+  }
+
+  private messageFor(err: unknown): string {
+    const error = err as HttpErrorResponse;
+    if (error.status === 404) return 'API hồ sơ chưa sẵn sàng. Hãy kiểm tra backend và migration 12.';
+    if (error.status === 401 || error.status === 403) return 'Phiên đăng nhập không hợp lệ hoặc tài khoản không có quyền.';
+    if (error.status === 400) return 'Dữ liệu không hợp lệ. Vui lòng kiểm tra các trường đã nhập.';
+    return 'Không thể kết nối hoặc lưu hồ sơ. Kiểm tra Spring Boot và MySQL.';
+  }
+}

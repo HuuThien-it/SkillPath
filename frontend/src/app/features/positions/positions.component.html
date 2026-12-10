@@ -1,0 +1,56 @@
+<h1>{{ isHr ? 'Khung năng lực theo vị trí' : 'Phân tích Skill Gap' }}</h1>
+<label>Vị trí
+  <select [ngModel]="selectedId" (ngModelChange)="select($event)" [disabled]="busy()">
+    <option [ngValue]="null">{{ isHr ? 'Tạo vị trí mới' : 'Chọn vị trí mục tiêu' }}</option>
+    @for (position of positions(); track position.id) {
+      <option [ngValue]="position.id">{{ position.name }}{{ position.active ? '' : ' (ngừng hoạt động)' }}</option>
+    }
+  </select>
+</label>
+@if (busy()) { <p role="status">Đang xử lý…</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (notice()) { <p role="status">{{ notice() }}</p> }
+
+@if (isHr) {
+  <form (ngSubmit)="save()">
+    <fieldset [disabled]="busy() || !draftReady()">
+      <legend>Thông tin vị trí</legend>
+      <label>Tên vị trí <input name="name" required maxlength="120" [(ngModel)]="draft.name"></label>
+      <label>Mô tả <textarea name="description" maxlength="500" [(ngModel)]="draft.description"></textarea></label>
+      <label><input type="checkbox" name="active" [(ngModel)]="draft.active"> Đang hoạt động</label>
+      @for (row of draft.skills; track row; let i = $index) {
+        <div class="entry">
+          <label>Kỹ năng
+            <select [name]="'skill'+i" [(ngModel)]="row.skillId">
+              <option [ngValue]="null">Chọn kỹ năng</option>
+              @for (skill of catalog(); track skill.id) { <option [ngValue]="skill.id">{{ skill.name }}</option> }
+            </select>
+          </label>
+          <label>Cấp độ yêu cầu <input type="number" min="1" max="5" step="1" [name]="'level'+i" [(ngModel)]="row.level"></label>
+          <button type="button" (click)="draft.skills.splice(i, 1)">Bỏ kỹ năng</button>
+        </div>
+      }
+      <button type="button" (click)="draft.skills.push({skillId: null, level: 1})">Thêm kỹ năng</button>
+      <button type="submit">Lưu khung năng lực</button>
+    </fieldset>
+  </form>
+} @else if (result(); as analysis) {
+  <section>
+    <h2>{{ analysis.position.name }}</h2>
+    <p>Đạt {{ analysis.achieved }} · Còn thiếu {{ analysis.outstanding }} · Đáp ứng {{ analysis.coveragePercent }}%</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kỹ năng</th><th>Đã xác nhận</th><th>Yêu cầu</th><th>Khoảng thiếu</th><th>Trạng thái</th><th>Ưu tiên</th></tr></thead>
+        <tbody>
+        @for (row of analysis.skills; track row.skillId) {
+          <tr><td>{{ row.name }}</td><td>{{ row.confirmedLevel }}</td><td>{{ row.requiredLevel }}</td>
+          <td>{{ row.gap }}</td><td>{{ statusLabels[row.status] }}</td><td>{{ row.gap >= 3 ? 'Cao' : row.gap > 0 ? 'Thường' : '—' }}</td></tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else if (!busy() && !error() && !positions().length) {
+  <p>Chưa có vị trí mục tiêu đang hoạt động.</p>
+}
+@if (isHr) { <app-course-catalog [skills]="catalog()" [positions]="positions()" /> }

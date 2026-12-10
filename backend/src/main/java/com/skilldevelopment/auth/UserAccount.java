@@ -27,6 +27,9 @@ public class UserAccount {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(name = "session_version", nullable = false)
+    private long sessionVersion;
+
     protected UserAccount() { }
 
     public UserAccount(String username, String passwordHash, String fullName, UserRole role) {
@@ -43,4 +46,14 @@ public class UserAccount {
     public String getFullName() { return fullName; }
     public UserRole getRole() { return role; }
     public boolean isActive() { return active; }
+    public long getSessionVersion() { return sessionVersion; }
+
+    boolean changeActive(boolean desired) {
+        if (active == desired) {
+            return false;
+        }
+        active = desired;
+        sessionVersion++;
+        return true;
+    }
 }

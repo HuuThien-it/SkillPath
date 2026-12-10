@@ -48,3 +48,26 @@ API Phase 1: `/api/health` và `/api/skills`.
 - C-03: Giới hạn quyền theo **quan hệ phân công Manager → Employee trực tiếp**, chưa đủ mô hình phòng ban/nhóm đầy đủ của SRS.
 - FR-06, FR-10–16: chưa hoàn thành (giao diện Dashboard hiện tại chỉ thống kê **danh mục kỹ năng**, không phải thống kê năng lực thật).
 ![alt text](image.png)
+
+## Kiểm chứng Position Framework và Career Roadmap
+
+| Yêu cầu | Bằng chứng | Trạng thái |
+|---|---|---|
+| FR-10, UC-08, AC-08 | HTTP/MySQL QA. Java 3/4 có Gap 1. Spring Boot chờ HR và Git chờ Manager đều có mức xác nhận 0. Có kiểm tra vị trí rỗng, ngừng hoạt động, phân quyền và dữ liệu của Employee khác. | PARTIAL, browser BLOCKED |
+| FR-11, UC-07, AC-09 | HTTP/MySQL QA. Tạo từ Skill Gap thật, lưu bước và tiến độ, lịch sử, snapshot, quyền xem theo phân công và phiên bản chống ghi đè. | PARTIAL, browser BLOCKED, chưa có khóa học gợi ý và dữ liệu vị trí hiện tại |
+
+
+## Checkpoint chứng chỉ, Dashboard và Roadmap
+
+| FR / UC / AC / BR | Implementation | API | Angular | Bằng chứng | Trạng thái |
+|---|---|---|---|---|---|
+| FR-06, UC-04, AC-03, AC-04, BR-11 | EvidenceController, EvidenceComponent, 10_skill_evidence.sql | /api/evidence; /api/evidence/{id}/file | /my-skills, /approvals | Unit PDF/PNG. HTTP QA upload/tải, định dạng, dung lượng, ownership, scope và liên kết đề xuất. Edge 360 px upload/tải file thật. | VERIFIED |
+| FR-10, UC-08, AC-08 | PositionService, PositionsComponent, 08_position_framework.sql | /api/positions/{id}/gap | /positions | MySQL QA loại đề xuất đang chờ. Edge 360 px kiểm chứng Java 3/4, Gap 1. | VERIFIED |
+| FR-11, UC-07, AC-09 | RoadmapService, CourseController, RoadmapComponent; 09 và 11 | /api/roadmaps; /api/employee-positions/me | /roadmap | MySQL QA kiểm tra snapshot, quyền, phiên bản, lịch sử, vị trí hiện tại. Edge 360 px tạo, xem gợi ý và lưu tiến độ. | VERIFIED |
+| FR-12, UC-09, AC-10 | CourseController, CourseCatalogComponent, RoadmapComponent, 11_course_catalog.sql | /api/courses; /api/roadmaps/{id}/courses | /positions, /roadmap | HTTP QA kiểm tra đúng cấp, scope, URL và tắt khóa học. Edge HR tạo khóa học, Employee thấy gợi ý Java cấp 4. | VERIFIED |
+| FR-15, UC-12, AC-13, NFR-01, BR-13 | CompetencyDashboardController, CompetencyDashboardComponent | /api/dashboard/competencies | /dashboard | HTTP QA đối chiếu số liệu thật và Manager ngoài scope. Edge HR desktop và Manager 360 px. | PARTIAL — đã kiểm chứng phân công trực tiếp; chưa có trường phòng ban |
+
+
+## Xác nhận handoff 10/12/2026
+
+Backend và frontend được build lại, không đổi trạng thái SRS ở checkpoint này. FR-15 vẫn PARTIAL vì dùng phân công trực tiếp thay cho phòng ban. FR-01 vẫn PARTIAL do thiếu sửa thông tin tài khoản theo ma trận SRS. Chi tiết nghiệm thu còn lại ở NEXT_SESSION_HANDOFF.md.

@@ -26,3 +26,13 @@ backend/src/main/resources/application-local.properties
 
 # IntelliJ user-specific run configuration (contains local passwords/tokens)
 .run/
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+/backups/
+/db/dumps/
+backend/src/main/resources/application-local.yml
+backend/src/main/resources/application-local.yaml

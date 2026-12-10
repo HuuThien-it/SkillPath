@@ -67,7 +67,10 @@ public class MySkillController {
     @Transactional
     public SkillRequestDto submit(@AuthenticationPrincipal Jwt jwt,
                                   @Valid @RequestBody CreateSkillRequest request) {
-        UserAccount user = currentUser(jwt);
+        // Serialize submissions for this employee before checking for an open request.
+        UserAccount user = users.findOneByUsernameIgnoreCase(jwt.getSubject())
+                .filter(UserAccount::isActive)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Tài khoản không còn hoạt động"));
         Skill skill = skills.findById(request.skillId())
                 .filter(Skill::isActive)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Kỹ năng không hợp lệ hoặc đã ngừng hoạt động"));

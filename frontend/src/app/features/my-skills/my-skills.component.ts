@@ -1,3 +1,4 @@
+import { EvidenceComponent } from '../evidence/evidence.component';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -11,7 +12,7 @@ import { MySkillService } from '../../core/services/my-skill.service';
 @Component({
   selector: 'app-my-skills',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [EvidenceComponent, CommonModule, FormsModule],
   templateUrl: './my-skills.component.html',
   styleUrl: './my-skills.component.css'
 })

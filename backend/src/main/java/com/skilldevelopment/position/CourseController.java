@@ -1,0 +1,128 @@
+package com.skilldevelopment.position;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.net.URI;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api")
+public class CourseController {
+    public record Course(long id, long skillId, int targetLevel, String title, String resourceUrl, boolean active) { }
+    public record CourseInput(@NotNull @Positive Long skillId, @NotNull @Min(1) @Max(5) Integer targetLevel,
+            @NotBlank @Size(max=150) String title, @Size(max=500) String resourceUrl, @NotNull Boolean active) { }
+    public record PositionInput(@NotNull @Positive Long positionId) { }
+    public record EmployeePosition(long id, String name, Long positionId) { }
+    public record Suggestion(long stepId, String skill, int targetLevel, long courseId, String title,
+                             String resourceUrl, String reason) { }
+
+    private final JdbcClient db;
+    private final RoadmapService roadmaps;
+    public CourseController(JdbcClient db, RoadmapService roadmaps) {
+        this.db = db;
+        this.roadmaps = roadmaps;
+    }
+
+    @GetMapping("/courses")
+    @PreAuthorize("hasRole('HR')")
+    public List<Course> courses() {
+        return db.sql("SELECT * FROM skill_courses ORDER BY title,id").query((r,i) -> new Course(
+                r.getLong("id"), r.getLong("skill_id"), r.getInt("target_level"), r.getString("title"),
+                r.getString("resource_url"), r.getBoolean("active"))).list();
+    }
+
+    @PostMapping("/courses")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('HR')")
+    public void create(@Valid @RequestBody CourseInput course) { save(null, course); }
+
+    @PutMapping("/courses/{id}")
+    @PreAuthorize("hasRole('HR')")
+    public void update(@PathVariable long id, @Valid @RequestBody CourseInput course) { save(id, course); }
+
+    private void save(Long id, CourseInput course) {
+        String url = course.resourceUrl() == null ? null : course.resourceUrl().strip();
+        if (url != null && !url.isEmpty()) {
+            try {
+                URI uri = URI.create(url);
+                if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost()==null || uri.getUserInfo()!=null) {
+                    throw new IllegalArgumentException();
+                }
+            } catch (IllegalArgumentException error) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "URL tài liệu phải dùng HTTPS");
+            }
+        } else { url = null; }
+
+        String sql = id == null
+                ? "INSERT INTO skill_courses(skill_id,target_level,title,resource_url,active) VALUES (:skill,:level,:title,:url,:active)"
+                : "UPDATE skill_courses SET skill_id=:skill,target_level=:level,title=:title,resource_url=:url,active=:active WHERE id=:id";
+        var statement = db.sql(sql).param("skill",course.skillId()).param("level",course.targetLevel())
+                .param("title",course.title().strip()).param("url",url).param("active",course.active());
+        if (id != null) statement.param("id",id);
+        if (statement.update() == 0 && id != null
+                && db.sql("SELECT id FROM skill_courses WHERE id=:id").param("id",id).query(Long.class).optional().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @GetMapping("/employee-positions")
+    @PreAuthorize("hasRole('HR')")
+    public List<EmployeePosition> employeePositions() {
+        return db.sql("""
+                SELECT u.id,u.full_name,p.position_id FROM user_accounts u
+                LEFT JOIN employee_current_positions p ON p.employee_id=u.id
+                WHERE u.role='EMPLOYEE' ORDER BY u.full_name,u.id
+                """).query((r,i) -> new EmployeePosition(r.getLong("id"),r.getString("full_name"),
+                        r.getObject("position_id",Long.class))).list();
+    }
+
+    @PutMapping("/employee-positions/{employee}")
+    @PreAuthorize("hasRole('HR')")
+    public void assign(@PathVariable long employee, @Valid @RequestBody PositionInput input) {
+        int updated = db.sql("""
+                INSERT INTO employee_current_positions(employee_id,position_id)
+                SELECT u.id,p.id FROM user_accounts u JOIN job_positions p ON p.id=:position AND p.active
+                WHERE u.id=:employee AND u.role='EMPLOYEE'
+                ON DUPLICATE KEY UPDATE position_id=p.id
+                """).param("employee",employee).param("position",input.positionId()).update();
+        if (updated == 0 && db.sql("""
+                SELECT p.employee_id FROM employee_current_positions p JOIN job_positions j ON j.id=p.position_id AND j.active
+                WHERE p.employee_id=:employee AND p.position_id=:position
+                """).param("employee",employee).param("position",input.positionId()).query(Long.class).optional().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @GetMapping("/employee-positions/me")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public EmployeePosition mine(@AuthenticationPrincipal Jwt jwt) {
+        return db.sql("""
+                SELECT e.id,p.id AS position_id,p.name FROM user_accounts e
+                LEFT JOIN employee_current_positions a ON a.employee_id=e.id
+                LEFT JOIN job_positions p ON p.id=a.position_id WHERE e.username=:actor
+                """).param("actor",jwt.getSubject()).query((r,i)->new EmployeePosition(
+                r.getLong("id"),r.getString("name"),r.getObject("position_id",Long.class))).single();
+    }
+
+    @GetMapping("/roadmaps/{id}/courses")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public List<Suggestion> suggestions(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
+        roadmaps.get(id, jwt.getSubject(), "EMPLOYEE");
+        return db.sql("""
+                SELECT s.id,s.skill_name,s.baseline_level,s.target_level,c.id AS course_id,c.title,c.resource_url
+                FROM career_roadmap_steps s JOIN skill_courses c
+                    ON c.skill_id=s.skill_id AND c.target_level=s.target_level AND c.active
+                WHERE s.roadmap_id=:id ORDER BY s.id,c.title,c.id
+                """).param("id",id).query((r,i)->new Suggestion(r.getLong("id"),r.getString("skill_name"),
+                r.getInt("target_level"),r.getLong("course_id"),r.getString("title"),r.getString("resource_url"),
+                "Cấp đã xác nhận khi tạo lộ trình: " + r.getInt("baseline_level") + "/5. Khóa học hướng đến cấp "
+                        + r.getInt("target_level") + "/5 của mục tiêu.")).list();
+    }
+}

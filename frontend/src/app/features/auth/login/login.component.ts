@@ -4,11 +4,12 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { GoogleSignInComponent } from '../../../shared/google-signin/google-signin.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, GoogleSignInComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
@@ -19,6 +20,8 @@ export class LoginComponent {
 
   username = '';
   password = '';
+  rvPasswordVisible = false;
+  readonly showPassword = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
 
@@ -29,6 +32,7 @@ export class LoginComponent {
     this.auth.login(this.username.trim(), this.password).subscribe({
       next: () => {
         this.password = '';
+        this.showPassword.set(false);
         this.busy.set(false);
         const target = this.route.snapshot.queryParamMap.get('returnUrl');
         // Prevent protocol-relative or backslash-based redirect destinations.
@@ -44,4 +48,12 @@ export class LoginComponent {
       }
     });
   }
-}
+
+  onGoogleLoggedIn(): void {
+    this.password = '';
+    const target = this.route.snapshot.queryParamMap.get('returnUrl');
+    const safeTarget = target && target.startsWith('/') && !target.startsWith('//')
+      && !target.includes('\\') && !target.startsWith('/login')
+      ? target : '/dashboard';
+    void this.router.navigateByUrl(safeTarget);
+  }}

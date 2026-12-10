@@ -1,3 +1,4 @@
+import { EvidenceComponent } from '../evidence/evidence.component';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -9,7 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [EvidenceComponent, CommonModule, FormsModule],
   templateUrl: './approvals.component.html',
   styleUrl: './approvals.component.css'
 })

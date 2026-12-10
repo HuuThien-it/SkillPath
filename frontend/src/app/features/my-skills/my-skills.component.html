@@ -12,6 +12,7 @@
   <div *ngIf="success()" class="my-message my-success" role="status">{{ success() }}</div>
   <div *ngIf="loading()" class="my-message">Đang tải hồ sơ...</div>
 
+  <section class="my-card"><app-evidence [skills]="skills()" /></section>
   <div class="my-grid">
     <section class="my-card">
       <h2>Kỹ năng đã xác nhận</h2>
@@ -57,7 +58,7 @@
         <thead><tr><th>Kỹ năng</th><th>Tự đánh giá</th><th>Manager đánh giá</th><th>Trạng thái / Nhận xét</th><th>Thời gian</th></tr></thead>
         <tbody>
           <tr *ngFor="let request of requests()">
-            <td>{{ request.skillName }}</td>
+            <td>{{ request.skillName }}<details><summary>Minh chứng của đề xuất</summary><app-evidence [skillId]="request.skillId" [requestId]="request.id" /></details></td>
             <td>{{ request.selfLevel }}/5</td>
             <td>{{ request.managerLevel == null ? '—' : request.managerLevel + '/5' }}</td>
             <td><span class="my-status">{{ statusLabel(request.status) }}</span>

@@ -1,3 +1,6 @@
+@if (role === 'HR' || role === 'MANAGER') {
+  <app-competency-dashboard [manager]="role === 'MANAGER'" />
+} @else {
 <section id="overview">
         <div class="eyebrow"><span class="eyebrow-dot"></span> NỀN TẢNG PHÁT TRIỂN NHÂN SỰ</div>
         <div class="hero-row"><div><h1>Quản lý năng lực <span>thông minh hơn.</span></h1><p class="lead">Quản lý danh mục kỹ năng thống nhất, làm nền tảng cho việc đánh giá và phát triển năng lực nhân viên.</p></div><span class="phase-pill">Danh mục kỹ năng</span></div>
@@ -13,3 +16,4 @@
           <div class="metric"><div class="metric-heading">Kỹ năng mềm <span class="metric-icon amber">✦</span></div><div class="metric-value">{{ softCount() }}</div><div class="metric-caption">Soft skills</div></div>
         </div>
       </section>
+}
