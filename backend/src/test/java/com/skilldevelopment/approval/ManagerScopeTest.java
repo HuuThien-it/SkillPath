@@ -25,7 +25,8 @@ class ManagerScopeTest {
         var requests = mock(SkillUpdateRequestRepository.class);
         var reviews = mock(SkillRequestReviewRepository.class);
         var confirmed = mock(EmployeeSkillRepository.class);
-        var controller = new ApprovalController(users, assignments, requests, reviews, confirmed);
+        var controller = new ApprovalController(users, assignments, requests, reviews, confirmed,
+                mock(com.skilldevelopment.notification.NotificationOutbox.class), null);
         var oldManager = mock(UserAccount.class);
         var newManager = mock(UserAccount.class);
         var employee = mock(UserAccount.class);

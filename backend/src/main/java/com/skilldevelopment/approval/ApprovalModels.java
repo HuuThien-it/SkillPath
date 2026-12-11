@@ -22,13 +22,15 @@ public final class ApprovalModels {
                                        @Size(max=500) String comment) { }
     public record HrReviewRequest(boolean confirm, @Size(max=500) String comment) { }
 
+    public record EvidenceReturnRequest(@NotBlank @Size(max=500) String comment) { }
+
     public record SkillOption(long id, String name) { }
     public record HrPage(List<HrQueueItem> items, long total) { }
     public record HrQueueItem(ApprovalDto proposal, Long departmentId, List<ReviewEntry> history) { }
-    public record ReviewEntry(ReviewStage stage, ReviewDecision decision, String reviewer,
+    public record ReviewEntry(Long id, ReviewStage stage, ReviewDecision decision, String reviewer,
                               Integer evaluatedLevel, String comment, LocalDateTime reviewedAt) {
-        static ReviewEntry from(SkillRequestReview review) {
-            return new ReviewEntry(review.getStage(), review.getDecision(), review.getReviewerName(),
+        public static ReviewEntry from(SkillRequestReview review) {
+            return new ReviewEntry(review.getId(), review.getStage(), review.getDecision(), review.getReviewerName(),
                     review.getEvaluatedLevel(), review.getComment(), review.getReviewedAt());
         }
     }

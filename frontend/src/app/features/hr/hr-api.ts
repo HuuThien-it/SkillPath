@@ -34,6 +34,7 @@ export function saveHrFile(blob: Blob, filename: string): void {
 
 export const proposalStatus: Record<string, string> = {
   PENDING_MANAGER: 'Chờ Manager', APPROVED_MANAGER: 'Chờ HR', REJECTED: 'Đã từ chối',
+  EVIDENCE_MANAGER: 'Bổ sung theo yêu cầu Manager', EVIDENCE_HR: 'Bổ sung theo yêu cầu HR',
   CONFIRMED_HR: 'HR đã xác nhận'
 };
 

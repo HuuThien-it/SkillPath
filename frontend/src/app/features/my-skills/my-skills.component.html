@@ -7,6 +7,7 @@
     </div>
     <button class="my-refresh" type="button" [disabled]="loading()" (click)="reload()">Tải lại</button>
   </header>
+  <section class="sp-card" aria-label="Hướng dẫn cấp độ"><app-skill-taxonomy /></section>
 
   <div *ngIf="error()" class="my-message my-error" role="alert">{{ error() }}</div>
   <div *ngIf="success()" class="my-message my-success" role="status">{{ success() }}</div>
@@ -34,7 +35,7 @@
       <p class="my-caption">Đề xuất sẽ ở trạng thái chờ duyệt; chưa làm thay đổi hồ sơ chính thức.</p>
 
       <label for="my-skill-id">Kỹ năng <span>*</span></label>
-      <select id="my-skill-id" name="skillId" required [(ngModel)]="skillId">
+      <select #proposalSkill id="my-skill-id" name="skillId" required [(ngModel)]="skillId">
         <option [ngValue]="null">-- Chọn kỹ năng --</option>
         <option *ngFor="let skill of skills()" [ngValue]="skill.id">{{ skill.name }} ({{ skill.code }})</option>
       </select>
@@ -48,7 +49,7 @@
       <label for="my-evidence">Liên kết minh chứng (không bắt buộc)</label>
       <input id="my-evidence" name="evidenceUrl" type="url" maxlength="500"
              [(ngModel)]="evidenceUrl" placeholder="https://..." />
-      <small>Sau khi gửi, bạn có thể đính kèm PDF, JPG hoặc PNG khi đề xuất đang chờ Manager.</small>
+      <small>Sau khi gửi, bạn có thể đính kèm PDF, JPG hoặc PNG khi đề xuất đang chờ Manager hoặc cần bổ sung.</small>
       <button class="my-submit" type="submit" [disabled]="saving() || loading() || !skillId">
         {{ saving() ? 'Đang gửi...' : 'Gửi đề xuất' }}
       </button>
@@ -67,25 +68,43 @@
     </select></label>
     @if (requests().length && !historyMatches().length) { <p>Không có đề xuất phù hợp.</p> }
     <div class="my-table-wrap" *ngIf="historyMatches().length">
-      <table>
-        <thead><tr><th>Kỹ năng</th><th>Tự đánh giá</th><th>Manager đánh giá</th><th>Cấp HR xác nhận</th><th>Trạng thái / Nhận xét</th><th>Thời gian</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let request of historyMatches()">
-            <td>{{ request.skillName }}<details><summary>Minh chứng của đề xuất</summary><app-evidence [skillId]="request.skillId" [requestId]="request.id" [editable]="request.status === 'PENDING_MANAGER'" /></details></td>
-            <td>{{ request.selfLevel }}/5</td>
-            <td>{{ request.managerLevel == null ? '—' : request.managerLevel + '/5' }}</td>
-            <td>{{ request.confirmedLevel == null ? '—' : request.confirmedLevel + '/5' }}</td>
-            <td><span class="my-status">{{ statusLabel(request.status) }}</span>
+      <table role="table" aria-label="Lịch sử đề xuất kỹ năng">
+        <thead role="rowgroup"><tr role="row"><th>Kỹ năng</th><th>Tự đánh giá</th><th>Manager đánh giá</th><th>Cấp HR xác nhận</th><th>Trạng thái / Nhận xét</th><th>Thời gian</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row" *ngFor="let request of historyMatches()">
+            <td role="cell" data-label="Kỹ năng"><div>{{ request.skillName }}<details><summary>Minh chứng của đề xuất</summary><app-evidence [skillId]="request.skillId" [requestId]="request.id" [editable]="request.status === 'PENDING_MANAGER' || needsEvidence(request.status)" /></details></div></td>
+            <td role="cell" data-label="Tự đánh giá"><span>{{ request.selfLevel }}/5</span></td>
+            <td role="cell" data-label="Manager đánh giá"><span>{{ request.managerLevel == null ? '—' : request.managerLevel + '/5' }}</span></td>
+            <td role="cell" data-label="Cấp HR xác nhận"><span>{{ request.confirmedLevel == null ? '—' : request.confirmedLevel + '/5' }}</span></td>
+            <td role="cell" data-label="Trạng thái"><div><span class="my-status">{{ statusLabel(request.status) }}</span>
               @if (request.managerDecision) {
-                <small class="my-review-note">Manager · {{ decisionLabel(request.managerDecision) }} · {{ request.managerReviewedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</small>
+                <small class="my-review-note">Manager · {{ decisionLabel(request.managerDecision) }} · {{ (request.managerReviewedAt ? request.managerReviewedAt + 'Z' : null) | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</small>
               }
               @if (request.hrDecision) {
-                <small class="my-review-note">HR · {{ decisionLabel(request.hrDecision) }} · {{ request.hrReviewedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</small>
+                <small class="my-review-note">HR · {{ decisionLabel(request.hrDecision) }} · {{ (request.hrReviewedAt ? request.hrReviewedAt + 'Z' : null) | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</small>
               }
               <small *ngIf="request.managerComment" class="my-review-note">Manager: {{ request.managerComment }}</small>
               <small *ngIf="request.hrComment" class="my-review-note">HR: {{ request.hrComment }}</small>
-            </td>
-            <td>{{ request.submittedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</td>
+              @if (request.history?.length) {
+                <details><summary>Lịch sử xét duyệt</summary>
+                  <ol>
+                    @for (entry of request.history; track entry.id) {
+                      <li>{{ entry.decision === 'RESUBMITTED' ? 'Nhân viên' : entry.stage }} · {{ decisionLabel(entry.decision) }}
+                        · {{ (entry.reviewedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC
+                        @if (entry.comment) { <small>{{ entry.comment }}</small> }
+                      </li>
+                    }
+                  </ol>
+                </details>
+              }
+              @if (request.status === 'REJECTED') {
+                <button class="sp-button" type="button" [disabled]="saving()" (click)="editRejected(request)">Chỉnh và gửi đề xuất mới</button>
+              }
+              @if (needsEvidence(request.status)) {
+                <button class="sp-button sp-button--primary" type="button" [disabled]="saving()" (click)="resubmit(request.id)">Gửi lại minh chứng</button>
+              }
+            </div></td>
+            <td role="cell" data-label="Thời gian"><span>{{ (request.submittedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</span></td>
           </tr>
         </tbody>
       </table>

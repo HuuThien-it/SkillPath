@@ -15,3 +15,26 @@
 @media(max-width:880px){.my-grid{grid-template-columns:1fr}.my-heading{align-items:flex-start;flex-direction:column}}
 
 .my-review-note{display:block;line-height:1.5;font-size:11px;color:#718198;margin-top:7px;max-width:280px}
+
+@media (max-width: 640px) {
+  .my-history table, .my-history tbody, .my-history tr { display: block; min-width: 0; }
+  .my-history thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .my-history tr {
+    border: 1px solid var(--sp-border);
+    border-radius: var(--sp-control-radius);
+    margin-block: var(--sp-space-4);
+    padding: var(--sp-space-2);
+  }
+  .my-history td {
+    display: grid;
+    grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+    gap: var(--sp-space-2);
+    padding: var(--sp-space-2);
+    overflow-wrap: anywhere;
+  }
+  .my-history td:last-child { border-bottom: 0; }
+  .my-history td::before { content: attr(data-label); font-weight: 600; }
+  .my-history td[data-label="Trạng thái"], .my-history td[data-label="Kỹ năng"] { grid-template-columns: minmax(0, 1fr); }
+  .my-history .my-status { white-space: normal; display: inline-block; }
+  .my-history details, .my-history button { margin-block-start: var(--sp-space-2); }
+}

@@ -5,6 +5,7 @@ import { ApprovalRequest, HrReviewPayload, ManagerAssignment,
   ManagerReviewPayload } from '../models/approval.model';
 
 export interface ReviewEntry {
+  id: number;
   stage: 'HR' | 'MANAGER';
   decision: string;
   reviewer: string;
@@ -29,6 +30,10 @@ export class ApprovalService {
 
   getQueue(params: HttpParams, manager: boolean): Observable<{items: HrQueueItem[]; total: number}> {
     return this.http.get<{items: HrQueueItem[]; total: number}>('/api/approvals/' + (manager ? 'manager' : 'hr'), {params});
+  }
+
+  requestEvidence(id: number, comment: string): Observable<void> {
+    return this.http.post<void>(`/api/approvals/${id}/request-evidence`, { comment });
   }
 
   getHrSkills(): Observable<{id: number; name: string}[]> {

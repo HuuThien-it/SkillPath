@@ -15,6 +15,10 @@ export class MySkillService {
     return this.http.get<MySkillRequest[]>('/api/my/skill-requests');
   }
 
+  resubmit(id: number): Observable<void> {
+    return this.http.post<void>(`/api/my/skill-requests/${id}/resubmit`, {});
+  }
+
   createRequest(data: CreateMySkillRequest): Observable<MySkillRequest> {
     return this.http.post<MySkillRequest>('/api/my/skill-requests', data);
   }

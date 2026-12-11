@@ -14,9 +14,11 @@ interface Gap { skillId: number; name: string; confirmedLevel: number; requiredL
 interface CourseSuggestion { courseId: number; stepId: number; title: string; resourceUrl: string | null; skill: string; reason: string; }
 interface Analysis { position: Position; skills: Gap[]; achieved: number; outstanding: number; coveragePercent: number; }
 
+import { SkillTaxonomyComponent } from '../skills/skill-taxonomy.component';
+
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink, CourseCatalogComponent],
+  imports: [FormsModule, RouterLink, CourseCatalogComponent, SkillTaxonomyComponent],
   templateUrl: './positions.component.html',
   styles: [`
     :host { display: block; }

@@ -66,6 +66,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/hr/hr-employees.component').then(m => m.HrEmployeesComponent)
       },
       {
+        path: 'hr/employees/:id',
+        title: 'Hồ sơ nhân viên | SkillPath',
+        canActivate: [hrGuard],
+        loadComponent: () => import('./features/hr/hr-employees.component').then(m => m.HrEmployeesComponent)
+      },
+      {
         path: 'hr/training',
         title: 'Nhu cầu đào tạo | SkillPath',
         canActivate: [hrGuard],
@@ -135,6 +141,12 @@ export const routes: Routes = [
         title: 'Tìm kiếm nhân sự | SkillPath',
         canActivate: [approvalGuard],
         loadComponent: () => import('./features/people-search/people-search.component').then(m => m.PeopleSearchComponent)
+      },
+      {
+        path: 'assessment-cycles',
+        title: 'Chu kỳ đánh giá | SkillPath',
+        canActivate: [approvalGuard],
+        loadComponent: () => import('./features/assessment/assessment-cycles.component').then(m => m.AssessmentCyclesComponent)
       },
       {
         path: 'approvals',

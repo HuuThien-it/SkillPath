@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class EmployeeDashboardController {
     public record Development(Target target, int progress, Analysis gap) { }
     public record Dashboard(Employee employee, List<ConfirmedSkillDto> skills, long pendingManager,
-                            long pendingHr, List<SkillRequestDto> rejected, long evidenceCount,
+                            long pendingHr, long evidenceRequested, List<SkillRequestDto> rejected, long evidenceCount,
                             Analysis currentGap, List<Development> development) { }
 
     private final JdbcTemplate jdbc;
@@ -57,6 +57,8 @@ public class EmployeeDashboardController {
         List<SkillRequestDto> requests = skills.myRequests(jwt);
         long pendingManager = requests.stream().filter(r -> r.status() == SkillRequestStatus.PENDING_MANAGER).count();
         long pendingHr = requests.stream().filter(r -> r.status() == SkillRequestStatus.APPROVED_MANAGER).count();
+        long evidenceRequested = requests.stream().filter(r -> r.status() == SkillRequestStatus.EVIDENCE_MANAGER
+                || r.status() == SkillRequestStatus.EVIDENCE_HR).count();
         List<SkillRequestDto> rejected = requests.stream().filter(r -> r.status() == SkillRequestStatus.REJECTED).toList();
         Long evidenceCount = jdbc.queryForObject("SELECT COUNT(*) FROM skill_evidence WHERE employee_id=?",
                 Long.class, employee.id());
@@ -65,7 +67,7 @@ public class EmployeeDashboardController {
         var development = roadmaps.list(username).stream().map(target ->
                 new Development(target, roadmaps.get(target.id(), username, "EMPLOYEE").progress(),
                         positions.analyzeForHr(target.positionId(), employee.id()).orElse(null))).toList();
-        return new Dashboard(employee, skills.myConfirmedSkills(jwt), pendingManager, pendingHr, rejected,
+        return new Dashboard(employee, skills.myConfirmedSkills(jwt), pendingManager, pendingHr, evidenceRequested, rejected,
                 evidenceCount, currentGap, development);
     }
 }

@@ -57,9 +57,9 @@
               <details>
                 <summary>Lịch sử xét duyệt</summary>
                 <ol class="hr-lines">
-                  @for (entry of history()[request.id]; track entry.stage) {
-                    <li>{{ entry.stage === 'HR' ? 'HR' : 'Manager' }} · {{ entry.reviewer }}
-                      · {{ decisions[entry.decision] }} · {{ entry.reviewedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC
+                  @for (entry of history()[request.id]; track entry.id ?? $index) {
+                    <li>{{ entry.decision === 'RESUBMITTED' ? 'Nhân viên' : entry.stage === 'HR' ? 'HR' : 'Manager' }} · {{ entry.reviewer }}
+                      · {{ decisions[entry.decision] }} · {{ (entry.reviewedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC
                       @if (entry.evaluatedLevel !== null) { <small>Cấp {{ entry.evaluatedLevel }}/5</small> }
                       @if (entry.comment) { <small>{{ entry.comment }}</small> }
                     </li>
@@ -67,10 +67,11 @@
                 </ol>
               </details>
             </td>
-            <td>{{ request.submittedAt | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</td>
+            <td>{{ (request.submittedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</td>
             <td>
               @if (request.status === (isManager ? 'PENDING_MANAGER' : 'APPROVED_MANAGER')) {
                 <div class="ap-actions"><button type="button" class="ap-button primary" (click)="choose(request, true)">{{ isManager ? 'Duyệt' : 'Xác nhận' }}</button>
+                  <button type="button" class="sp-button" (click)="choose(request, false, true)">Yêu cầu bổ sung</button>
                   <button type="button" class="ap-button danger" (click)="choose(request, false)">Từ chối</button></div>
               }
             </td>
@@ -91,13 +92,16 @@
   <dialog spModal class="sp-dialog" *ngIf="selectedId() !== null" aria-labelledby="ap-dialog-title"
     (dismissed)="!submitting() && cancel()">
     <form class="ap-dialog-form" (ngSubmit)="submit()">
-      <h2 id="ap-dialog-title">{{ selectedApprove() ? (isManager ? 'Duyệt đánh giá kỹ năng' : 'HR xác nhận kỹ năng') : 'Từ chối đề xuất' }}</h2>
+      <h2 id="ap-dialog-title">{{ selectedEvidence() ? 'Yêu cầu bổ sung minh chứng' : selectedApprove() ? (isManager ? 'Duyệt đánh giá kỹ năng' : 'HR xác nhận kỹ năng') : 'Từ chối đề xuất' }}</h2>
       <p *ngIf="isManager && selectedApprove()">Chọn mức đánh giá thực tế. Mức này sẽ được HR xác nhận ở bước tiếp theo.</p>
       <p *ngIf="!isManager && selectedApprove()">Khi xác nhận, mức Manager đánh giá sẽ được cập nhật vào hồ sơ chính thức.</p>
+      @if (isManager && selectedApprove()) { <app-skill-taxonomy /> }
       <label *ngIf="isManager && selectedApprove()" for="ap-level">Mức đánh giá của Manager</label>
       <select *ngIf="isManager && selectedApprove()" id="ap-level" name="evaluatedLevel" [(ngModel)]="evaluatedLevel">
         <option *ngFor="let n of [1, 2, 3, 4, 5]" [ngValue]="n">Cấp {{ n }}/5</option>
       </select>
+      @if (selectedEvidence()) { <p>Ghi rõ minh chứng nhân viên cần bổ sung trước khi gửi lại.</p> }
+      @if (error()) { <p role="alert">{{ error() }}</p> }
       <label for="ap-comment">Nhận xét {{ isManager && selectedApprove() ? '(không bắt buộc)' : '(bắt buộc)' }}</label>
       <textarea id="ap-comment" name="comment" [(ngModel)]="comment" rows="4" maxlength="500" placeholder="Nêu kết quả đánh giá hoặc lý do từ chối..."></textarea>
       <div class="sp-dialog-actions"><button type="button" class="ap-button secondary" (click)="cancel()" [disabled]="submitting()">Hủy</button>

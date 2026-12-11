@@ -13,6 +13,7 @@
   @if (overview(); as data) {
     <dl class="sp-metrics" aria-label="Chỉ số năng lực cá nhân">
       <div spMetric icon="list-checks" label="Kỹ năng chính thức" [value]="data.skills.length"></div>
+      <div spMetric icon="award" label="Cần bổ sung minh chứng" [value]="data.evidenceRequested ?? '—'"></div>
       <div spMetric icon="clock" label="Đề xuất đang xét duyệt" [value]="data.pendingManager + data.pendingHr" [detail]="data.pendingManager + ' chờ Manager · ' + data.pendingHr + ' chờ HR'"></div>
       <div spMetric icon="clipboard-list" label="Đề xuất bị từ chối" [value]="data.rejected.length"></div>
       <div spMetric icon="award" label="Chứng chỉ và minh chứng" [value]="data.evidenceCount"></div>

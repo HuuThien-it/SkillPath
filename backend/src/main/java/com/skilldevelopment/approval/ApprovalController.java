@@ -7,9 +7,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import java.util.Map;
 import java.util.function.Function;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import java.util.stream.Collectors;
 import com.skilldevelopment.auth.*;
 import com.skilldevelopment.profile.*;
+import com.skilldevelopment.notification.NotificationOutbox;
+import static com.skilldevelopment.notification.NotificationOutbox.Kind.*;
 import com.skilldevelopment.approval.ApprovalModels.*;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -30,15 +33,19 @@ public class ApprovalController {
     private final SkillUpdateRequestRepository requests;
     private final SkillRequestReviewRepository reviews;
     private final EmployeeSkillRepository confirmed;
+    private final NotificationOutbox notifications;
+    private final JdbcClient db;
 
     public ApprovalController(UserAccountRepository users, EmployeeManagerAssignmentRepository assignments,
                               SkillUpdateRequestRepository requests, SkillRequestReviewRepository reviews,
-                              EmployeeSkillRepository confirmed) {
+                              EmployeeSkillRepository confirmed, NotificationOutbox notifications, JdbcClient db) {
         this.users = users;
         this.assignments = assignments;
         this.requests = requests;
         this.reviews = reviews;
         this.confirmed = confirmed;
+        this.notifications = notifications;
+        this.db = db;
     }
 
     @GetMapping
@@ -58,7 +65,7 @@ public class ApprovalController {
         }
         if (pending.isEmpty()) return List.of();
         List<Long> ids = pending.stream().map(SkillUpdateRequest::getId).toList();
-        Map<Long, SkillRequestReview> byRequest = reviews.findByRequest_IdInAndStage(ids, ReviewStage.MANAGER).stream()
+        Map<Long, SkillRequestReview> byRequest = reviews.findByRequest_IdInAndStageAndDecision(ids, ReviewStage.MANAGER, ReviewDecision.APPROVED).stream()
                 .collect(Collectors.toMap(review -> review.getRequest().getId(), Function.identity()));
         return pending.stream().map(request -> ApprovalDto.from(request, byRequest.get(request.getId()))).toList();
     }
@@ -99,12 +106,13 @@ public class ApprovalController {
         if (results.isEmpty()) return new HrPage(List.of(), results.getTotalElements());
         var history = reviews.findByRequest_IdIn(results.stream().map(SkillUpdateRequest::getId).toList()).stream()
                 .sorted(Comparator.comparing(SkillRequestReview::getReviewedAt)
-                        .thenComparing(SkillRequestReview::getStage))
+                        .thenComparing(SkillRequestReview::getId))
                 .collect(Collectors.groupingBy(review -> review.getRequest().getId()));
         return new HrPage(results.stream().map(request -> {
             var entries = history.getOrDefault(request.getId(), List.of());
-            var manager = entries.stream().filter(review -> review.getStage() == ReviewStage.MANAGER)
-                    .findFirst().orElse(null);
+            var manager = entries.stream().filter(review -> review.getStage() == ReviewStage.MANAGER
+                            && review.getDecision() != ReviewDecision.RESUBMITTED)
+                    .reduce((prior, latest) -> latest).orElse(null);
             return new HrQueueItem(ApprovalDto.from(request, manager), request.getEmployee().getDepartmentId(),
                     entries.stream().map(ReviewEntry::from).toList());
         }).toList(), results.getTotalElements());
@@ -126,14 +134,7 @@ public class ApprovalController {
         if (manager.getRole() != UserRole.MANAGER) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         SkillUpdateRequest request = findLocked(requestId);
         long employeeId = request.getEmployee().getId();
-        // Match the account lock order used by Admin before checking the effective assignment.
-        java.util.stream.LongStream.of(manager.getId(), employeeId).distinct().sorted()
-                .forEach(users::findLockedById);
-        if (assignments.findLockedByEmployeeId(employeeId)
-                .filter(assignment -> assignment.getManager().getId().equals(manager.getId())).isEmpty()
-                || assignments.countInScope(manager.getId(), employeeId) == 0) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đề xuất được phân công");
-        }
+        verifyManagerScope(manager, employeeId);
         if (request.getStatus() != SkillRequestStatus.PENDING_MANAGER) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Đề xuất đã được xử lý");
         }
@@ -150,6 +151,7 @@ public class ApprovalController {
         reviews.saveAndFlush(review);
         request.setStatus(body.approve() ? SkillRequestStatus.APPROVED_MANAGER : SkillRequestStatus.REJECTED);
         requests.saveAndFlush(request);
+        notifications.enqueue(body.approve() ? MANAGER_APPROVED : REJECTED, "manager-" + requestId, employeeId, requestId);
         return ApprovalDto.from(request, review);
     }
 
@@ -164,8 +166,7 @@ public class ApprovalController {
         if (request.getStatus() != SkillRequestStatus.APPROVED_MANAGER) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Yêu cầu chưa được Manager duyệt hoặc đã xử lý");
         }
-        SkillRequestReview managerReview = reviews.findByRequest_IdAndStage(requestId, ReviewStage.MANAGER)
-                .filter(review -> review.getDecision() == ReviewDecision.APPROVED)
+        SkillRequestReview managerReview = reviews.findFirstByRequest_IdAndStageAndDecisionOrderByIdDesc(requestId, ReviewStage.MANAGER, ReviewDecision.APPROVED)
                 .filter(review -> review.getEvaluatedLevel() != null)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
                         "Thiếu đánh giá hợp lệ từ Manager"));
@@ -182,10 +183,45 @@ public class ApprovalController {
                             managerReview.getEvaluatedLevel()));
             current.confirm(managerReview.getEvaluatedLevel());
             confirmed.saveAndFlush(current);
+            notifications.queuePositionMatches(null, request.getEmployee().getId());
         }
         request.setStatus(body.confirm() ? SkillRequestStatus.CONFIRMED_HR : SkillRequestStatus.REJECTED);
         requests.saveAndFlush(request);
+        notifications.enqueue(body.confirm() ? CONFIRMED : REJECTED, "hr-" + requestId, request.getEmployee().getId(), requestId);
         return ApprovalDto.from(request, managerReview);
+    }
+
+    @PostMapping("/{requestId}/request-evidence")
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void requestEvidence(@PathVariable Long requestId, @Valid @RequestBody EvidenceReturnRequest body,
+                                @AuthenticationPrincipal Jwt jwt) {
+        UserAccount reviewer = currentUser(jwt);
+        SkillUpdateRequest request = findLocked(requestId);
+        long employeeId = request.getEmployee().getId();
+        boolean manager = reviewer.getRole() == UserRole.MANAGER;
+        if (manager) verifyManagerScope(reviewer, employeeId);
+        else if (reviewer.getRole() != UserRole.HR) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        var expected = manager ? SkillRequestStatus.PENDING_MANAGER : SkillRequestStatus.APPROVED_MANAGER;
+        if (request.getStatus() != expected) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Đề xuất chưa đến bước xét duyệt này hoặc đã xử lý");
+        }
+        long count = db.sql("SELECT COUNT(*) FROM skill_evidence WHERE request_id=:id")
+                .param("id", requestId).query(Long.class).single();
+        var review = reviews.saveAndFlush(new SkillRequestReview(request, reviewer,
+                manager ? ReviewStage.MANAGER : ReviewStage.HR, ReviewDecision.EVIDENCE_REQUESTED, null, body.comment().strip()));
+        request.returnForEvidence(manager ? SkillRequestStatus.EVIDENCE_MANAGER : SkillRequestStatus.EVIDENCE_HR, count);
+        notifications.enqueue(EVIDENCE_REQUESTED, review.getId().toString(), employeeId, requestId);
+    }
+
+    private void verifyManagerScope(UserAccount manager, long employeeId) {
+        // Match the account lock order used by Admin before checking the effective assignment.
+        java.util.stream.LongStream.of(manager.getId(), employeeId).distinct().sorted()
+                .forEach(users::findLockedById);
+        if (assignments.findLockedByEmployeeId(employeeId)
+                .filter(assignment -> assignment.getManager().getId().equals(manager.getId())).isEmpty()
+                || assignments.countInScope(manager.getId(), employeeId) == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đề xuất được phân công");
+        }
     }
 
     private UserAccount currentUser(Jwt jwt) {

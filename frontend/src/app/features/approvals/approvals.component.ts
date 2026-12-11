@@ -9,12 +9,14 @@ import { ApprovalRequest } from '../../core/models/approval.model';
 import { ApprovalService, ReviewEntry } from '../../core/services/approval.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Department, HrApi, hrParams, proposalStatus } from '../hr/hr-api';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
+
+import { SkillTaxonomyComponent } from '../skills/skill-taxonomy.component';
 
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [EvidenceComponent, CommonModule, FormsModule, ModalDirective],
+  imports: [EvidenceComponent, CommonModule, FormsModule, ModalDirective, SkillTaxonomyComponent],
   templateUrl: './approvals.component.html',
   styleUrls: ['./approvals.component.css', '../hr/hr.css']
 })
@@ -32,7 +34,8 @@ export class ApprovalsComponent implements OnInit {
   readonly size = 20;
   readonly statusLabels = proposalStatus;
   readonly decisions: Record<string, string> = {
-    APPROVED: 'Đã duyệt', CONFIRMED: 'Đã xác nhận', REJECTED: 'Đã từ chối'
+    APPROVED: 'Đã duyệt', CONFIRMED: 'Đã xác nhận', REJECTED: 'Đã từ chối',
+    EVIDENCE_REQUESTED: 'Yêu cầu bổ sung', RESUBMITTED: 'Đã bổ sung minh chứng'
   };
   readonly statuses = Object.entries(proposalStatus);
   page = 0;
@@ -48,6 +51,7 @@ export class ApprovalsComponent implements OnInit {
   readonly notice = signal('');
   readonly selectedId = signal<number | null>(null);
   readonly selectedApprove = signal(true);
+  readonly selectedEvidence = signal(false);
   evaluatedLevel = 1;
   comment = '';
 
@@ -111,9 +115,10 @@ export class ApprovalsComponent implements OnInit {
     });
   }
 
-  choose(request: ApprovalRequest, approve: boolean): void {
+  choose(request: ApprovalRequest, approve: boolean, evidence = false): void {
     this.selectedId.set(request.id);
     this.selectedApprove.set(approve);
+    this.selectedEvidence.set(evidence);
     this.evaluatedLevel = request.selfLevel;
     this.comment = '';
     this.error.set('');
@@ -137,14 +142,15 @@ export class ApprovalsComponent implements OnInit {
     }
     this.submitting.set(true);
     this.error.set('');
-    const request$ = this.isManager
+    const evidence = this.selectedEvidence();
+    const request$: Observable<unknown> = evidence ? this.api.requestEvidence(id, comment) : this.isManager
       ? this.api.reviewByManager(id, { approve, evaluatedLevel: approve ? this.evaluatedLevel : null, comment })
       : this.api.reviewByHr(id, { confirm: approve, comment });
     request$.subscribe({
       next: () => {
         this.submitting.set(false);
         this.cancel();
-        this.notice.set(this.isManager
+        this.notice.set(evidence ? 'Đã yêu cầu nhân viên bổ sung minh chứng.' : this.isManager
           ? (approve ? 'Đã duyệt; yêu cầu được chuyển sang HR.' : 'Đã từ chối đề xuất.')
           : (approve ? 'Đã xác nhận và cập nhật hồ sơ năng lực nhân viên.' : 'Đã từ chối đề xuất.'));
         this.reload();

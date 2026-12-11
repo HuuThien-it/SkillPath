@@ -62,9 +62,35 @@ Angular dùng `/dashboard`, `/manager/employees`, `/manager/employees/:id`, `/ap
 | `GET /api/hr/employees/{id}`, `GET /api/manager/employees/{id}` | Thêm trường `projects`. Manager tiếp tục dùng phạm vi phân công hiện hành. |
 | `GET /api/positions/recommendations` | Employee. Trả các vị trí hoạt động có khung năng lực và tỷ lệ đạt tối thiểu 70%, sắp xếp từ tỷ lệ cao xuống thấp, rồi theo tên và ID. Mỗi phần tử cùng cấu trúc với Skill Gap. |
 | `GET /api/positions/{id}/gap/courses` | Employee. Khóa học đang hoạt động khớp kỹ năng còn thiếu và cấp mục tiêu. `stepId` trong phản hồi này là ID kỹ năng và được dùng cùng `courseId` làm khóa hiển thị. |
-| `PUT /api/evidence/{id}/request?requestId=…` | Employee sở hữu cả hai bản ghi. Liên kết chứng chỉ chưa được gắn với đề xuất cùng kỹ năng đang chờ Manager. Trả 204. |
-| `GET /api/evidence`, `POST /api/evidence` | Metadata thêm `review_status`. Chỉ nhận upload có `requestId` khi đề xuất cùng kỹ năng đang chờ Manager. Tệp lưu riêng vẫn được hỗ trợ. |
+| `PUT /api/evidence/{id}/request?requestId=…` | Employee sở hữu cả hai bản ghi. Liên kết chứng chỉ chưa được gắn với đề xuất cùng kỹ năng ở trạng thái cho phép. Xem bảng SRS Completion. Trả 204. |
+| `GET /api/evidence`, `POST /api/evidence` | Metadata thêm `review_status`. Chỉ nhận upload có `requestId` khi đề xuất cùng kỹ năng đang chờ Manager hoặc chờ Employee bổ sung. Tệp lưu riêng vẫn được hỗ trợ. |
 
 Dữ liệu dự án gồm `name`, `projectRole`, `startedOn`, `endedOn`, `description`, `technologies`, `status`, `outcome` và `skillIds`. Ngày dùng ISO yyyy-MM-dd. `ONGOING` để trống ngày kết thúc. `COMPLETED` và `CANCELLED` cần ngày kết thúc từ ngày bắt đầu đến hiện tại. Mã 400 báo dữ liệu không hợp lệ, 404 báo bản ghi ngoài phạm vi hoặc không tồn tại, 409 báo phiên bản cũ hoặc đề xuất đã qua bước Manager.
 
 Menu Employee bổ sung `/evidence`, `/projects` và `/job-recommendations`. `/positions?position=…` mở Skill Gap của vị trí và `/roadmap?position=…` chọn vị trí để tạo lộ trình. `/roadmap?roadmap=…` mở lộ trình đã lưu.
+
+## SRS Completion
+
+| Endpoint | Quyền và quy tắc |
+| --- | --- |
+| `POST /api/approvals/{id}/request-evidence` | Manager trong phân công hiệu lực hoặc HR ở bước của mình. Body `{"comment":"Nội dung cần bổ sung"}`. Trả 200, 400 khi thiếu lý do, 404 cho Manager ngoài phạm vi và 409 khi sai trạng thái. |
+| `POST /api/my/skill-requests/{id}/resubmit` | Employee sở hữu đề xuất. Cần thêm ít nhất một minh chứng so với thời điểm bị yêu cầu. Trả 204 và đưa về cấp đã yêu cầu. Đề xuất khác chủ sở hữu trả 404. Lặp lại hoặc thiếu tệp mới trả 409. |
+| `GET /api/my/skill-requests`, `GET /api/approvals/{manager,hr}` | Có `EVIDENCE_MANAGER`, `EVIDENCE_HR` và lịch sử có ID. Quyết định `EVIDENCE_REQUESTED` ghi người yêu cầu và lý do. `RESUBMITTED` ghi Employee và thời điểm. |
+| `POST /api/evidence`, `PUT /api/evidence/{id}/request?requestId=…` | Gắn tệp vào đề xuất sở hữu, cùng kỹ năng, ở `PENDING_MANAGER`, `EVIDENCE_MANAGER` hoặc `EVIDENCE_HR`. Bản ghi được khóa khi kiểm tra trạng thái. Trạng thái khác trả 409. Upload tệp lưu riêng vẫn được hỗ trợ. |
+| `GET /api/people-search`, `GET /api/people-search/export` | HR hoặc Manager. Bộ lọc kết hợp bằng AND gồm `name`, `department`, `position`, `skillId`, `minLevel`, `certificate`, `project`, `technology`, `projectSkillId`. Các tiêu chí dự án phải khớp cùng một dự án. Cấp độ đọc từ hồ sơ đã xác nhận. Kết quả sắp theo cấp giảm dần nếu chọn kỹ năng, rồi tên, rồi ID. GET phân trang `page` từ 0 và `size` tối đa 50. CSV sử dụng cùng tiêu chí, giới hạn 5.000 dòng, có BOM UTF-8 và xử lý ô công thức. |
+| `GET /api/people-search/saved`, `POST /api/people-search/saved`, `DELETE /api/people-search/saved/{id}` | Chủ sở hữu bộ lọc. GET trả tối đa 50 bộ lọc mỗi trang. POST nhận `{label,criteria}` và lưu theo tên trong tài khoản. DELETE trả 404 nếu không thuộc người gọi. Dùng lại tiêu chí qua GET tìm kiếm, với quyền ở thời điểm gọi. |
+| `GET /api/assessment-cycles`, `POST /api/assessment-cycles` | HR xem toàn bộ và tạo bằng `{name,startsOn,endsOn,departmentIds}`. Phòng ban hiệu lực, không trùng tên và khoảng ngày, có ít nhất một Employee đang hoạt động. Manager xem chu kỳ có Employee thuộc phân công hiện tại. |
+| `GET /api/assessment-cycles/{id}/members` | HR hoặc Manager theo phạm vi. Hỗ trợ `incomplete=true`, `page` và `size`. Thành viên của chu kỳ được chốt khi tạo, với quyền Manager được tính lại theo phân công hiện tại. |
+| `GET, POST /api/assessment-cycles/{id}/members/{employee}/reviews` | GET lịch sử theo phạm vi. POST dành cho Manager, nhận `{skillId,level,comment}`, trả 204 khi ghi. Chỉ ghi trong chu kỳ mở, tối đa một đánh giá mỗi kỹ năng/nhân viên/chu kỳ. Không ghi vào `employee_skills`. |
+| `GET /api/skill-taxonomy`, `PUT /api/skill-taxonomy/{code}` | Người đăng nhập đọc. HR chỉnh `{label,description}` cho hai mã loại hiện tại và cấp 1–5. Lưu người thực hiện cùng giá trị trước/sau. |
+| `GET /api/my/dashboard`, `GET /api/manager/reports`, `GET /api/hr/reports` | Có thêm `evidenceRequested` cho số đề xuất đang chờ Employee bổ sung. HR áp dụng bộ lọc báo cáo và Manager chỉ đếm nhân viên thuộc phân công hiệu lực. |
+
+Theo BR-12, Employee có thể lấy nội dung của đề xuất bị từ chối để chỉnh và gửi một đề xuất mới. Quyết định cũ và tệp cũ tiếp tục gắn với đề xuất đã bị từ chối.
+
+Quy tắc tạm thời để tính hoàn thành chu kỳ là có ít nhất một đánh giá kỹ năng hợp lệ do Manager ghi trong chu kỳ. Chu kỳ dùng ngày Việt Nam và chuyển sang Đã kết thúc sau ngày cuối. Bộ nhắc chọn Employee còn thiếu đánh giá trong khoảng từ 7 ngày trước hạn đến hết ngày cuối, với sự kiện duy nhất theo Employee và chu kỳ.
+
+FR-16 tái sử dụng `JavaMailSender`. Đặt `SKILL_NOTIFICATIONS_ENABLED=true` để chạy bộ gửi và nhắc chu kỳ. Bản ghi outbox được tạo trong giao dịch nghiệp vụ và worker đọc sau commit. Luồng OTP sử dụng cấu hình SMTP hiện hành. Event key chống tạo trùng theo sự kiện và người nhận. Các sự kiện được gửi khi Employee gửi đề xuất, Manager chuyển HR, Manager/HR từ chối, HR xác nhận, cần bổ sung, gửi lại, đến cửa sổ nhắc chu kỳ hoặc phát hiện vị trí phù hợp. Người nhận là Manager có phân công, HR đang hoạt động ở bước HR, hoặc Employee sở hữu nghiệp vụ. Kết quả phù hợp dùng ngưỡng FR-13 hiện tại và chống lặp theo cặp vị trí–Employee.
+
+Trước mỗi lần gửi `CYCLE_REMINDER`, worker kiểm tra lại chu kỳ còn mở trong khoảng ngày bắt đầu đến ngày kết thúc, tính cả hai ngày theo `Asia/Ho_Chi_Minh`. Worker kiểm tra lại người nhận và trạng thái đánh giá. Nhắc chờ xử lý khi worker ngừng nhiều ngày sẽ chuyển sang `SKIPPED` nếu chu kỳ đã đóng, chưa mở hoặc nhân viên đã hoàn thành.
+
+Worker dùng `FOR UPDATE SKIP LOCKED`, lưu lần thử, lease, trạng thái và mã lỗi. Có tối đa bốn lần thử, với backoff 15/30/60 giây. Không lưu nội dung email hoặc thông tin xác thực vào nhật ký lỗi. Nếu tiến trình mất sau khi SMTP nhận thư, lease hết hạn chuyển sang `UNKNOWN`; retry khi máy chủ đã nhận nhưng kết nối báo lỗi vẫn có thể tạo thư trùng. Giám sát `FAILED` và `UNKNOWN` qua bảng outbox.

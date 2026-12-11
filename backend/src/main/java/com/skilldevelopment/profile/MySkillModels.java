@@ -1,6 +1,8 @@
 package com.skilldevelopment.profile;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import com.skilldevelopment.approval.ApprovalModels.ReviewEntry;
 import jakarta.validation.constraints.*;
 import com.skilldevelopment.approval.ReviewDecision;
 import com.skilldevelopment.approval.SkillRequestReview;
@@ -21,8 +23,14 @@ public final class MySkillModels {
                                   SkillRequestStatus status, LocalDateTime submittedAt,
                                   Integer managerLevel, String managerComment, String hrComment,
                                   ReviewDecision managerDecision, LocalDateTime managerReviewedAt,
-                                  ReviewDecision hrDecision, LocalDateTime hrReviewedAt, Integer confirmedLevel) {
+                                  ReviewDecision hrDecision, LocalDateTime hrReviewedAt, Integer confirmedLevel,
+                                  List<ReviewEntry> history) {
         public static SkillRequestDto from(SkillUpdateRequest request, SkillRequestReview manager, SkillRequestReview hr) {
+            return from(request, manager, hr, List.of());
+        }
+
+        public static SkillRequestDto from(SkillUpdateRequest request, SkillRequestReview manager, SkillRequestReview hr,
+                                           List<ReviewEntry> history) {
             return new SkillRequestDto(request.getId(), request.getSkill().getId(),
                     request.getSkill().getCode(), request.getSkill().getName(),
                     request.getSelfLevel(), request.getExperience(), request.getEvidenceUrl(),
@@ -33,7 +41,7 @@ public final class MySkillModels {
                     manager == null ? null : manager.getDecision(), manager == null ? null : manager.getReviewedAt(),
                     hr == null ? null : hr.getDecision(), hr == null ? null : hr.getReviewedAt(),
                     request.getStatus() == SkillRequestStatus.CONFIRMED_HR && manager != null
-                            ? manager.getEvaluatedLevel() : null);
+                            ? manager.getEvaluatedLevel() : null, history);
         }
     }
 
