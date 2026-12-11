@@ -1,3 +1,4 @@
+import { ConfirmDialogService } from '../../shared/confirm-dialog.component';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +15,7 @@ import { ProjectSummaryComponent } from './project-summary.component';
 })
 export class ProjectsComponent {
   private readonly http = inject(HttpClient);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly catalog = inject(SkillService);
   private readonly url = '/api/my/projects';
   readonly projects = signal<EmployeeProject[]>([]);
@@ -64,8 +66,8 @@ export class ProjectsComponent {
     });
   }
 
-  remove(project: EmployeeProject): Promise<void> {
-    if (!window.confirm('Xóa dự án “' + project.name + '”?')) return Promise.resolve();
+  async remove(project: EmployeeProject): Promise<void> {
+    if (!await this.confirmDialog.ask({ title: 'Xóa dự án?', message: project.name, confirmLabel: 'Xóa dự án', danger: true })) return;
     return this.run(async () => {
       await firstValueFrom(this.http.delete(this.url + '/' + project.id, {params: {version: project.version}}));
       if (this.draft.id === project.id) this.editing.set(false);

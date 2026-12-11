@@ -88,8 +88,9 @@
     </nav>
   }
 
-  <div class="ap-overlay" *ngIf="selectedId() !== null" (click)="cancel()">
-    <form class="ap-dialog" role="dialog" aria-modal="true" aria-labelledby="ap-dialog-title" (keydown.escape)="cancel()" (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+  <dialog spModal class="sp-dialog" *ngIf="selectedId() !== null" aria-labelledby="ap-dialog-title"
+    (dismissed)="!submitting() && cancel()">
+    <form class="ap-dialog-form" (ngSubmit)="submit()">
       <h2 id="ap-dialog-title">{{ selectedApprove() ? (isManager ? 'Duyệt đánh giá kỹ năng' : 'HR xác nhận kỹ năng') : 'Từ chối đề xuất' }}</h2>
       <p *ngIf="isManager && selectedApprove()">Chọn mức đánh giá thực tế. Mức này sẽ được HR xác nhận ở bước tiếp theo.</p>
       <p *ngIf="!isManager && selectedApprove()">Khi xác nhận, mức Manager đánh giá sẽ được cập nhật vào hồ sơ chính thức.</p>
@@ -99,9 +100,9 @@
       </select>
       <label for="ap-comment">Nhận xét {{ isManager && selectedApprove() ? '(không bắt buộc)' : '(bắt buộc)' }}</label>
       <textarea id="ap-comment" name="comment" [(ngModel)]="comment" rows="4" maxlength="500" placeholder="Nêu kết quả đánh giá hoặc lý do từ chối..."></textarea>
-      <div class="ap-dialog-actions"><button type="button" class="ap-button secondary" (click)="cancel()">Hủy</button>
+      <div class="sp-dialog-actions"><button type="button" class="ap-button secondary" (click)="cancel()" [disabled]="submitting()">Hủy</button>
         <button type="submit" class="ap-button primary" [disabled]="submitting() || ((!isManager || !selectedApprove()) && !comment.trim())">{{ submitting() ? 'Đang xử lý...' : 'Lưu quyết định' }}</button>
       </div>
     </form>
-  </div>
+  </dialog>
 </section>

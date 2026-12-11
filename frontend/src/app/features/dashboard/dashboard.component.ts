@@ -1,3 +1,4 @@
+import { MetricComponent } from '../../shared/metric.component';
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -24,7 +25,7 @@ interface Overview {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, ManagerReportComponent, HrReportsComponent],
+  imports: [RouterLink, ManagerReportComponent, HrReportsComponent, MetricComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: '../employee/employee.css'
 })

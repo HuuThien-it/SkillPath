@@ -1,5 +1,12 @@
-<h1>{{ isHr ? 'Khung năng lực theo vị trí' : 'Phân tích Skill Gap' }}</h1>
-<label>Vị trí
+<header class="sp-page-header">
+  <div>
+    <h1>{{ isHr ? 'Khung năng lực theo vị trí' : 'Phân tích Skill Gap' }}</h1>
+    <p>{{ isHr ? 'Thiết lập kỹ năng và cấp độ yêu cầu cho từng vị trí.'
+      : 'So sánh kỹ năng đã xác nhận với yêu cầu của vị trí mục tiêu.' }}</p>
+  </div>
+</header>
+<section class="sp-card sp-filters" aria-label="Chọn vị trí">
+<label>{{ isHr ? 'Vị trí cần chỉnh sửa' : 'Vị trí mục tiêu' }}
   <select [ngModel]="selectedId" (ngModelChange)="select($event)" [disabled]="busy()">
     <option [ngValue]="null">{{ isHr ? 'Tạo vị trí mới' : 'Chọn vị trí mục tiêu' }}</option>
     @for (position of positions(); track position.id) {
@@ -7,19 +14,23 @@
     }
   </select>
 </label>
+</section>
 @if (busy()) { <p role="status">Đang xử lý…</p> }
 @if (error()) { <p role="alert">{{ error() }}</p> }
 @if (notice()) { <p role="status">{{ notice() }}</p> }
 
 @if (isHr) {
-  <form (ngSubmit)="save()">
-    <fieldset [disabled]="busy() || !draftReady()">
-      <legend>Thông tin vị trí</legend>
-      <label>Tên vị trí <input name="name" required maxlength="120" [(ngModel)]="draft.name"></label>
-      <label>Mô tả <textarea name="description" maxlength="500" [(ngModel)]="draft.description"></textarea></label>
-      <label><input type="checkbox" name="active" [(ngModel)]="draft.active"> Đang hoạt động</label>
+  <form class="sp-card" (ngSubmit)="save()">
+    <fieldset class="sp-form-group" [disabled]="busy() || !draftReady()">
+      <legend>{{ selectedId === null ? 'Thông tin vị trí mới' : 'Thông tin vị trí' }}</legend>
+      <div class="sp-form-layout">
+        <label>Tên vị trí <input name="name" required maxlength="120" [(ngModel)]="draft.name"></label>
+        <label>Mô tả <textarea name="description" maxlength="500" [(ngModel)]="draft.description"></textarea></label>
+        <label class="sp-check"><input type="checkbox" name="active" [(ngModel)]="draft.active"> Đang hoạt động</label>
+      </div>
+      <h2>Kỹ năng yêu cầu</h2>
       @for (row of draft.skills; track row; let i = $index) {
-        <div class="entry">
+        <div class="sp-filters position-requirement">
           <label>Kỹ năng
             <select [name]="'skill'+i" [(ngModel)]="row.skillId">
               <option [ngValue]="null">Chọn kỹ năng</option>
@@ -27,18 +38,22 @@
             </select>
           </label>
           <label>Cấp độ yêu cầu <input type="number" min="1" max="5" step="1" [name]="'level'+i" [(ngModel)]="row.level"></label>
-          <button type="button" (click)="draft.skills.splice(i, 1)">Bỏ kỹ năng</button>
+          <button class="sp-button sp-button--ghost" type="button" (click)="draft.skills.splice(i, 1)">Bỏ kỹ năng</button>
         </div>
+      } @empty {
+        <p class="sp-empty">Chưa thêm kỹ năng yêu cầu.</p>
       }
-      <button type="button" (click)="draft.skills.push({skillId: null, level: 1})">Thêm kỹ năng</button>
-      <button type="submit">Lưu khung năng lực</button>
+      <div class="sp-actions">
+        <button class="sp-button" type="button" (click)="draft.skills.push({skillId: null, level: 1})">Thêm kỹ năng</button>
+        <button class="sp-button sp-button--primary" type="submit">Lưu khung năng lực</button>
+      </div>
     </fieldset>
   </form>
 } @else if (result(); as analysis) {
-  <section>
+  <section class="sp-card">
     <h2>{{ analysis.position.name }}</h2>
     <p>Đạt {{ analysis.achieved }} · Còn thiếu {{ analysis.outstanding }} · Đáp ứng {{ analysis.coveragePercent }}%</p>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" aria-label="Bảng Skill Gap">
       <table>
         <thead><tr><th>Kỹ năng</th><th>Đã xác nhận</th><th>Yêu cầu</th><th>Khoảng thiếu</th><th>Trạng thái</th><th>Ưu tiên</th></tr></thead>
         <tbody>
@@ -50,7 +65,7 @@
       </table>
     </div>
   </section>
-  <section>
+  <section class="sp-card">
     <h2>Khóa học theo Skill Gap</h2>
     @if (courseError()) { <p role="alert">Không thể tải gợi ý khóa học.</p> }
     @else if (!busy()) {
@@ -66,6 +81,8 @@
     <a routerLink="/roadmap" [queryParams]="{position: analysis.position.id}">Lập lộ trình cho vị trí này</a>
   </section>
 } @else if (!busy() && !error() && !positions().length) {
-  <p>Chưa có vị trí mục tiêu đang hoạt động.</p>
+  <p class="sp-empty">Chưa có vị trí mục tiêu đang hoạt động.</p>
+} @else if (!busy() && !error()) {
+  <p class="sp-empty">Chọn vị trí mục tiêu để xem kỹ năng đã đạt và kỹ năng cần bổ sung.</p>
 }
 @if (isHr) { <app-course-catalog [skills]="catalog()" [positions]="positions()" /> }

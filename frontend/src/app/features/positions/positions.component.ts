@@ -1,3 +1,4 @@
+import { ConfirmDialogService } from '../../shared/confirm-dialog.component';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { CourseCatalogComponent } from './course-catalog.component';
@@ -19,17 +20,14 @@ interface Analysis { position: Position; skills: Gap[]; achieved: number; outsta
   templateUrl: './positions.component.html',
   styles: [`
     :host { display: block; }
-    form, section { background: white; padding: 1rem; border-radius: .75rem; margin-block: 1rem; }
-    label { display: block; margin-block: .6rem; }
-    input, select, textarea, button { padding: .5rem; }
-    .entry { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: .65rem; border-bottom: 1px solid #d8e1ee; }
+    .position-requirement { padding-block: var(--sp-space-3); border-top: 1px solid var(--sp-border); }
+    .position-requirement label:first-child { flex-grow: 2; }
+    table { min-width: 34rem; }
   `]
 })
 export class PositionsComponent {
   private readonly http = inject(HttpClient);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly route = inject(ActivatedRoute);
   readonly courses = signal<CourseSuggestion[]>([]);
   readonly courseError = signal(false);
@@ -84,7 +82,7 @@ export class PositionsComponent {
   async save(): Promise<void> {
     if (!this.draftReady()) return;
     const current = this.positions().find(position => position.id === this.selectedId);
-    if (current?.active && !this.draft.active && !window.confirm('Ngừng hoạt động vị trí này?')) return;
+    if (current?.active && !this.draft.active && !await this.confirmDialog.ask({ title: 'Ngừng hoạt động vị trí này?', confirmLabel: 'Ngừng hoạt động', danger: true })) return;
     await this.run(async () => {
       const seen = new Set(this.draft.skills.map(row => row.skillId));
       if (!this.draft.name.trim() || seen.has(null) || seen.size !== this.draft.skills.length ||

@@ -21,3 +21,76 @@
 .sp-account summary:focus-visible{outline:2px solid var(--sp-primary);outline-offset:4px;border-radius:6px}
 .sp-account-panel{max-width:calc(100vw - 32px);overflow-wrap:anywhere}
 @media(max-width:700px){.shell .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shell .topbar{gap:12px}}
+
+html body .shell .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--sp-sidebar-active) var(--sp-sidebar);
+}
+.shell .sidebar .sp-brand { margin-block: 0 var(--sp-space-6); flex: none; }
+.shell .sidebar-nav { display: grid; gap: 3px; }
+html body .shell .sidebar .nav-link {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: var(--sp-text-small);
+  line-height: 1.35;
+  white-space: normal;
+}
+.shell .sidebar-nav + .nav-link { margin-top: var(--sp-space-4) !important; }
+.shell .nav-group-label { padding: 10px 12px 5px; }
+.shell .sidebar :where(a, button):focus-visible { outline-color: #cbbcff; }
+.shell .sp-account summary { min-height: var(--sp-control-height); }
+.shell .sp-account .logout-btn { display: inline-flex; align-items: center; gap: 8px; }
+.shell .sp-navigation-trigger,
+.shell .sp-navigation-close,
+.shell .sp-navigation-backdrop { display: none; }
+
+@media (max-width: 800px) {
+  html body .shell { display: block; }
+  html body .shell .sidebar {
+    position: fixed;
+    z-index: 61;
+    inset: 0 auto 0 0;
+    width: min(19rem, calc(100vw - 3rem));
+    min-width: 0;
+    padding: 20px 14px;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform .2s ease, visibility .2s;
+  }
+  html body .shell .sidebar.is-open { visibility: visible; transform: translateX(0); }
+  .shell .sidebar-nav { margin: 0; }
+  html body .shell .sidebar .nav-group-label { display: block; }
+  .shell .sp-navigation-backdrop {
+    display: block;
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    background: rgb(33 27 58 / 60%);
+  }
+  .shell .sp-navigation-trigger, .shell .sp-navigation-close { display: inline-flex; }
+  .shell .sp-navigation-close {
+    position: absolute;
+    inset: 18px 14px auto auto;
+    --button-bg: var(--sp-sidebar-hover);
+    --button-color: #fff;
+    --button-border: transparent;
+    --button-hover: var(--sp-sidebar-active);
+  }
+  html body .shell .topbar { padding-inline: 12px; gap: 10px; justify-content: flex-start; }
+  .shell .crumb { flex: 1; }
+  .sp-account-name { display: none; }
+  .shell:has(.sidebar.is-open) { height: 100dvh; overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .shell .sidebar { transition: none; }
+}

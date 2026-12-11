@@ -1,7 +1,10 @@
-<h1>Lộ trình phát triển</h1>
-<p>Vị trí hiện tại: {{ currentPosition() ?? 'Chưa được HR thiết lập' }}</p>
-<p>Tạo lộ trình từ kỹ năng đã xác nhận và theo dõi tiến độ học tập của bạn.</p>
-<section class="roadmap-card controls" aria-label="Chọn lộ trình">
+<header class="sp-page-header">
+  <div>
+    <h1>Lộ trình phát triển</h1>
+    <p>Vị trí hiện tại · {{ currentPosition() ?? 'Chưa được HR thiết lập' }}</p>
+  </div>
+</header>
+<section class="roadmap-card sp-filters" aria-label="Chọn lộ trình">
   <label>Vị trí mục tiêu
     <select [(ngModel)]="positionId" [disabled]="busy()">
       <option [ngValue]="null">Chọn vị trí</option>
@@ -10,7 +13,7 @@
       }
     </select>
   </label>
-  <button type="button" (click)="create()" [disabled]="busy() || positionId === null">Tạo hoặc mở lộ trình</button>
+  <button class="sp-button sp-button--primary" type="button" (click)="create()" [disabled]="busy() || positionId === null">Tạo hoặc mở lộ trình</button>
   <label>Lộ trình đã lưu
     <select [ngModel]="roadmapId" (ngModelChange)="open($event)" [disabled]="busy()">
       <option [ngValue]="null">Chọn lộ trình</option>
@@ -35,7 +38,8 @@
     <section class="roadmap-card">
       <h3>{{ step.skill }}</h3>
       <p>Cấp đã xác nhận khi tạo {{ step.baselineLevel }}/5 · Mục tiêu {{ step.targetLevel }}/5</p>
-      <p>{{ labels[step.status] }} · Đã lưu {{ step.progress }}%</p>
+      <p><span class="sp-status" [class.sp-status--success]="step.status === 'COMPLETED'">{{ labels[step.status] }}</span>
+        · Đã lưu {{ step.progress }}%</p>
       <p>{{ step.action }}</p>
       @if (suggestionError()) { <p role="alert">Không tải được gợi ý khóa học.</p> }
       @else if (!busy()) {
@@ -48,20 +52,25 @@
           </p>
         } @empty { <p>Chưa có khóa học phù hợp với cấp độ mục tiêu.</p> }
       }
-      <div class="controls">
+      <div class="sp-filters">
         <label>Tiến độ (%) <input type="number" min="0" max="100" step="1" [(ngModel)]="inputs[step.id]" [disabled]="busy()" /></label>
-        <button type="button" (click)="save(step)" [disabled]="busy()">Lưu tiến độ</button>
+        <button class="sp-button sp-button--primary" type="button" (click)="save(step)" [disabled]="busy()">Lưu tiến độ</button>
       </div>
     </section>
   }
   <section class="roadmap-card">
     <h2>Lịch sử tiến độ</h2>
-    @for (change of current.history; track $index) {
-      <p>{{ change.changedAt | date:'dd/MM/yyyy HH:mm' }} · {{ stepName(current, change.stepId) }} · {{ change.previousProgress }}% → {{ change.progress }}%</p>
-    } @empty {
-      <p>Chưa có thay đổi tiến độ.</p>
+    @if (current.history.length) {
+      <ol class="progress-history">
+        @for (change of current.history; track $index) {
+          <li><time [attr.datetime]="change.changedAt">{{ change.changedAt | date:'dd/MM/yyyy HH:mm' }}</time>
+            <span>{{ stepName(current, change.stepId) }} · {{ change.previousProgress }}% → {{ change.progress }}%</span></li>
+        }
+      </ol>
+    } @else {
+      <p class="sp-empty">Chưa có thay đổi tiến độ.</p>
     }
   </section>
 } @else if (!busy() && !error()) {
-  <p>Chọn vị trí mục tiêu hoặc mở lộ trình đã lưu.</p>
+  <p class="sp-empty">Chọn vị trí mục tiêu hoặc mở lộ trình đã lưu.</p>
 }

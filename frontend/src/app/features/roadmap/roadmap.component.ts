@@ -21,14 +21,11 @@ interface Roadmap {
   imports: [FormsModule, DatePipe],
   templateUrl: './roadmap.component.html',
   styles: [`
-    .roadmap-card { background: var(--sp-surface, #fff); border: 1px solid var(--sp-border, #d8e1ee); border-radius: .9rem; padding: 1rem; margin-block: 1rem; }
-    .controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
-    label { display: grid; gap: .35rem; min-width: 0; max-width: 100%; }
-    select, input, button { padding: .5rem; max-width: 100%; }
-    input { width: 7rem; }
-    button { background: var(--sp-primary, #2459d3); color: white; border: 0; border-radius: .4rem; }
-    progress { width: 100%; accent-color: var(--sp-primary, #2459d3); }
-    button:disabled { opacity: .65; }
+    :host { display: block; min-width: 0; }
+    .roadmap-card:has(> h2) progress { display: block; margin-block: .5rem 1rem; }
+    .progress-history { display: grid; gap: .75rem; padding-inline-start: 1.25rem; }
+    .progress-history li { padding-inline-start: .35rem; }
+    .progress-history time { display: block; color: var(--sp-muted); font-size: var(--sp-text-small); }
     p, h2, h3 { overflow-wrap: anywhere; }
   `]
 })

@@ -1,3 +1,4 @@
+import { ModalDirective } from '../../shared/modal.directive';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -12,7 +13,7 @@ type CategoryFilter = SkillCategory | 'ALL';
 @Component({
   selector: 'app-skills-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, SkillFormComponent],
+  imports: [CommonModule, FormsModule, SkillFormComponent, ModalDirective],
   templateUrl: './skills-page.component.html'
 })
 export class SkillsPageComponent implements OnInit {

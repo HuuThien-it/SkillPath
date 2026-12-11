@@ -122,6 +122,51 @@ FR-13 dùng công thức số kỹ năng đạt cấp yêu cầu chia tổng s�
 
 Bài kiểm tra tích hợp Employee có tại `scripts/test-employee-v2-qa.mjs`. Phạm vi còn lại của SRS được ghi tại `SRS_TRACEABILITY.md`. Kiểm thử MySQL dùng instance riêng. Migration 18 cần được áp dụng trước khi chạy phiên bản backend mới.
 
+## Global UI/UX Royal Violet — 11/12/2026
+
+Phạm vi là Angular trên baseline `dc18e13` của `SkillPath_FINAL`. Truy vết tới FR-01/02 (quản trị), FR-03 (danh mục), FR-05/06 (hồ sơ và minh chứng), FR-07–09 (xét duyệt và lịch sử), FR-10–13 (khung năng lực, Skill Gap, Roadmap và gợi ý), FR-14 (tìm kiếm nhân sự), FR-15/UC-12/AC-13 (dashboard). Các yêu cầu dùng hành vi và tiêu chí trong SRS đầy đủ đã ghi ở `SRS_TRACEABILITY.md`. Đợt giao diện không có chênh lệch nghiệp vụ mới với Mini SRS.
+
+### Nguyên nhân gốc và phần sửa
+
+- `styles.css` chứa một bản sao theme, trong khi `royal-violet.css` chưa được nạp trực tiếp. Các selector cũ bám vào `.field`, `.users-form`, `.my-card` và một số class đời đầu. Angular Emulated Encapsulation giới hạn CSS của từng component vào template tương ứng, nên style được viết cho Skills, Profile hoặc Admin không truyền vào template HR, Manager hay component con tải theo route. `hr.css` chủ yếu tạo bố cục, còn Positions, Course Catalog và Roadmap có CSS cục bộ riêng. Các control thiếu selector hoặc mới có padding vẫn dùng hình thức mặc định.
+- `royal-violet-primitives.css` cung cấp control, button, typography, header, filter, bảng, pagination, trạng thái, card và KPI. Lớp cục bộ giữ bố cục theo nhu cầu từng trang.
+- Sidebar dùng `IconComponent` và một sprite SVG outline. Mobile có drawer, backdrop, Escape, click ngoài, quản lý focus và menu tài khoản. Entry Hồ sơ cá nhân trùng ở sidebar Employee đã được gộp.
+- Dashboard dùng KPI có biểu tượng ở cả bốn vai trò. Admin lấy năm sự kiện mới nhất từ Audit API. HR tổng hợp đề xuất và nhu cầu đào tạo theo vị trí từ API hiện có. Manager có KPI và tiến độ theo nhân viên. Employee có KPI hồ sơ, minh chứng, đề xuất và Roadmap.
+- Manager Development, Manager Reports, danh sách nhân viên HR/Manager và Approvals dùng control shared. Phân công Admin hiển thị quy trình, phòng ban, Manager và thời điểm phân công, cùng đường dẫn tới nhật ký đã lọc. Positions, Course Catalog, Skill Gap và Roadmap dùng form, card và trạng thái Royal Violet.
+- Native `dialog[spModal]` dùng cho Approvals, Skills và luồng xác nhận trong Projects, Positions và Course Catalog. Các màn hình quản trị vốn xác nhận ngay trong dòng giữ hình thức inline cùng control shared.
+
+### Màn hình đã audit
+
+| Phạm vi | Route và màn hình |
+| --- | --- |
+| Authentication | `/login`, `/forgot-password` |
+| ADMIN | `/admin/dashboard`, `/admin/users`, `/admin/departments`, `/admin/manager-assignments`, `/admin/audit`, `/admin/security`, `/skills`, `/profile` |
+| HR | `/dashboard`, `/approvals`, `/hr/employees`, `/hr/training`, `/people-search`, `/positions` gồm Course Catalog và gán vị trí, `/skills`, `/profile` |
+| MANAGER | `/dashboard`, `/manager/employees`, `/manager/employees/:id`, `/manager/development`, `/manager/reports`, `/approvals`, `/profile`, `/people-search` và `/skills` theo route hiện có |
+| EMPLOYEE | `/dashboard`, `/profile`, `/skills`, `/my-skills` gồm lịch sử xét duyệt, `/evidence`, `/projects`, `/positions` (Skill Gap), `/roadmap`, `/job-recommendations` |
+
+Các module SRS được kiểm kê theo route và component ghép, bao gồm nhật ký và bảo mật quản trị, xét duyệt nhiều bước, đào tạo theo khoảng thiếu, dự án, minh chứng, lịch sử tiến độ và gợi ý vị trí.
+
+### Kết quả xác minh
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Production build và budget | PASS, 366,16 kB ban đầu, 98,92 kB estimated transfer, dưới warning 500 kB. Không phát sinh cảnh báo budget component. |
+| Edge desktop, tablet và mobile | PASS mở trang, điều hướng, icon, phản hồi API và cuộn trang ở 1920, 1440, 1280, 768, 390 và 360 px. Tổng 222 tổ hợp trang và kích thước. Đã kiểm tra trực tiếp ảnh của các finding chính. |
+| Tương tác Edge | PASS 9/9 ở 360 px. Sidebar cả bốn vai trò, Escape, click ngoài, trả focus, phân công Admin và nhật ký, thêm trường và dialog HR, lọc/bảng/CSV và dialog Manager, loading/lỗi/thử lại, tải minh chứng và Skill Gap Employee. Lượt xác minh cuối chờ Angular cập nhật DOM và focus trước khi đọc trạng thái. |
+| Hồi quy API trên MySQL QA | PASS Roadmap, Competency MVP, HR V2, Manager V2 và Employee V2. Dữ liệu tách riêng trên loopback. Bản Evidence QA cũ trả 409 khi gắn file vào đề xuất đã duyệt, phù hợp ràng buộc hiện tại. Bộ Employee V2 PASS upload, tải/ownership, gắn đề xuất đang chờ và từ chối gắn sau khi duyệt. |
+| Maven | SKIP `verify` vì phạm vi chỉ thay Angular và tài liệu. Backend baseline được đóng gói để khởi động API QA. |
+| Google Login và Gmail OTP thật | NOT RUN trong lượt UI. Bản QA dùng tài khoản mật khẩu cách ly, kiểm tra giao diện Login và Quên mật khẩu. Chủ dự án đã kiểm thử Google/Gmail thật trước lượt này. |
+| npm audit | 0 mục ở runtime với `--omit=dev`. Toàn bộ cây có 14 moderate và 1 high (`tar` gián tiếp trong toolchain cài đặt/build), 0 critical. Giữ lockfile và các major version hiện hữu. |
+| Hỗ trợ tiếp cận | Đã kiểm tra bàn phím cho đăng nhập, nút menu, Escape và trả focus dialog, cùng nhãn và trạng thái hiển thị. NOT RUN screen reader toàn bộ màn hình. |
+| Git và rà soát secrets | PASS `git diff --check` và rà soát chữ ký khóa riêng, token và key trong 39 tệp giao việc. Checkout làm việc ở nhánh cục bộ `refinement/global-royal-violet`. |
+
+### Bằng chứng và trạng thái review
+
+Ảnh BEFORE và AFTER nằm ngoài source trong `SkillPath-UI-Evidence`. Ảnh baseline gồm 17 màn hình chính ở 1440 px. Ảnh cập nhật gồm các màn hình tương ứng ở 1440 và 360 px, sidebar mobile, dialog và các trạng thái Manager. Chỉ tài khoản và dữ liệu QA xuất hiện trong ảnh. `before.json`, `after.json` và log tương tác là ma trận kiểm tra. Danh sách đường dẫn và KPI, icon mapping, quy ước component nằm ở [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Chênh lệch với baseline nằm trong Git diff của checkout giao việc và danh sách file đi kèm bằng chứng QA.
+
+Sẵn sàng review cục bộ. Chưa tạo commit hay PR. Hồi quy Google Login và Gmail OTP thật nằm ngoài lượt QA cách ly này.
+
 ### Tệp thay đổi
 
 - `backend/src/main/java/com/skilldevelopment/evidence/EvidenceController.java`

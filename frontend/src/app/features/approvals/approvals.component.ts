@@ -1,3 +1,4 @@
+import { ModalDirective } from '../../shared/modal.directive';
 import { SkillService } from '../../core/services/skill.service';
 import { EvidenceComponent } from '../evidence/evidence.component';
 import { CommonModule } from '@angular/common';
@@ -13,7 +14,7 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [EvidenceComponent, CommonModule, FormsModule],
+  imports: [EvidenceComponent, CommonModule, FormsModule, ModalDirective],
   templateUrl: './approvals.component.html',
   styleUrls: ['./approvals.component.css', '../hr/hr.css']
 })

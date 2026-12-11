@@ -1,4 +1,14 @@
-<h1>{{ titles[view()] }}</h1>
+<header class="sp-page-header">
+  <div>
+    <h1>{{ titles[view()] }}</h1>
+    <p>{{ view() === 'development'
+      ? 'Theo dõi lộ trình và nhu cầu đào tạo của nhân viên thuộc phạm vi quản lý.'
+      : 'Theo dõi kỹ năng, đề xuất và tiến độ phát triển của đội ngũ.' }}</p>
+  </div>
+  @if (view() === 'dashboard') {
+    <button class="sp-button" type="button" (click)="load()" [disabled]="loading()">Tải lại</button>
+  }
+</header>
 @if (view() !== 'dashboard') {
   <section class="hr-card" aria-label="Bộ lọc năng lực">
     @if (optionError()) {
@@ -29,22 +39,19 @@
   <p class="hr-error" role="alert">{{ error() }} <button type="button" (click)="load()">Thử lại</button></p>
 }
 @else if (report(); as data) {
-  @if (view() !== 'development') {
-    <section class="hr-card" aria-label="Chỉ số năng lực">
-      <dl class="hr-summary">
-        <div><dt>Nhân viên được quản lý</dt><dd>{{ data.summary.employees }}</dd></div>
-        <div><dt>Đang hoạt động</dt><dd>{{ data.summary.active }}</dd></div>
-        <div><dt>Chờ Manager</dt><dd>{{ data.summary.pendingManager }}</dd></div>
-        <div><dt>Chờ HR</dt><dd>{{ data.summary.pendingHr }}</dd></div>
-        <div><dt>Kỹ năng chính thức</dt><dd>{{ data.summary.confirmed }}</dd></div>
-        <div><dt>Yêu cầu kỹ năng còn thiếu</dt><dd>{{ data.summary.missing }}</dd></div>
-        <div><dt>Lộ trình hoàn tất</dt><dd>{{ data.summary.completed }}/{{ data.summary.roadmaps }}</dd></div>
-        <div><dt>Tiến độ trung bình</dt><dd>{{ data.summary.progress === null ? '—' : data.summary.progress + '%' }}</dd></div>
-      </dl>
-    </section>
-  }
+  <dl class="sp-metrics" aria-label="Chỉ số năng lực">
+    <div spMetric icon="users-round" label="Nhân viên được quản lý" [value]="data.summary.employees" [detail]="data.summary.active + ' đang hoạt động'"></div>
+    @if (view() !== 'development') {
+      <div spMetric icon="clock" label="Chờ Manager" [value]="data.summary.pendingManager"></div>
+      <div spMetric icon="clipboard-check" label="Chờ HR" [value]="data.summary.pendingHr"></div>
+      <div spMetric icon="list-checks" label="Kỹ năng chính thức" [value]="data.summary.confirmed"></div>
+    }
+    <div spMetric icon="target" label="Yêu cầu kỹ năng còn thiếu" [value]="data.summary.missing"></div>
+    <div spMetric icon="route" label="Lộ trình hoàn tất" [value]="data.summary.completed + '/' + data.summary.roadmaps"></div>
+    <div spMetric icon="trending-up" label="Tiến độ trung bình" [value]="data.summary.progress === null ? '—' : data.summary.progress + '%'"></div>
+  </dl>
   @if (!data.employees.length) {
-    <p>Không có nhân viên phù hợp trong phạm vi quản lý.</p>
+    <p class="sp-empty">Không có nhân viên phù hợp trong phạm vi quản lý.</p>
   } @else {
     <section class="hr-card">
       <h2>{{ view() === 'development' ? 'Tiến độ và mục tiêu của nhân viên' : 'Năng lực theo nhân viên' }}</h2>
@@ -66,7 +73,12 @@
               <td>{{ row.approved }}</td><td>{{ row.rejected }}</td>
             }
             <td>{{ row.missing }}</td><td>{{ row.completed }}/{{ row.roadmaps }}</td>
-            <td>{{ row.progress === null ? '—' : row.progress + '%' }}</td>
+            <td>
+              @if (row.progress !== null) {
+                <progress [value]="row.progress" max="100" [attr.aria-label]="'Tiến độ của ' + row.name"></progress>
+                {{ row.progress }}%
+              } @else { — }
+            </td>
           </tr>
         }</tbody>
       </table></div>
@@ -92,7 +104,7 @@
   @if (view() !== 'dashboard') {
     <section class="hr-card">
       <h2>Nhu cầu đào tạo</h2>
-      @if (!needs().length) { <p>Không có nhu cầu đào tạo trong phạm vi đã chọn.</p> }
+      @if (!needs().length) { <p class="sp-empty">Không có nhu cầu đào tạo trong phạm vi đã chọn.</p> }
       @else {
         <div class="hr-scroll" tabindex="0" aria-label="Bảng nhu cầu đào tạo"><table>
           <thead><tr><th scope="col">Vị trí</th><th scope="col">Kỹ năng</th><th scope="col">Cấp yêu cầu</th>

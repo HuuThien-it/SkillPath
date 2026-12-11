@@ -1,5 +1,10 @@
 @if (selected() === null) {
-  <h1>{{ isManager ? 'Quản lý nhân viên' : 'Hồ sơ nhân viên' }}</h1>
+  <header class="sp-page-header">
+    <div>
+      <h1>{{ isManager ? 'Quản lý nhân viên' : 'Hồ sơ nhân viên' }}</h1>
+      <p>{{ isManager ? 'Tra cứu hồ sơ năng lực của nhân viên thuộc phạm vi quản lý.' : 'Tra cứu kỹ năng, minh chứng, dự án và lộ trình theo hồ sơ nhân viên.' }}</p>
+    </div>
+  </header>
   <section class="hr-card" aria-label="Danh sách nhân viên">
     @if (optionError()) {
       <p class="hr-error" role="alert">{{ optionError() }}
@@ -40,7 +45,7 @@
     </form>
     @if (loading()) { <p role="status">Đang tải danh sách…</p> }
     @else if (error()) { <p class="hr-error" role="alert">{{ error() }}</p> }
-    @else if (!result().items.length) { <p>Không tìm thấy nhân viên.</p> }
+    @else if (!result().items.length) { <p class="sp-empty">Không tìm thấy nhân viên.</p> }
     @else {
       <div class="hr-scroll" tabindex="0" aria-label="Bảng nhân viên">
         <table>
@@ -49,7 +54,7 @@
           <tbody>
             @for (employee of result().items; track employee.id) {
               <tr>
-                <td><button type="button" (click)="open(employee.id)">{{ employee.name }}</button></td>
+                <td><button class="sp-button sp-button--ghost" type="button" (click)="open(employee.id)">{{ employee.name }}</button></td>
                 <td>{{ employee.department ?? 'Chưa có phòng ban' }}</td><td>{{ employee.position ?? 'Chưa có vị trí' }}</td>
                 <td>{{ employee.manager ?? '—' }}</td><td>{{ assignmentLabels[employee.assignmentStatus] }}</td>
               </tr>

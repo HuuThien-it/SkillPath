@@ -1,13 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, ViewChild, ViewEncapsulation, inject, signal } from '@angular/core';
+import { afterNextRender, Component, ElementRef, HostListener, Injector, OnDestroy, ViewChild, ViewEncapsulation, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
+import { IconComponent } from '../shared/icon.component';
+import { ConfirmDialogComponent, ConfirmDialogService } from '../shared/confirm-dialog.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ConfirmDialogComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css',
   // Reuse existing dashboard/skills stylesheet during the routing migration.
@@ -16,17 +18,51 @@ import { AuthService } from '../core/services/auth.service';
 export class AppShellComponent implements OnDestroy {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly confirmations = inject(ConfirmDialogService);
+  readonly navigationOpen = signal(false);
   readonly pageTitle = signal(this.titleFor(this.router.url));
   private readonly navigationSubscription: Subscription;
 
   @ViewChild('accountDetails') private accountDetails?: ElementRef<HTMLDetailsElement>;
   @ViewChild('accountTrigger') private accountTrigger?: ElementRef<HTMLElement>;
+  @ViewChild('navigationTrigger') private navigationTrigger?: ElementRef<HTMLButtonElement>;
+  @ViewChild('navigationClose') private navigationClose?: ElementRef<HTMLButtonElement>;
+  @ViewChild('pageContent') private pageContent?: ElementRef<HTMLElement>;
 
   @HostListener('document:keydown.escape', ['$event'])
   onEscape(event: Event): void {
+    if (this.navigationOpen()) {
+      event.preventDefault();
+      this.closeNavigation();
+      return;
+    }
     if (!this.accountDetails?.nativeElement.open) return;
     event.preventDefault();
     this.closeAccountMenu(true);
+  }
+
+  openNavigation(): void {
+    this.closeAccountMenu();
+    this.navigationOpen.set(true);
+    afterNextRender(() => this.navigationClose?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  closeNavigation(destination: 'trigger' | 'content' | 'none' = 'trigger'): void {
+    if (!this.navigationOpen()) return;
+    this.navigationOpen.set(false);
+    if (destination === 'none') return;
+    afterNextRender(() => {
+      const element = destination === 'trigger' ? this.navigationTrigger : this.pageContent;
+      element?.nativeElement.focus();
+    }, { injector: this.injector });
+  }
+
+  @HostListener('window:resize')
+  onViewportResize(): void {
+    if (this.navigationOpen() && window.matchMedia('(min-width: 801px)').matches) {
+      this.closeNavigation('none');
+    }
   }
 
   @HostListener('document:pointerdown', ['$event'])
@@ -51,6 +87,8 @@ export class AppShellComponent implements OnDestroy {
     ).subscribe(event => {
       this.pageTitle.set(this.titleFor(event.urlAfterRedirects));
       this.closeAccountMenu();
+      this.closeNavigation('content');
+      if (this.confirmations.active()) this.confirmations.finish(false);
     });
   }
 
@@ -60,7 +98,10 @@ export class AppShellComponent implements OnDestroy {
     void this.router.navigateByUrl('/login');
   }
 
-  ngOnDestroy(): void { this.navigationSubscription.unsubscribe(); }
+  ngOnDestroy(): void {
+    this.navigationSubscription.unsubscribe();
+    if (this.confirmations.active()) this.confirmations.finish(false);
+  }
 
   private titleFor(path: string): string {
     if (path.startsWith('/admin/dashboard')) return 'Tổng quan quản trị';

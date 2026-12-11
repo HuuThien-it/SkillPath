@@ -1,14 +1,16 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { ManagerAssignment } from '../../core/models/approval.model';
 import { ApprovalService } from '../../core/services/approval.service';
 import { AdminApi, AdminUser, Department, adminError } from './admin-api.service';
+import { IconComponent } from '../../shared/icon.component';
 
 @Component({
   selector: 'app-manager-assignment',
-  imports: [FormsModule],
+  imports: [FormsModule, DatePipe, IconComponent, RouterLink],
   templateUrl: './manager-assignment.component.html',
   styleUrl: './user-management.component.css'
 })
@@ -95,3 +97,4 @@ export class ManagerAssignmentComponent implements OnInit {
     });
   }
 }
+import { DatePipe } from '@angular/common';

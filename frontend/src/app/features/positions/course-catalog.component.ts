@@ -1,3 +1,4 @@
+import { ConfirmDialogService } from '../../shared/confirm-dialog.component';
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,9 +13,9 @@ interface Course { id?: number; skillId: number | null; targetLevel: number; tit
   selector: 'app-course-catalog',
   imports: [FormsModule],
   template: `
-    <section>
+    <section class="sp-card">
       <h2>Vị trí hiện tại của nhân viên</h2>
-      <form (ngSubmit)="assign()">
+      <form class="sp-filters" (ngSubmit)="assign()">
         <label>Nhân viên
           <select name="employee" [ngModel]="employeeId" (ngModelChange)="chooseEmployee($event)">
             <option [ngValue]="null">Chọn nhân viên</option>
@@ -32,17 +33,18 @@ interface Course { id?: number; skillId: number | null; targetLevel: number; tit
         <button type="submit" [disabled]="busy() || !employeeId || !positionId">Lưu vị trí</button>
       </form>
     </section>
-    <section>
+    <section class="sp-card" id="course-catalog">
       <h2>Danh mục khóa học</h2>
-      <ul>
+      <ul class="course-list">
         @for (course of courses(); track course.id) {
-          <li>{{ course.title }} · {{ skillName(course.skillId) }} · cấp {{ course.targetLevel }}/5
-            {{ course.active ? '' : ' · Đã tắt' }}
-            <button type="button" [disabled]="busy()" (click)="draft = { ...course }">Sửa</button>
+          <li><div><strong>{{ course.title }}</strong><br>
+            <small>{{ skillName(course.skillId) }} · Cấp {{ course.targetLevel }}/5 · {{ course.active ? 'Đang hoạt động' : 'Đã tắt' }}</small></div>
+            <button type="button" [disabled]="busy()" (click)="draft = { ...course }">Chỉnh sửa</button>
           </li>
         } @empty { <li>Chưa có khóa học.</li> }
       </ul>
-      <form (ngSubmit)="save()" #courseForm="ngForm">
+      <h3>{{ draft.id ? 'Chỉnh sửa khóa học' : 'Thêm khóa học' }}</h3>
+      <form class="sp-form-layout" (ngSubmit)="save()" #courseForm="ngForm">
         <label>Tên khóa học <input name="title" [(ngModel)]="draft.title" maxlength="150" required></label>
         <label>Kỹ năng <select name="skill" [(ngModel)]="draft.skillId" required>
           <option [ngValue]="null">Chọn kỹ năng</option>
@@ -52,9 +54,10 @@ interface Course { id?: number; skillId: number | null; targetLevel: number; tit
           @for (level of [1,2,3,4,5]; track level) { <option [ngValue]="level">{{ level }}/5</option> }
         </select></label>
         <label>URL tài liệu HTTPS <input name="url" type="url" [(ngModel)]="draft.resourceUrl" maxlength="500"></label>
-        <label><input name="active" type="checkbox" [(ngModel)]="draft.active"> Đang hoạt động</label>
-        <button type="submit" [disabled]="busy() || courseForm.invalid">{{ draft.id ? 'Lưu thay đổi' : 'Thêm khóa học' }}</button>
+        <label class="sp-check"><input name="active" type="checkbox" [(ngModel)]="draft.active"> Đang hoạt động</label>
+        <div class="sp-actions"><button type="submit" [disabled]="busy() || courseForm.invalid">{{ draft.id ? 'Lưu thay đổi' : 'Thêm khóa học' }}</button>
         @if (draft.id) { <button type="button" (click)="clear()">Hủy sửa</button> }
+        </div>
       </form>
     </section>
     @if (busy()) { <p role="status">Đang xử lý…</p> }
@@ -62,15 +65,16 @@ interface Course { id?: number; skillId: number | null; targetLevel: number; tit
     @if (error()) { <p role="alert">{{ error() }}</p> }
   `,
   styles: [`
-    section { background: var(--sp-surface, white); padding: 1rem; border-radius: .75rem; margin-block: 1rem; }
-    form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
-    label { display: grid; gap: .3rem; min-width: 0; max-width: 100%; }
-    input, select { max-width: 100%; }
-    li { overflow-wrap: anywhere; margin-block: .5rem; }
+    .course-list { list-style: none; padding: 0; }
+    .course-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding-block: 12px; border-bottom: 1px solid var(--sp-border); overflow-wrap: anywhere; }
+    .course-list small { color: var(--sp-muted); }
+    #course-catalog { scroll-margin-block-start: 1rem; }
   `]
 })
 export class CourseCatalogComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly skills = input<Item[]>([]);
   readonly positions = input<Position[]>([]);
   readonly courses = signal<Course[]>([]);
@@ -103,7 +107,7 @@ export class CourseCatalogComponent implements OnInit {
   async assign(): Promise<void> {
     const employee = this.employeeId;
     const positionId = this.positionId;
-    if (employee === null || positionId === null || !window.confirm('Lưu thay đổi vị trí hiện tại của nhân viên?')) return;
+    if (employee === null || positionId === null || !await this.confirmDialog.ask({ title: 'Lưu thay đổi vị trí hiện tại của nhân viên?', confirmLabel: 'Lưu vị trí' })) return;
     await this.run(async () => {
       await firstValueFrom(this.http.put('/api/employee-positions/' + employee, { positionId }));
       this.employees.update(rows => rows.map(row => row.id === employee ? { ...row, positionId } : row));
@@ -113,7 +117,7 @@ export class CourseCatalogComponent implements OnInit {
 
   async save(): Promise<void> {
     const current = this.courses().find(course => course.id === this.draft.id);
-    if (current?.active && !this.draft.active && !window.confirm('Ngừng hoạt động khóa học này?')) return;
+    if (current?.active && !this.draft.active && !await this.confirmDialog.ask({ title: 'Ngừng hoạt động khóa học này?', confirmLabel: 'Ngừng hoạt động', danger: true })) return;
     await this.run(async () => {
       const body = { ...this.draft, title: this.draft.title.trim(), resourceUrl: this.draft.resourceUrl || null };
       const request = this.draft.id ? this.http.put('/api/courses/' + this.draft.id, body)

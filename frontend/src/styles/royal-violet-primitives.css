@@ -1,0 +1,313 @@
+/* Royal Violet primitives shared across lazy routes. Component styles own their layout. */
+:root {
+  --sp-background: var(--sp-bg);
+  --sp-surface: var(--sp-card);
+  --sp-navy: var(--sp-sidebar);
+  --sp-control-border: #a79cb9;
+  --sp-control-hover: #786b90;
+  --sp-link: #5939c6;
+  --sp-control-height: 44px;
+  --sp-control-radius: 10px;
+  --sp-space-1: .25rem;
+  --sp-space-2: .5rem;
+  --sp-space-3: .75rem;
+  --sp-space-4: 1rem;
+  --sp-space-5: 1.25rem;
+  --sp-space-6: 1.5rem;
+  --sp-text-small: .8125rem;
+  --sp-text-body: .875rem;
+  --sp-title: clamp(1.5rem, 2.4vw, 2rem);
+  --sp-section-title: clamp(1.0625rem, 1.5vw, 1.25rem);
+}
+
+.shell .content :where(h1) {
+  margin: 0 0 var(--sp-space-3);
+  font-size: var(--sp-title);
+  line-height: 1.2;
+}
+
+.shell .content :where(h2) { font-size: var(--sp-section-title); line-height: 1.35; }
+.shell .content :where(h3) { font-size: 1rem; line-height: 1.4; }
+.shell .content :where(p, li) { line-height: 1.65; }
+.shell .content :where(a:not([class]), .sp-text-link) {
+  color: var(--sp-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: .2em;
+}
+.shell .content :where(a:not([class]), .sp-text-link):is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+
+.sp-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-space-3) var(--sp-space-6);
+  margin-block-end: var(--sp-space-6);
+}
+.sp-page-header p { color: var(--sp-muted); margin: 0; max-inline-size: 68ch; }
+.sp-card {
+  min-inline-size: 0;
+  margin-block: var(--sp-space-4);
+  padding: clamp(.875rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius);
+  background: var(--sp-card);
+  box-shadow: var(--sp-shadow);
+}
+:where(.sp-card, .hr-card, .roadmap-card) > :where(h2, h3):first-child { margin-block-start: 0; }
+
+.shell .content :where(
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="image"]),
+  select, textarea
+) {
+  min-block-size: var(--sp-control-height);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border: 1px solid var(--sp-control-border);
+  border-radius: var(--sp-control-radius);
+  padding: .625rem .75rem;
+  background-color: var(--sp-surface);
+  color: var(--sp-text);
+  font-size: var(--sp-text-body);
+  line-height: 1.4;
+}
+.shell .content :where(select) { padding-inline-end: 1.25rem; }
+.shell .content :where(textarea) { min-block-size: 6rem; resize: vertical; }
+.shell .content :where(input, textarea)::placeholder { color: var(--sp-muted); opacity: 1; }
+.shell .content :where(input, select, textarea):not(:disabled):hover { border-color: var(--sp-control-hover); }
+.shell .content :where(input, select, textarea):focus-visible {
+  border-color: var(--sp-primary);
+  outline: 2px solid var(--sp-primary);
+  outline-offset: 2px;
+}
+.shell .content :where(input, select, textarea):is([aria-invalid="true"], .ng-touched.ng-invalid, :user-invalid) {
+  border-color: var(--sp-danger);
+}
+.shell .content :where(input, select, textarea):is(:disabled, [readonly]) {
+  background-color: var(--sp-bg);
+  color: var(--sp-muted);
+}
+.shell .content :where(input, select, textarea):disabled { cursor: not-allowed; }
+.shell .content :where(input[type="checkbox"], input[type="radio"]) {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  vertical-align: middle;
+}
+.shell .content input[type="file"] { padding: .375rem; }
+.shell .content input[type="file"]::file-selector-button {
+  border: 0;
+  border-radius: .375rem;
+  padding: .375rem .625rem;
+  margin-inline-end: .625rem;
+  background: var(--sp-primary-soft);
+  color: var(--sp-link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sp-button, .sp-icon-button,
+.shell .content :where(button:not([class]), button[class=""], .primary-btn, .refresh-button, .cancel-btn, .danger-btn, .admin-primary) {
+  --button-bg: var(--sp-surface);
+  --button-color: var(--sp-link);
+  --button-border: var(--sp-control-border);
+  --button-hover: var(--sp-primary-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-space-2);
+  min-block-size: var(--sp-control-height);
+  max-inline-size: 100%;
+  padding: .5625rem .875rem;
+  border: 1px solid var(--button-border);
+  border-radius: var(--sp-control-radius);
+  background: var(--button-bg);
+  color: var(--button-color);
+  font-size: var(--sp-text-small);
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+  text-align: center;
+}
+.sp-icon-button { inline-size: var(--sp-control-height); flex: none; padding: 0; }
+.sp-button--primary,
+.shell .content :where(button[type="submit"]:not([class]), .primary-btn, .admin-primary) {
+  --button-bg: var(--sp-primary);
+  --button-color: #fff;
+  --button-border: transparent;
+  --button-hover: var(--sp-primary-hover);
+}
+.sp-button--secondary { --button-bg: var(--sp-primary-soft); --button-hover: #e9e1ff; --button-border: transparent; }
+.sp-button--ghost { --button-bg: transparent; --button-border: transparent; }
+.sp-button--danger, .shell .content :where(.danger-btn) {
+  --button-bg: #a92c48;
+  --button-color: #fff;
+  --button-border: transparent;
+  --button-hover: #86243a;
+}
+:is(.sp-button, .sp-icon-button):hover:not(:disabled),
+.shell .content :where(button:not([class]), button[class=""], .primary-btn, .refresh-button, .cancel-btn, .danger-btn, .admin-primary):hover:not(:disabled) {
+  background: var(--button-hover);
+}
+:is(.sp-button, .sp-icon-button)[aria-busy="true"]::before {
+  content: '';
+  inline-size: .875em;
+  block-size: .875em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: sp-spin .7s linear infinite;
+}
+@keyframes sp-spin { to { transform: rotate(1turn); } }
+
+.sp-filters, .shell .content :where(.hr-filters, .roadmap-card .controls) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sp-space-3);
+}
+.sp-filters > label, .shell .content :where(.hr-filters, .roadmap-card .controls) > label {
+  display: grid;
+  gap: var(--sp-space-2);
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  font-weight: 600;
+}
+.sp-form-group { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.sp-form-group legend { margin-block-end: var(--sp-space-4); padding: 0; font-size: var(--sp-section-title); font-weight: 700; }
+.sp-form-layout { display: grid; gap: var(--sp-space-4); margin-block-end: var(--sp-space-5); }
+.sp-form-layout > label:not(.sp-check) { display: grid; gap: var(--sp-space-2); font-weight: 600; }
+.sp-form-layout > label:has(textarea), .sp-form-layout > .sp-actions { grid-column: 1 / -1; }
+.sp-check { display: flex; align-items: center; gap: var(--sp-space-2); min-block-size: var(--sp-control-height); }
+.sp-form-layout > .sp-check { grid-column: 1 / -1; }
+.sp-check input { flex: none; }
+.sp-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-space-2); }
+@media (min-width: 840px) {
+  .sp-form-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sp-status {
+  display: inline-block;
+  padding: .25rem .625rem;
+  border-radius: 999px;
+  color: var(--sp-link);
+  background: var(--sp-primary-soft);
+  font-size: var(--sp-text-small);
+  font-weight: 600;
+}
+.sp-status--success { background: var(--sp-success-bg); color: var(--sp-success); }
+.shell .content :where(.sp-card, .hr-card, .roadmap-card, .employee-card) { box-shadow: var(--sp-shadow); }
+.shell .content :where(.hr-card, .roadmap-card) {
+  margin-block: var(--sp-space-4);
+  padding: clamp(.875rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius);
+  background: var(--sp-surface);
+}
+
+.shell .content :where(.hr-scroll, .table-wrap, .table-scroll, .admin-table, .ap-table-wrap, .users-table, .my-table-wrap) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.shell .content :where(table) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.shell .content :where(th, td) {
+  padding: .75rem .875rem;
+  border-block-end: 1px solid var(--sp-border);
+  font-size: var(--sp-text-small);
+  line-height: 1.5;
+  text-align: start;
+  vertical-align: middle;
+}
+.shell .content :where(thead th) { color: var(--sp-muted); background: #f7f4fe; font-weight: 700; }
+.shell .content :where(.sp-number) { text-align: end; }
+.shell .content :where(.admin-pagination, nav.hr-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-space-2);
+  margin-block: var(--sp-space-4) 0;
+  color: var(--sp-muted);
+  font-size: var(--sp-text-small);
+}
+.shell .content :where(progress, meter) { accent-color: var(--sp-primary); max-inline-size: 100%; }
+.shell .content :where(progress) { block-size: .75rem; inline-size: min(100%, 20rem); }
+
+.shell .content :where(p[role="alert"], p[role="status"], .sp-empty) {
+  padding: var(--sp-space-3) var(--sp-space-4);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-control-radius);
+  overflow-wrap: anywhere;
+}
+.shell .content :where(p[role="alert"]) { background: var(--sp-danger-bg); color: var(--sp-danger); }
+.shell .content :where(.sp-empty) { background: #fbfaff; color: var(--sp-muted); border-style: dashed; }
+
+.sp-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: stretch;
+  gap: var(--sp-space-3);
+  margin: 0 0 var(--sp-space-6);
+  padding: 0;
+}
+.sp-metric {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--sp-space-2);
+  min-inline-size: 0;
+  padding: var(--sp-space-4);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius);
+  background: var(--sp-surface);
+  box-shadow: var(--sp-shadow);
+}
+.sp-metric-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--sp-control-radius);
+  color: var(--sp-link);
+  background: var(--sp-primary-soft);
+}
+.sp-metric dt { display: grid; gap: var(--sp-space-2); color: var(--sp-muted); font-size: var(--sp-text-small); line-height: 1.4; }
+.sp-metric dd { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+.sp-metric dd small { display: block; color: var(--sp-muted); font-size: var(--sp-text-small); font-weight: 500; }
+
+.sp-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: min(32rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  margin: auto;
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius);
+  background: var(--sp-surface);
+  color: var(--sp-text);
+  box-shadow: 0 22px 80px rgb(31 18 60 / 25%);
+}
+.sp-dialog::backdrop { background: rgb(33 27 58 / 62%); }
+.sp-dialog h2 { margin-block-start: 0; }
+.sp-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-space-2); margin-block-start: var(--sp-space-5); }
+
+@media (max-width: 480px) {
+  .sp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-filters > label, .shell .content :where(.hr-filters, .roadmap-card .controls) > label { flex-basis: 100%; }
+  .shell .content :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-button[aria-busy="true"]::before { animation: none; }
+}

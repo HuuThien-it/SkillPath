@@ -37,10 +37,9 @@
   (saved)="submitSkill($event)">
 </app-skill-form>
 
-<div class="modal-backdrop" *ngIf="pendingDelete() as skill">
-  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title">
+<dialog spModal class="sp-dialog" *ngIf="pendingDelete() as skill" role="alertdialog" aria-labelledby="delete-title"
+  (dismissed)="!isSaving() && cancelDelete()">
     <div class="modal-heading"><div><h2 id="delete-title">Ngừng hoạt động kỹ năng?</h2><p>Bạn đang chọn kỹ năng <strong>{{ skill.name }}</strong> ({{ skill.code }}).</p></div></div>
     <p>Kỹ năng sẽ được ẩn khỏi danh mục hiện tại. Dữ liệu đã lưu vẫn được giữ lại và mã kỹ năng không thể sử dụng lại.</p>
-    <div class="modal-footer"><button type="button" class="cancel-btn" [disabled]="isSaving()" (click)="cancelDelete()">Hủy</button><button type="button" class="danger-btn" [disabled]="isSaving()" (click)="deleteSkill()">{{ isSaving() ? 'Đang xử lý...' : 'Xác nhận xóa mềm' }}</button></div>
-  </div>
-</div>
+    <div class="modal-footer"><button type="button" class="cancel-btn" autofocus [disabled]="isSaving()" (click)="cancelDelete()">Hủy</button><button type="button" class="danger-btn" [disabled]="isSaving()" (click)="deleteSkill()">{{ isSaving() ? 'Đang xử lý...' : 'Xác nhận xóa mềm' }}</button></div>
+</dialog>
