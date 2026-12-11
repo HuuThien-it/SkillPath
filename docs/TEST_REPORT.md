@@ -313,3 +313,18 @@ Nhánh sẵn sàng review thay đổi. Truy vết các điểm chưa chốt tron
 - `README.md`
 - `scripts/test-evidence-qa.mjs`
 - `scripts/test-srs-completion-qa.mjs`
+
+## PR #14 kiểm tra thời hạn gửi nhắc chu kỳ
+
+Checkpoint b1566d7 trên nhánh feature/skillpath-srs-completion. Lệnh mục tiêu là mvn -o -f backend/pom.xml -Dtest=CycleReminderDeliveryTest test. Kết quả PASS 6/6, không lỗi và không bỏ qua. Test gọi worker với H2 trong bộ nhớ ở chế độ MySQL và JavaMailSender giả lập.
+
+| Ca kiểm thử | Kết quả thực tế |
+| --- | --- |
+| Chu kỳ còn mở vào ngày kết thúc theo Asia/Ho_Chi_Minh | Một lần gửi, outbox chuyển SENT |
+| Chu kỳ đã kết thúc | Không gọi SMTP, outbox chuyển SKIPPED |
+| Chu kỳ chưa mở | Không gọi SMTP, outbox chuyển SKIPPED |
+| Employee đã hoàn thành đánh giá sau khi tạo bản ghi nhắc | Không gọi SMTP, outbox chuyển SKIPPED |
+| Worker bật lại với lần thử đang chờ từ trước khi chu kỳ đóng | Không gọi SMTP trong hai lượt worker liên tiếp, outbox chuyển SKIPPED |
+| SMTP lỗi tạm thời trong chu kỳ đang mở | Outbox giữ PENDING, có lịch thử lại và lưu SMTP_ERROR |
+
+Surefire ghi bằng chứng vào backend/target/surefire-reports/com.skilldevelopment.notification.CycleReminderDeliveryTest.txt. git diff --check PASS. Browser QA được bỏ qua vì frontend nằm ngoài phạm vi thay đổi. Quy tắc tính hoàn thành tạm thời vẫn dựa trên ít nhất một đánh giá kỹ năng hợp lệ do Manager ghi trong chu kỳ.

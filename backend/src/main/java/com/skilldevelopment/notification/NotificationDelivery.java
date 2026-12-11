@@ -1,5 +1,7 @@
 package com.skilldevelopment.notification;
 
+import static com.skilldevelopment.assessment.AssessmentCycles.today;
+
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -43,8 +45,12 @@ class NotificationDelivery {
                   AND n.lease_until > CURRENT_TIMESTAMP(6) AND NULLIF(TRIM(p.email), '') IS NOT NULL
                   AND NOT EXISTS (SELECT 1 FROM user_profiles other WHERE other.user_id<>p.user_id
                       AND LOWER(TRIM(other.email))=LOWER(TRIM(p.email)))
-                  AND (n.kind <> 'CYCLE_REMINDER' OR NOT EXISTS (
-                      SELECT 1 FROM assessment_cycle_reviews r WHERE r.cycle_id=n.subject_id AND r.employee_id=n.employee_id))
+                  AND (n.kind <> 'CYCLE_REMINDER' OR EXISTS (
+                      SELECT 1 FROM assessment_cycles c
+                      WHERE c.id=n.subject_id AND :cycleDay BETWEEN c.starts_on AND c.ends_on
+                        AND NOT EXISTS (
+                            SELECT 1 FROM assessment_cycle_reviews r
+                            WHERE r.cycle_id=c.id AND r.employee_id=n.employee_id)))
                   AND (n.kind <> 'POSITION_MATCH' OR EXISTS (SELECT 1
                       FROM job_positions p2 JOIN position_skill_requirements r ON r.position_id=p2.id
                       LEFT JOIN employee_skills es ON es.employee_id=n.employee_id AND es.skill_id=r.skill_id
@@ -53,6 +59,7 @@ class NotificationDelivery {
                   AND (:role <> 'MANAGER' OR EXISTS (
                       SELECT 1 FROM manager_employee_scope a WHERE a.manager_id=u.id AND a.employee_id=n.employee_id))
                 """).param("role", job.kind().role).param("id", job.id()).param("attempt", job.attempt())
+                .param("cycleDay", today())
                 .param("threshold", com.skilldevelopment.position.PositionService.RECOMMENDATION_THRESHOLD_PERCENT)
                 .query(String.class).optional().orElse(null);
     }
@@ -62,7 +69,7 @@ class NotificationDelivery {
         int rows = db.sql("""
                 UPDATE notification_outbox SET status=:status, lease_until=NULL,
                     available_at=TIMESTAMPADD(SECOND, :delay, CURRENT_TIMESTAMP(6)),
-                    processed_at=IF(:status='PENDING', NULL, CURRENT_TIMESTAMP(6))
+                    processed_at=CASE WHEN :status='PENDING' THEN NULL ELSE CURRENT_TIMESTAMP(6) END
                 WHERE id=:id AND status='PROCESSING' AND attempts=:attempt
                 """).param("status", status).param("delay", delaySeconds)
                 .param("id", job.id()).param("attempt", job.attempt()).update();

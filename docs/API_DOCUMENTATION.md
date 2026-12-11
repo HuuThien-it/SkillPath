@@ -87,8 +87,10 @@ Menu Employee bổ sung `/evidence`, `/projects` và `/job-recommendations`. `/p
 
 Theo BR-12, Employee có thể lấy nội dung của đề xuất bị từ chối để chỉnh và gửi một đề xuất mới. Quyết định cũ và tệp cũ tiếp tục gắn với đề xuất đã bị từ chối.
 
-Định nghĩa hoàn thành chu kỳ hiện tại là có ít nhất một đánh giá kỹ năng hợp lệ do Manager ghi trong chu kỳ. Chu kỳ dùng ngày Việt Nam và chuyển sang Đã kết thúc sau ngày cuối. Bộ nhắc chọn Employee còn thiếu đánh giá trong khoảng từ 7 ngày trước hạn đến hết ngày cuối, với sự kiện duy nhất theo Employee và chu kỳ.
+Quy tắc tạm thời để tính hoàn thành chu kỳ là có ít nhất một đánh giá kỹ năng hợp lệ do Manager ghi trong chu kỳ. Chu kỳ dùng ngày Việt Nam và chuyển sang Đã kết thúc sau ngày cuối. Bộ nhắc chọn Employee còn thiếu đánh giá trong khoảng từ 7 ngày trước hạn đến hết ngày cuối, với sự kiện duy nhất theo Employee và chu kỳ.
 
 FR-16 tái sử dụng `JavaMailSender`. Đặt `SKILL_NOTIFICATIONS_ENABLED=true` để chạy bộ gửi và nhắc chu kỳ. Bản ghi outbox được tạo trong giao dịch nghiệp vụ và worker đọc sau commit. Luồng OTP sử dụng cấu hình SMTP hiện hành. Event key chống tạo trùng theo sự kiện và người nhận. Các sự kiện được gửi khi Employee gửi đề xuất, Manager chuyển HR, Manager/HR từ chối, HR xác nhận, cần bổ sung, gửi lại, đến cửa sổ nhắc chu kỳ hoặc phát hiện vị trí phù hợp. Người nhận là Manager có phân công, HR đang hoạt động ở bước HR, hoặc Employee sở hữu nghiệp vụ. Kết quả phù hợp dùng ngưỡng FR-13 hiện tại và chống lặp theo cặp vị trí–Employee.
+
+Trước mỗi lần gửi `CYCLE_REMINDER`, worker kiểm tra lại chu kỳ còn mở trong khoảng ngày bắt đầu đến ngày kết thúc, tính cả hai ngày theo `Asia/Ho_Chi_Minh`. Worker kiểm tra lại người nhận và trạng thái đánh giá. Nhắc chờ xử lý khi worker ngừng nhiều ngày sẽ chuyển sang `SKIPPED` nếu chu kỳ đã đóng, chưa mở hoặc nhân viên đã hoàn thành.
 
 Worker dùng `FOR UPDATE SKIP LOCKED`, lưu lần thử, lease, trạng thái và mã lỗi. Có tối đa bốn lần thử, với backoff 15/30/60 giây. Không lưu nội dung email hoặc thông tin xác thực vào nhật ký lỗi. Nếu tiến trình mất sau khi SMTP nhận thư, lease hết hạn chuyển sang `UNKNOWN`; retry khi máy chủ đã nhận nhưng kết nối báo lỗi vẫn có thể tạo thư trùng. Giám sát `FAILED` và `UNKNOWN` qua bảng outbox.

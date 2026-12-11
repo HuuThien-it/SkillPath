@@ -147,6 +147,7 @@ public class AssessmentCycles {
 
     @Transactional
     public void queueReminders() {
+        var day = today();
         record Due(long cycle, long employee) { }
         var due = db.sql("""
                 SELECT m.cycle_id,m.employee_id
@@ -159,7 +160,7 @@ public class AssessmentCycles {
                   AND NOT EXISTS (SELECT 1 FROM notification_outbox n
                       WHERE n.event_key=CONCAT('CYCLE_REMINDER:',m.cycle_id,'-',m.employee_id,':',m.employee_id))
                 ORDER BY c.ends_on,m.cycle_id,m.employee_id LIMIT 100
-                """).param("today", today()).param("through", today().plusDays(7))
+                """).param("today", day).param("through", day.plusDays(7))
                 .query((r, i) -> new Due(r.getLong("cycle_id"), r.getLong("employee_id"))).list();
         for (Due item : due) {
             notifications.enqueue(NotificationOutbox.Kind.CYCLE_REMINDER, item.cycle() + "-" + item.employee(),
@@ -174,5 +175,5 @@ public class AssessmentCycles {
         if (!allowed) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
-    private LocalDate today() { return LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")); }
+    public static LocalDate today() { return LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")); }
 }
