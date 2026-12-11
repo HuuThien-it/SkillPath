@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.*;
 @Transactional(readOnly = true)
 public class ManagerReportsController {
     public record Employee(long id, String name, Long departmentId, String department, Long positionId,
-                           String position, long confirmed, long pendingManager, long pendingHr, long approved,
+                           String position, long confirmed, long pendingManager, long pendingHr, long evidenceRequested, long approved,
                            long rejected, long missing, long roadmaps, long completed, Integer progress) { }
     public record Summary(long employees, long active, long confirmed, long pendingManager, long pendingHr,
-                          long approved, long rejected, long missing, long roadmaps, long completed, Integer progress) { }
+                          long evidenceRequested, long approved, long rejected, long missing, long roadmaps, long completed, Integer progress) { }
     public record Group(Long id, String name, Summary metrics) { }
     public record Report(Summary summary, List<Group> departments, List<Group> positions, List<Employee> employees) { }
     public record Course(long id, String title, String resourceUrl) { }
@@ -65,6 +65,7 @@ public class ManagerReportsController {
             ), proposals AS (
                 SELECT e.id, SUM(r.status='PENDING_MANAGER') AS pending_manager,
                        SUM(r.status='APPROVED_MANAGER') AS pending_hr,
+                       SUM(r.status IN ('EVIDENCE_MANAGER','EVIDENCE_HR')) AS evidence_requested,
                        SUM(r.status='CONFIRMED_HR') AS approved, SUM(r.status='REJECTED') AS rejected
                 FROM people e JOIN skill_update_requests r ON r.employee_id=e.id GROUP BY e.id
             ), progress_by_roadmap AS (
@@ -79,7 +80,8 @@ public class ManagerReportsController {
             ), missing AS (SELECT id,COUNT(*) AS total FROM gaps GROUP BY id)
             , stats AS (
             SELECT e.*, COALESCE(c.total,0) AS confirmed, COALESCE(a.pending_manager,0) AS pending_manager,
-                   COALESCE(a.pending_hr,0) AS pending_hr, COALESCE(a.approved,0) AS approved,
+                   COALESCE(a.pending_hr,0) AS pending_hr, COALESCE(a.evidence_requested,0) AS evidence_requested,
+                   COALESCE(a.approved,0) AS approved,
                    COALESCE(a.rejected,0) AS rejected, COALESCE(g.total,0) AS missing,
                    COALESCE(p.roadmaps,0) AS roadmaps, COALESCE(p.completed,0) AS completed, p.progress
             FROM people e LEFT JOIN confirmed c ON c.id=e.id LEFT JOIN proposals a ON a.id=e.id
@@ -157,7 +159,7 @@ public class ManagerReportsController {
     private static final String TOTALS = """
             COUNT(*) AS employees, COUNT(*) AS active, COALESCE(SUM(confirmed),0) AS confirmed,
             COALESCE(SUM(pending_manager),0) AS pending_manager, COALESCE(SUM(pending_hr),0) AS pending_hr,
-            COALESCE(SUM(approved),0) AS approved, COALESCE(SUM(rejected),0) AS rejected,
+            COALESCE(SUM(evidence_requested),0) AS evidence_requested, COALESCE(SUM(approved),0) AS approved, COALESCE(SUM(rejected),0) AS rejected,
             COALESCE(SUM(missing),0) AS missing, COALESCE(SUM(roadmaps),0) AS roadmaps,
             COALESCE(SUM(completed),0) AS completed,
             ROUND(SUM(progress*roadmaps)/NULLIF(SUM(roadmaps),0)) AS progress
@@ -174,7 +176,8 @@ public class ManagerReportsController {
                 + " FROM stats GROUP BY " + id + "," + column + " ORDER BY " + column + "," + id, jwt, q, positionId)
                 .query((row, i) -> new Group(row.getObject(1, Long.class), row.getString(2),
                         new Summary(row.getLong("employees"), row.getLong("active"), row.getLong("confirmed"),
-                                row.getLong("pending_manager"), row.getLong("pending_hr"), row.getLong("approved"),
+                                row.getLong("pending_manager"), row.getLong("pending_hr"), row.getLong("evidence_requested"),
+                                row.getLong("approved"),
                                 row.getLong("rejected"), row.getLong("missing"), row.getLong("roadmaps"),
                                 row.getLong("completed"), row.getObject("progress", Integer.class)))).list();
     }

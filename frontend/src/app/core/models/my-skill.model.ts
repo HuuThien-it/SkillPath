@@ -1,4 +1,6 @@
-export type SkillRequestStatus = 'PENDING_MANAGER' | 'APPROVED_MANAGER' | 'REJECTED' | 'CONFIRMED_HR';
+import type { ReviewEntry } from '../services/approval.service';
+
+export type SkillRequestStatus = 'PENDING_MANAGER' | 'APPROVED_MANAGER' | 'EVIDENCE_MANAGER' | 'EVIDENCE_HR' | 'REJECTED' | 'CONFIRMED_HR';
 
 export interface ConfirmedSkill {
   skillId: number;
@@ -27,6 +29,7 @@ export interface MySkillRequest {
   hrDecision: string | null;
   hrReviewedAt: string | null;
   confirmedLevel: number | null;
+  history?: ReviewEntry[];
 }
 
 export interface CreateMySkillRequest {

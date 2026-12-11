@@ -5,6 +5,7 @@
       : 'So sánh kỹ năng đã xác nhận với yêu cầu của vị trí mục tiêu.' }}</p>
   </div>
 </header>
+  <section class="sp-card" aria-label="Hướng dẫn cấp độ"><app-skill-taxonomy /></section>
 <section class="sp-card sp-filters" aria-label="Chọn vị trí">
 <label>{{ isHr ? 'Vị trí cần chỉnh sửa' : 'Vị trí mục tiêu' }}
   <select [ngModel]="selectedId" (ngModelChange)="select($event)" [disabled]="busy()">

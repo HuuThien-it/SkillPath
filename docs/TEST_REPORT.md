@@ -209,3 +209,107 @@ Sẵn sàng review cục bộ. Chưa tạo commit hay PR. Hồi quy Google Login
 - `frontend/src/app/layout/app-shell.component.html`
 - `frontend/src/app/layout/app-shell.component.ts`
 - `scripts/test-employee-v2-qa.mjs`
+
+## SRS Completion ngày 11/12/2026
+
+Worktree `F:/SkillPath_SRS_COMPLETION`, nhánh `feature/skillpath-srs-completion`, baseline `9b9d938`. MySQL 8.0.46 QA chạy ở loopback cổng 43397. API QA ở 38088, 38089 và 39127. SMTP giả lập ở 34201, chỉ nhận các địa chỉ `.invalid`. Dữ liệu và ảnh kiểm thử nằm trong thư mục QA bỏ qua Git.
+
+| Kiểm tra | Kết quả thực tế |
+| --- | --- |
+| Maven `verify` | PASS. 36 test, 0 lỗi, 0 bỏ qua. Biên dịch đích Java 21 và đóng gói Spring Boot. |
+| Angular production build và bundle budget | PASS. Initial 367,32 kB, truyền ước tính 99,19 kB. Budget cảnh báo 500 kB, lỗi 1 MB. |
+| MySQL schema mới | PASS. Áp dụng migration 01–23 theo thứ tự. |
+| Nâng cấp từ 18 có dữ liệu | PASS. Đối chiếu bản ghi đề xuất, hai quyết định trước đó, kỹ năng chính thức, metadata và hàm băm bytes tệp, lịch sử dự án và liên kết kỹ năng trước/sau migration 19–23. |
+| Quyền DB tối thiểu | PASS. Đọc quyền runtime từ MySQL QA cho các bảng mới. Quyền xóa chỉ dùng với bộ lọc cá nhân. |
+| Employee → Manager → HR, Evidence regression | PASS. Roadmap, Evidence, competency MVP, HR V2 và Manager V2 qua trên MySQL QA. 409 sau Manager chuyển HR hoặc sau HR xác nhận. Kiểm tra IDOR và dữ liệu trước/sau khi gắn thất bại. |
+| Bổ sung minh chứng | PASS. Cả hai cấp, lý do, gửi lại đúng bước, lịch sử, quyền, hai lần chuyển trạng thái đồng thời và KPI có scope. |
+| FR-16 SMTP giả lập và hai worker | PASS. SMTP trả 451 rồi 250, backoff quan sát ít nhất 15 giây. Kiểm tra khóa chống trùng và một lần nhắc cho nhân viên chưa hoàn thành. Fixture có lease hết hạn thành UNKNOWN. Fixture lỗi ở lần thứ tư thành FAILED và có lịch sử lỗi. |
+| BR-07 chu kỳ | PASS. Khởi tạo, ngày, trùng, phạm vi, danh sách chưa đánh giá, lịch sử và hoàn tất từ đánh giá thật. Cấp chính thức giữ nguyên. |
+| UC-11 People Search và CSV | PASS. Lọc kết hợp, phân trang, CSV chống công thức, ownership tiêu chí, phạm vi sau phân công lại. |
+| FR-04 | PASS. Mô tả cấp do HR chỉnh, đọc được từ Employee, mã cấp 1–5 giữ ổn định. |
+| Employee V2 trên schema đã nâng cấp | PASS. Chạy `test-employee-v2-qa.mjs` qua API 39127 với schema nâng cấp. Bao gồm dự án, Evidence, xét duyệt, FR-13, gợi ý khóa học và Roadmap. |
+| Edge và Royal Violet | PASS. 57 tổ hợp màn hình và kích thước, đủ ADMIN/HR/MANAGER/EMPLOYEE tại 1440, 768, 360 px. Kiểm tra tìm kiếm/lưu/CSV, KPI và danh sách chưa đánh giá, ngày chu kỳ theo múi giờ Việt Nam, Escape và trả focus, tải và gửi lại minh chứng, chỉnh đề xuất đã bị từ chối. |
+| Google Login và Gmail SMTP/OTP thật | SKIP trong lượt này. Chủ dự án đã trực tiếp xác minh PASS trước đó. Kiểm thử tự động khôi phục mật khẩu vẫn qua trong Maven. |
+| `npm audit` | Rà soát đủ 15 phát hiện ở cây dev, gồm 14 moderate và 1 high từ `tar@7.5.24` qua Angular CLI/pacote và node-gyp. `npm audit --omit=dev` trả 0. Manifest và lockfile giữ nguyên. |
+| Git diff và bí mật | PASS. `git diff --check`, kiểm tra mẫu bí mật trong tệp thay đổi và tệp mới, đối chiếu migration 01–18. |
+| Thời hạn lưu giữ 2 năm, SLA email 5 phút, TLS, mã hóa lưu trữ, tải và screen reader | NOT RUN trong môi trường triển khai. Kiểm tra snapshot và dữ liệu hiện hữu chỉ chứng minh bảo toàn dữ liệu khi nâng cấp. |
+
+Ảnh Edge trong `backend/target/srs-qa/screenshots/` gồm `people-search-desktop.png`, `assessment-cycles-desktop.png`, `request-evidence-desktop.png` và `evidence-employee-mobile.png`. Các ảnh dùng dữ liệu QA giả.
+
+Nhánh sẵn sàng review thay đổi. Truy vết các điểm chưa chốt trong [SRS Traceability](SRS_TRACEABILITY.md) và [Requirements Traceability](REQUIREMENTS_TRACEABILITY.md). Hướng mở rộng module nằm ở [V3 Foundation](V3_FOUNDATION.md).
+
+### Tệp thay đổi của đợt SRS Completion
+
+- `backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java`
+- `backend/src/main/java/com/skilldevelopment/approval/ApprovalModels.java`
+- `backend/src/main/java/com/skilldevelopment/approval/ReviewDecision.java`
+- `backend/src/main/java/com/skilldevelopment/approval/SkillRequestReview.java`
+- `backend/src/main/java/com/skilldevelopment/approval/SkillRequestReviewRepository.java`
+- `backend/src/main/java/com/skilldevelopment/assessment/AssessmentController.java`
+- `backend/src/main/java/com/skilldevelopment/assessment/AssessmentCycles.java`
+- `backend/src/main/java/com/skilldevelopment/assessment/AssessmentReminders.java`
+- `backend/src/main/java/com/skilldevelopment/dashboard/CompetencyDashboardController.java`
+- `backend/src/main/java/com/skilldevelopment/dashboard/DepartmentCompetencyService.java`
+- `backend/src/main/java/com/skilldevelopment/dashboard/ManagerReportsController.java`
+- `backend/src/main/java/com/skilldevelopment/evidence/EvidenceController.java`
+- `backend/src/main/java/com/skilldevelopment/notification/NotificationDelivery.java`
+- `backend/src/main/java/com/skilldevelopment/notification/NotificationOutbox.java`
+- `backend/src/main/java/com/skilldevelopment/notification/NotificationWorker.java`
+- `backend/src/main/java/com/skilldevelopment/people/PeopleSearchRepository.java`
+- `backend/src/main/java/com/skilldevelopment/people/PeopleSearchResource.java`
+- `backend/src/main/java/com/skilldevelopment/people/PeopleSearchService.java`
+- `backend/src/main/java/com/skilldevelopment/position/PositionService.java`
+- `backend/src/main/java/com/skilldevelopment/profile/EmployeeDashboardController.java`
+- `backend/src/main/java/com/skilldevelopment/profile/MySkillController.java`
+- `backend/src/main/java/com/skilldevelopment/profile/MySkillModels.java`
+- `backend/src/main/java/com/skilldevelopment/profile/SkillRequestStatus.java`
+- `backend/src/main/java/com/skilldevelopment/profile/SkillUpdateRequest.java`
+- `backend/src/main/java/com/skilldevelopment/skill/SkillTaxonomyController.java`
+- `backend/src/main/resources/application.properties`
+- `backend/src/test/java/com/skilldevelopment/approval/ManagerScopeTest.java`
+- `backend/src/test/java/com/skilldevelopment/people/PeopleSearchServiceTest.java`
+- `db/19_workflow_notifications.sql`
+- `db/20_evidence_supplements.sql`
+- `db/21_people_search_filters.sql`
+- `db/22_assessment_cycles.sql`
+- `db/23_skill_taxonomy_descriptions.sql`
+- `docs/API_DOCUMENTATION.md`
+- `docs/DESIGN_SYSTEM.md`
+- `docs/REQUIREMENTS_TRACEABILITY.md`
+- `docs/SRS_TRACEABILITY.md`
+- `docs/TEST_REPORT.md`
+- `docs/V3_FOUNDATION.md`
+- `frontend/src/app/app.routes.ts`
+- `frontend/src/app/core/models/approval.model.ts`
+- `frontend/src/app/core/models/my-skill.model.ts`
+- `frontend/src/app/core/services/approval.service.ts`
+- `frontend/src/app/core/services/my-skill.service.ts`
+- `frontend/src/app/features/approvals/approvals.component.html`
+- `frontend/src/app/features/approvals/approvals.component.ts`
+- `frontend/src/app/features/assessment/assessment-cycles.component.html`
+- `frontend/src/app/features/assessment/assessment-cycles.component.ts`
+- `frontend/src/app/features/dashboard/dashboard.component.html`
+- `frontend/src/app/features/dashboard/dashboard.component.ts`
+- `frontend/src/app/features/evidence/employee-evidence.component.ts`
+- `frontend/src/app/features/hr/hr-api.ts`
+- `frontend/src/app/features/hr/hr-employees.component.html`
+- `frontend/src/app/features/hr/hr-reports.component.html`
+- `frontend/src/app/features/hr/hr-reports.component.ts`
+- `frontend/src/app/features/manager/manager-report.component.html`
+- `frontend/src/app/features/manager/manager-report.component.ts`
+- `frontend/src/app/features/my-skills/my-skills.component.css`
+- `frontend/src/app/features/my-skills/my-skills.component.html`
+- `frontend/src/app/features/my-skills/my-skills.component.ts`
+- `frontend/src/app/features/people-search/people-search-polish.css`
+- `frontend/src/app/features/people-search/people-search.component.html`
+- `frontend/src/app/features/people-search/people-search.component.ts`
+- `frontend/src/app/features/positions/positions.component.html`
+- `frontend/src/app/features/positions/positions.component.ts`
+- `frontend/src/app/features/skills/skill-taxonomy.component.ts`
+- `frontend/src/app/features/skills/skills-page.component.html`
+- `frontend/src/app/features/skills/skills-page.component.ts`
+- `frontend/src/app/layout/app-shell.component.html`
+- `frontend/src/app/layout/app-shell.component.ts`
+- `README.md`
+- `scripts/test-evidence-qa.mjs`
+- `scripts/test-srs-completion-qa.mjs`

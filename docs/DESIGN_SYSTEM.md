@@ -59,3 +59,7 @@ Các nguyên tắc này áp dụng cho Angular SkillPath. Login, Profile và Ski
 | Đăng xuất | `log-out` |
 
 SVG nội bộ nằm ở `frontend/public/icons/outline.svg`. Không cần cài thêm thư viện icon.
+
+## Màn hình SRS Completion
+
+People Search và Chu kỳ đánh giá dùng `sp-page-header`, `sp-card`, `sp-form-layout`, `sp-filters`, `sp-button` và wrapper cuộn ngang cho bảng. Mục Chu kỳ đánh giá dùng icon `clipboard-list`. KPI chu kỳ dùng `MetricComponent` và số tổng hợp từ API của đúng vai trò. Dialog đánh giá dùng `ModalDirective`, gồm phím Escape và trả focus. Hướng dẫn cấp độ trong Danh mục kỹ năng, Hồ sơ kỹ năng, Xét duyệt, Skill Gap và Chu kỳ dùng chung phần mô tả do HR cấu hình. Lịch sử đề xuất của Employee xếp theo thẻ ở màn hình hẹp để đọc lý do và thao tác gửi lại trực tiếp.

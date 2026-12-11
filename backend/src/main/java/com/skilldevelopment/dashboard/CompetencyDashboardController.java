@@ -60,7 +60,7 @@ public class CompetencyDashboardController {
                 UNION ALL SELECT CONCAT('level:',level),COUNT(*) FROM confirmed GROUP BY level
                 UNION ALL SELECT CONCAT('pending:',r.status),COUNT(*) FROM skill_update_requests r
                     JOIN scope e ON e.id=r.employee_id
-                    WHERE r.status IN ('PENDING_MANAGER','APPROVED_MANAGER') GROUP BY r.status
+                    WHERE r.status IN ('PENDING_MANAGER','APPROVED_MANAGER','EVIDENCE_MANAGER','EVIDENCE_HR') GROUP BY r.status
                 UNION ALL SELECT IF(missing=1,'gap:missing','gap:met'),COUNT(*) FROM gaps GROUP BY missing
                 UNION ALL SELECT 'roadmaps',COUNT(*) FROM progress
                 UNION ALL SELECT 'roadmaps:complete',COUNT(*) FROM progress WHERE completion=100

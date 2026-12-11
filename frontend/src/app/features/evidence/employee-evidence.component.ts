@@ -36,7 +36,7 @@ export class EmployeeEvidenceComponent {
     forkJoin({skills: this.catalog.getSkills(), proposals: this.mySkills.getRequests()}).subscribe({
       next: data => {
         this.skills.set(data.skills);
-        this.proposals.set(data.proposals.filter(proposal => proposal.status === 'PENDING_MANAGER'));
+        this.proposals.set(data.proposals.filter(proposal => ['PENDING_MANAGER', 'EVIDENCE_MANAGER', 'EVIDENCE_HR'].includes(proposal.status)));
         this.busy.set(false);
       },
       error: () => { this.error.set(true); this.busy.set(false); }

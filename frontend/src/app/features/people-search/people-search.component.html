@@ -1,44 +1,85 @@
-<div class="sp-people-polish">
-<h1>Tìm kiếm nhân sự</h1>
-<p>Kết quả dựa trên cấp độ kỹ năng đã được HR xác nhận.</p>
-<form (ngSubmit)="search()">
-  <label for="people-skill">Kỹ năng</label>
-  <select id="people-skill" name="skill" [(ngModel)]="criteria.skillId" required [disabled]="loading()">
-    <option [ngValue]="null">Chọn kỹ năng</option>
-    @for (skill of skills(); track skill.id) { <option [ngValue]="skill.id">{{ skill.name }}</option> }
-  </select>
-  <label for="people-level">Cấp độ tối thiểu</label>
-  <select id="people-level" name="level" [(ngModel)]="criteria.minLevel" [disabled]="loading()">
-    @for (level of levels; track level) { <option [ngValue]="level">{{ level }}/5</option> }
-  </select>
-  <label for="people-certificate">Tên hoặc tổ chức cấp chứng chỉ</label>
-  <input id="people-certificate" name="certificate" [(ngModel)]="criteria.certificate" maxlength="150" [disabled]="loading()">
-  <button type="submit" [disabled]="loading() || criteria.skillId === null">Tìm kiếm</button>
-</form>
+<header class="sp-page-header">
+  <div><h1>Tìm kiếm nhân sự</h1><p>Lọc theo hồ sơ, kỹ năng chính thức, chứng chỉ và kinh nghiệm dự án.</p></div>
+</header>
 @if (loading()) { <p role="status">Đang tải…</p> }
-@if (error()) {
-  <p role="alert">{{ error() }}</p>
-  @if (!skills().length) { <button type="button" (click)="loadSkills()">Tải lại danh mục</button> }
-}
-@if (!loading() && !error() && !skills().length) { <p>Chưa có kỹ năng đang hoạt động.</p> }
+@if (notice()) { <p role="status">{{ notice() }}</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+<form class="sp-card" (ngSubmit)="search()">
+  <fieldset class="sp-form-group">
+    <legend>Bộ lọc</legend>
+    <div class="sp-form-layout">
+      @for (field of fields; track field.key) {
+        <label>{{ field.label }} <input type="search" [name]="field.key" [(ngModel)]="criteria[field.key]" [maxlength]="field.max"></label>
+      }
+      <label>Kỹ năng chính thức
+        <select name="skill" [(ngModel)]="criteria.skillId">
+          <option [ngValue]="null">Tất cả</option>
+          @for (skill of skills(); track skill.id) { <option [ngValue]="skill.id">{{ skill.name }}</option> }
+        </select>
+      </label>
+      <label>Cấp độ tối thiểu
+        <select name="level" [(ngModel)]="criteria.minLevel">
+          @for (level of levels; track level) { <option [ngValue]="level">{{ level }}/5</option> }
+        </select>
+      </label>
+      <label>Kỹ năng sử dụng trong dự án
+        <select name="projectSkill" [(ngModel)]="criteria.projectSkillId">
+          <option [ngValue]="null">Tất cả</option>
+          @for (skill of skills(); track skill.id) { <option [ngValue]="skill.id">{{ skill.name }}</option> }
+        </select>
+      </label>
+    </div>
+  </fieldset>
+  <button class="sp-button sp-button--primary" type="submit" [disabled]="loading()">Tìm kiếm</button>
+</form>
+
+<section class="sp-card" aria-labelledby="saved-search-title">
+  <h2 id="saved-search-title">Bộ lọc đã lưu</h2>
+  @if (!saved().length) { <p class="sp-empty">Chưa có bộ lọc trên trang này.</p> }
+  @else {
+    <ul class="saved-filters">
+      @for (item of saved(); track item.id) {
+        <li><button class="sp-button" type="button" [disabled]="loading()" (click)="apply(item)">{{ item.label }}</button>
+          <button class="sp-button sp-button--ghost" type="button" [disabled]="loading()"
+            [attr.aria-label]="'Bỏ bộ lọc ' + item.label" (click)="remove(item.id)">Bỏ</button></li>
+      }
+    </ul>
+  }
+  @if (savedPage || saved().length === 50) {
+    <nav class="sp-actions" aria-label="Phân trang bộ lọc đã lưu">
+      <button class="sp-button" type="button" [disabled]="loading() || !savedPage" (click)="changeSavedPage(savedPage - 1)">Trang trước</button>
+      <button class="sp-button" type="button" [disabled]="loading() || saved().length < 50" (click)="changeSavedPage(savedPage + 1)">Trang sau</button>
+    </nav>
+  }
+</section>
+
 @if (result(); as page) {
-  <section aria-label="Kết quả tìm kiếm">
-    <h2>Kết quả</h2>
-    @if (page.total === 0) { <p role="status">Không tìm thấy nhân viên phù hợp.</p> }
+  <section class="sp-card" aria-labelledby="people-results-title">
+    <h2 id="people-results-title">Kết quả</h2>
+    <form class="sp-filters" (ngSubmit)="save()">
+      <label>Tên bộ lọc <input name="filterLabel" [(ngModel)]="label" maxlength="100"></label>
+      <button class="sp-button" type="submit" [disabled]="loading() || !label.trim()">Lưu bộ lọc</button>
+      <button class="sp-button" type="button" (click)="export()" [disabled]="loading() || !page.total">Xuất CSV</button>
+    </form>
+    @if (!page.total) { <p class="sp-empty" role="status">Không tìm thấy nhân viên phù hợp.</p> }
     @else {
       <p role="status">{{ page.total }} nhân viên phù hợp · Trang {{ page.page + 1 }}</p>
-      <ul>
-        @for (match of page.items; track match.employeeId) {
-          <li><strong>{{ match.fullName }}</strong> · {{ match.skillName }} cấp {{ match.level }}/5
-            @if (match.certificateMatched) { <small> · Có minh chứng tải lên khớp bộ lọc</small> }
-          </li>
-        }
-      </ul>
-      <div class="pages">
-        <button type="button" (click)="open(page.page - 1)" [disabled]="loading() || page.page === 0">Trang trước</button>
-        <button type="button" (click)="open(page.page + 1)" [disabled]="loading() || (page.page + 1) * page.size >= page.total">Trang sau</button>
+      <div class="people-table" tabindex="0" role="region" aria-label="Bảng kết quả nhân sự">
+        <table>
+          <thead><tr><th scope="col">Nhân viên</th><th scope="col">Phòng ban</th><th scope="col">Vị trí</th><th scope="col">Kỹ năng</th></tr></thead>
+          <tbody>
+            @for (match of page.items; track match.employeeId) {
+              <tr><td><a [routerLink]="[isManager ? '/manager/employees' : '/hr/employees', match.employeeId]">{{ match.fullName }}</a></td>
+                <td>{{ match.department ?? '—' }}</td><td>{{ match.position ?? '—' }}</td>
+                <td>{{ match.skillName ? (match.skillName + ' · ' + match.level + '/5') : '—' }}</td></tr>
+            }
+          </tbody>
+        </table>
       </div>
+      <nav class="sp-actions" aria-label="Phân trang kết quả nhân sự">
+        <button class="sp-button" type="button" (click)="open(page.page - 1)" [disabled]="loading() || page.page === 0">Trang trước</button>
+        <button class="sp-button" type="button" (click)="open(page.page + 1)" [disabled]="loading() || (page.page + 1) * page.size >= page.total">Trang sau</button>
+      </nav>
     }
   </section>
 }
-</div>

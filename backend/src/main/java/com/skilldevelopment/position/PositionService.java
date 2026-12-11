@@ -1,6 +1,7 @@
 package com.skilldevelopment.position;
 
 import com.skilldevelopment.position.PositionModels.*;
+import com.skilldevelopment.notification.NotificationOutbox;
 import java.sql.Statement;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -17,11 +18,17 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PositionService {
+    public static final int RECOMMENDATION_THRESHOLD_PERCENT = 70;
     private static final RowMapper<Position> POSITION = (row, index) -> new Position(
             row.getLong("id"), row.getString("name"), row.getString("description"), row.getBoolean("active"));
     private final JdbcTemplate jdbc;
 
-    public PositionService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final NotificationOutbox notifications;
+
+    public PositionService(JdbcTemplate jdbc, NotificationOutbox notifications) {
+        this.jdbc = jdbc;
+        this.notifications = notifications;
+    }
 
     @Transactional(readOnly = true)
     public List<Position> list(boolean activeOnly) {
@@ -78,6 +85,7 @@ public class PositionService {
             jdbc.update("INSERT INTO position_skill_requirements VALUES (?, ?, ?)",
                     positionId, requirement.skillId(), requirement.level());
         }
+        if (edit.active() && !edit.skills().isEmpty()) notifications.queuePositionMatches(positionId, null);
         return framework(positionId);
     }
 
@@ -111,7 +119,7 @@ public class PositionService {
     }
 
     static boolean meetsRecommendationThreshold(Analysis match) {
-        return !match.skills().isEmpty() && 100L * match.achieved() >= 70L * match.skills().size();
+        return !match.skills().isEmpty() && 100L * match.achieved() >= (long) RECOMMENDATION_THRESHOLD_PERCENT * match.skills().size();
     }
 
     private Optional<Analysis> analyze(Position target, long employeeId) {

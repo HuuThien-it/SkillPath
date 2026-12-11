@@ -10,10 +10,12 @@ import { SkillFormComponent } from './skill-form/skill-form.component';
 
 type CategoryFilter = SkillCategory | 'ALL';
 
+import { SkillTaxonomyComponent } from './skill-taxonomy.component';
+
 @Component({
   selector: 'app-skills-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, SkillFormComponent, ModalDirective],
+  imports: [CommonModule, FormsModule, SkillFormComponent, ModalDirective, SkillTaxonomyComponent],
   templateUrl: './skills-page.component.html'
 })
 export class SkillsPageComponent implements OnInit {

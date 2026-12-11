@@ -70,8 +70,8 @@
     }
   </section>
 } @else {
-  @if (isManager && routeHasProfile()) {
-    <a routerLink="/manager/employees">Về danh sách</a>
+  @if (routeHasProfile()) {
+    <a [routerLink]="isManager ? '/manager/employees' : '/hr/employees'">Về danh sách</a>
   } @else {
     <button type="button" [disabled]="actionLoading()" (click)="selected.set(null)">Về danh sách</button>
   }

@@ -8,7 +8,7 @@ import { Department, HrApi, Position, hrParams, saveHrFile } from './hr-api';
 
 interface DepartmentReport {
   departmentId: number | null; name: string | null; employees: number; confirmedSkills: number;
-  pendingManager: number; pendingHr: number; roadmaps: number; completedRoadmaps: number;
+  pendingManager: number; pendingHr: number; evidenceRequested: number; roadmaps: number; completedRoadmaps: number;
   averageProgress: number | null;
 }
 interface Report {
@@ -43,8 +43,9 @@ export class HrReportsComponent implements OnInit {
     employees: total.employees + row.employees,
     confirmed: total.confirmed + row.confirmedSkills,
     pendingManager: total.pendingManager + row.pendingManager,
-    pendingHr: total.pendingHr + row.pendingHr
-  }), {employees: 0, confirmed: 0, pendingManager: 0, pendingHr: 0}));
+    pendingHr: total.pendingHr + row.pendingHr,
+    evidenceRequested: total.evidenceRequested + (row.evidenceRequested ?? 0)
+  }), {employees: 0, confirmed: 0, pendingManager: 0, pendingHr: 0, evidenceRequested: 0}));
   readonly needs = signal<TrainingNeed[]>([]);
   readonly trainingSummaryError = signal(false);
   readonly trainingByPosition = computed(() => {

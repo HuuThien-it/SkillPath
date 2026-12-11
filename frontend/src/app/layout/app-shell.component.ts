@@ -115,6 +115,7 @@ export class AppShellComponent implements OnDestroy {
     if (path.startsWith('/manager/reports')) return 'Báo cáo năng lực nhân viên';
     if (path.startsWith('/hr/employees')) return 'Hồ sơ nhân viên';
     if (path.startsWith('/hr/training')) return 'Nhu cầu đào tạo';
+    if (path.startsWith('/assessment-cycles')) return 'Chu kỳ đánh giá';
     if (path.startsWith('/people-search')) return 'Tìm kiếm nhân sự';
     if (path.startsWith('/approvals')) return this.auth.user()?.role === 'MANAGER' ? 'Đánh giá kỹ năng' : 'Xét duyệt kỹ năng';
     if (path.startsWith('/roadmap')) return 'Lộ trình phát triển';

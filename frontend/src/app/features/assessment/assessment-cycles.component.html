@@ -1,0 +1,138 @@
+<header class="sp-page-header">
+  <div><h1>Chu kỳ đánh giá</h1><p>Theo dõi các đợt đánh giá năng lực và nhân viên chưa được đánh giá.</p></div>
+  <button class="sp-button" type="button" [disabled]="busy()" (click)="initialize()">Tải lại</button>
+</header>
+@if (busy()) { <p role="status">Đang xử lý…</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (notice()) { <p role="status">{{ notice() }}</p> }
+
+@if (!manager) {
+  <form class="sp-card" (ngSubmit)="create()">
+    <fieldset class="sp-form-group">
+      <legend>Tạo chu kỳ</legend>
+      <div class="sp-form-layout">
+        <label>Tên chu kỳ <input name="name" [(ngModel)]="name" maxlength="120" required></label>
+        <label>Ngày bắt đầu <input name="startsOn" [(ngModel)]="startsOn" type="date" required></label>
+        <label>Ngày kết thúc <input name="endsOn" [(ngModel)]="endsOn" [min]="startsOn" type="date" required></label>
+        <label>Phòng ban tham gia
+          <select name="departmentIds" multiple [(ngModel)]="departmentIds" required>
+            @for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }}</option> }
+          </select>
+        </label>
+      </div>
+    </fieldset>
+    <button class="sp-button sp-button--primary" type="submit"
+      [disabled]="busy() || !name.trim() || !startsOn || !endsOn || !departmentIds.length">Tạo chu kỳ</button>
+  </form>
+}
+<section class="sp-card" aria-labelledby="cycles-title">
+  <h2 id="cycles-title">Danh sách chu kỳ</h2>
+  @if (!busy() && !cycles().length) { <p class="sp-empty">Trang này chưa có chu kỳ.</p> }
+  @if (cycles().length) {
+    <div class="cycle-table" tabindex="0" role="region" aria-label="Bảng chu kỳ">
+      <table>
+        <thead><tr><th scope="col">Chu kỳ</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Đã đánh giá</th></tr></thead>
+        <tbody>
+          @for (cycle of cycles(); track cycle.id) {
+            <tr>
+              <td><button class="sp-button sp-button--ghost" type="button" [disabled]="busy()"
+                [attr.aria-pressed]="selected()?.id === cycle.id" (click)="open(cycle)">{{ cycle.name }}</button></td>
+              <td>{{ cycle.startsOn | date:'dd/MM/yyyy' }} – {{ cycle.endsOn | date:'dd/MM/yyyy' }}</td>
+              <td><span class="sp-status">{{ statuses[cycle.status] }}</span></td>
+              <td class="sp-number">{{ cycle.completed }}/{{ cycle.employees }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (page || cycles().length === size) {
+    <nav class="sp-actions" aria-label="Phân trang chu kỳ">
+      <button class="sp-button" type="button" [disabled]="busy() || !page" (click)="changePage(page - 1)">Trang trước</button>
+      <button class="sp-button" type="button" [disabled]="busy() || cycles().length < size" (click)="changePage(page + 1)">Trang sau</button>
+    </nav>
+  }
+</section>
+
+@if (selected(); as cycle) {
+  <section class="sp-card" aria-labelledby="cycle-detail-title">
+    <h2 id="cycle-detail-title">{{ cycle.name }}</h2>
+    <dl class="sp-metrics">
+      <div spMetric icon="users" label="Nhân viên" [value]="cycle.employees"></div>
+      <div spMetric icon="clipboard-check" label="Đã đánh giá" [value]="cycle.completed"></div>
+      <div spMetric icon="clipboard-list" label="Chưa đánh giá" [value]="cycle.employees - cycle.completed"></div>
+    </dl>
+    <p>Nhân viên được tính là đã đánh giá khi Manager lưu ít nhất một đánh giá có kỹ năng và cấp độ trong chu kỳ.</p>
+    <label class="sp-check"><input type="checkbox" [(ngModel)]="incomplete" (ngModelChange)="changeMembers(0)" [disabled]="busy()"> Chỉ hiện nhân viên chưa đánh giá</label>
+    @if (!busy() && !members().length) { <p class="sp-empty">Không có nhân viên phù hợp trên trang này.</p> }
+    @if (members().length) {
+      <div class="cycle-table" tabindex="0" role="region" aria-label="Bảng nhân viên trong chu kỳ">
+        <table>
+          <thead><tr><th scope="col">Nhân viên</th><th scope="col">Tiến độ</th><th scope="col">Đánh giá</th></tr></thead>
+          <tbody>
+            @for (member of members(); track member.employeeId) {
+              <tr>
+                <td><a [routerLink]="[manager ? '/manager/employees' : '/hr/employees', member.employeeId]">{{ member.name }}</a></td>
+                <td><span class="sp-status">{{ member.completed ? 'Đã đánh giá' : 'Chưa đánh giá' }}</span></td>
+                <td><button class="sp-button" type="button" [disabled]="busy()" (click)="openHistory(member)">
+                  {{ manager && cycle.status === 'OPEN' ? 'Đánh giá và lịch sử' : 'Xem lịch sử' }}
+                </button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (memberPage || members().length === size) {
+      <nav class="sp-actions" aria-label="Phân trang nhân viên trong chu kỳ">
+        <button class="sp-button" type="button" [disabled]="busy() || !memberPage" (click)="changeMembers(memberPage - 1)">Trang trước</button>
+        <button class="sp-button" type="button" [disabled]="busy() || members().length < size" (click)="changeMembers(memberPage + 1)">Trang sau</button>
+      </nav>
+    }
+  </section>
+}
+
+@if (reviewMember(); as member) {
+  <dialog spModal class="sp-dialog" aria-labelledby="assessment-title" (dismissed)="closeHistory()">
+    <h2 id="assessment-title">{{ member.name }}</h2>
+    @if (busy()) { <p role="status">Đang xử lý…</p> }
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    <h3>Lịch sử đánh giá</h3>
+    @if (!busy() && !history().length) { <p class="sp-empty">Chưa có đánh giá.</p> }
+    @if (history().length) {
+      <ul>
+        @for (review of history(); track review.skillId) {
+          <li><strong>{{ review.skill }} · {{ review.level }}/5</strong> · {{ review.reviewer }}
+            · {{ (review.reviewedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC
+            @if (review.comment) { <p>{{ review.comment }}</p> }
+          </li>
+        }
+      </ul>
+    }
+    @if (manager && selected()?.status === 'OPEN') {
+      <form (ngSubmit)="assess()">
+        <app-skill-taxonomy />
+        <div class="sp-form-layout">
+          <label>Kỹ năng
+            <select [(ngModel)]="skillId" name="skill" required>
+              <option [ngValue]="null">Chọn kỹ năng</option>
+              @for (skill of skills(); track skill.id) { <option [ngValue]="skill.id">{{ skill.name }}</option> }
+            </select>
+          </label>
+          <label>Cấp độ
+            <select [(ngModel)]="level" name="level">
+              @for (value of levels; track value) { <option [ngValue]="value">{{ value }}/5</option> }
+            </select>
+          </label>
+          <label>Nhận xét <textarea name="comment" [(ngModel)]="comment" rows="3" maxlength="500"></textarea></label>
+        </div>
+        <div class="sp-dialog-actions">
+          <button class="sp-button" type="button" (click)="closeHistory()">Đóng</button>
+          <button class="sp-button sp-button--primary" type="submit" [disabled]="busy() || !skillId">Lưu đánh giá</button>
+        </div>
+      </form>
+    } @else {
+      <button class="sp-button" type="button" (click)="closeHistory()">Đóng</button>
+    }
+  </dialog>
+}

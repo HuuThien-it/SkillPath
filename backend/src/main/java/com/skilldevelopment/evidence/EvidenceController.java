@@ -92,8 +92,8 @@ public class EvidenceController {
                 FOR UPDATE
                 """).param("request", requestId).param("skill", skillId).param("actor", jwt.getSubject())
                 .query(String.class).optional().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (!"PENDING_MANAGER".equals(status)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Manager đã xử lý đề xuất");
+        if (!List.of("PENDING_MANAGER", "EVIDENCE_MANAGER", "EVIDENCE_HR").contains(status)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Trạng thái đề xuất không cho phép gắn minh chứng");
         }
     }
 

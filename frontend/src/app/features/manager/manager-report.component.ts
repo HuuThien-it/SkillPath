@@ -10,6 +10,7 @@ interface Metrics {
   confirmed: number;
   pendingManager: number;
   pendingHr: number;
+  evidenceRequested?: number;
   approved: number;
   rejected: number;
   missing: number;

@@ -38,6 +38,15 @@ public class SkillUpdateRequest {
     @Column(name = "submitted_at", nullable = false)
     private LocalDateTime submittedAt;
 
+    @Column(name = "evidence_count_at_return", nullable = false)
+    private long evidenceCountAtReturn;
+
+    public long getEvidenceCountAtReturn() { return evidenceCountAtReturn; }
+    public void returnForEvidence(SkillRequestStatus status, long evidenceCount) {
+        this.status = status;
+        this.evidenceCountAtReturn = evidenceCount;
+    }
+
     protected SkillUpdateRequest() { }
 
     public SkillUpdateRequest(UserAccount employee, Skill skill, int selfLevel,

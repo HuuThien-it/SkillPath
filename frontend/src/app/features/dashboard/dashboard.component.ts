@@ -13,6 +13,7 @@ interface Overview {
   skills: ConfirmedSkill[];
   pendingManager: number;
   pendingHr: number;
+  evidenceRequested?: number;
   rejected: MySkillRequest[];
   evidenceCount: number;
   currentGap: GapAnalysis | null;

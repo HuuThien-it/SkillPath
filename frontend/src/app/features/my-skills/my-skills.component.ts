@@ -2,7 +2,7 @@ import { EvidenceComponent } from '../evidence/evidence.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { Skill } from '../../core/models/skill.model';
@@ -10,16 +10,19 @@ import { ConfirmedSkill, MySkillRequest, SkillRequestStatus } from '../../core/m
 import { SkillService } from '../../core/services/skill.service';
 import { MySkillService } from '../../core/services/my-skill.service';
 
+import { SkillTaxonomyComponent } from '../skills/skill-taxonomy.component';
+
 @Component({
   selector: 'app-my-skills',
   standalone: true,
-  imports: [EvidenceComponent, CommonModule, FormsModule, RouterLink],
+  imports: [EvidenceComponent, CommonModule, FormsModule, RouterLink, SkillTaxonomyComponent],
   templateUrl: './my-skills.component.html',
   styleUrl: './my-skills.component.css'
 })
 export class MySkillsComponent implements OnInit {
   private readonly skillsApi = inject(SkillService);
   private readonly mySkillApi = inject(MySkillService);
+  private readonly proposalSkill = viewChild.required<ElementRef<HTMLSelectElement>>('proposalSkill');
 
   readonly skills = signal<Skill[]>([]);
   readonly confirmed = signal<ConfirmedSkill[]>([]);
@@ -29,7 +32,7 @@ export class MySkillsComponent implements OnInit {
   readonly error = signal('');
   readonly success = signal('');
 
-  readonly historyStatuses: SkillRequestStatus[] = ['PENDING_MANAGER', 'APPROVED_MANAGER', 'REJECTED', 'CONFIRMED_HR'];
+  readonly historyStatuses: SkillRequestStatus[] = ['PENDING_MANAGER', 'APPROVED_MANAGER', 'EVIDENCE_MANAGER', 'EVIDENCE_HR', 'REJECTED', 'CONFIRMED_HR'];
   confirmedQuery = '';
   category = '';
   historyQuery = '';
@@ -49,7 +52,8 @@ export class MySkillsComponent implements OnInit {
   }
 
   decisionLabel(decision: string): string {
-    const labels: Record<string, string> = { APPROVED: 'Đã duyệt', CONFIRMED: 'Đã xác nhận', REJECTED: 'Từ chối' };
+    const labels: Record<string, string> = { APPROVED: 'Đã duyệt', CONFIRMED: 'Đã xác nhận', REJECTED: 'Từ chối',
+      EVIDENCE_REQUESTED: 'Yêu cầu bổ sung', RESUBMITTED: 'Đã gửi lại minh chứng' };
     return labels[decision] ?? decision;
   }
   selfLevel = 1;
@@ -120,10 +124,49 @@ export class MySkillsComponent implements OnInit {
     });
   }
 
+  editRejected(request: MySkillRequest): void {
+    if (request.status !== 'REJECTED' || this.saving()) return;
+    if (!this.skills().some(skill => skill.id === request.skillId)) {
+      this.error.set('Kỹ năng này đã ngừng hoạt động.');
+      return;
+    }
+    this.skillId = request.skillId;
+    this.selfLevel = request.selfLevel;
+    this.experience = request.experience ?? '';
+    this.evidenceUrl = request.evidenceUrl ?? '';
+    this.error.set('');
+    this.success.set('');
+    this.proposalSkill().nativeElement.focus();
+  }
+
+  needsEvidence(status: SkillRequestStatus): boolean {
+    return status === 'EVIDENCE_MANAGER' || status === 'EVIDENCE_HR';
+  }
+
+  resubmit(id: number): void {
+    if (this.saving()) return;
+    this.saving.set(true);
+    this.error.set('');
+    this.success.set('');
+    this.mySkillApi.resubmit(id).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.success.set('Đã gửi lại minh chứng cho người xét duyệt.');
+        this.reload();
+      },
+      error: (response: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.error.set(response.error?.detail || response.error?.message || 'Không thể gửi lại minh chứng.');
+      }
+    });
+  }
+
   statusLabel(status: SkillRequestStatus): string {
     switch (status) {
       case 'PENDING_MANAGER': return 'Chờ Manager duyệt';
       case 'APPROVED_MANAGER': return 'Chờ HR xác nhận';
+      case 'EVIDENCE_MANAGER': return 'Manager yêu cầu bổ sung';
+      case 'EVIDENCE_HR': return 'HR yêu cầu bổ sung';
       case 'REJECTED': return 'Bị từ chối';
       case 'CONFIRMED_HR': return 'HR đã xác nhận';
     }

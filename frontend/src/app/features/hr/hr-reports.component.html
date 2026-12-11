@@ -52,6 +52,7 @@
     <dl class="sp-metrics" aria-label="Chỉ số năng lực toàn hệ thống">
       <div spMetric icon="users-round" label="Nhân viên" [value]="summary.employees"></div>
       <div spMetric icon="list-checks" label="Kỹ năng chính thức" [value]="summary.confirmed"></div>
+      <div spMetric icon="award" label="Chờ bổ sung minh chứng" [value]="summary.evidenceRequested"></div>
       <div spMetric icon="clock" label="Đề xuất đang xét duyệt" [value]="summary.pendingManager + summary.pendingHr" [detail]="summary.pendingManager + ' chờ Manager · ' + summary.pendingHr + ' chờ HR'"></div>
       <div spMetric icon="target" label="Yêu cầu kỹ năng còn thiếu" [value]="data.missingRequirements"></div>
     </dl>

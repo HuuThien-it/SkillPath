@@ -28,7 +28,7 @@ public class SkillRequestReview {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
-    @Column(nullable = false, length = 12)
+    @Column(nullable = false, length = 20)
     private ReviewDecision decision;
 
     @Column(name = "evaluated_level")
@@ -53,6 +53,7 @@ public class SkillRequestReview {
         this.reviewedAt = LocalDateTime.now(java.time.Clock.systemUTC());
     }
 
+    public Long getId() { return id; }
     public SkillUpdateRequest getRequest() { return request; }
     String getReviewerName() { return reviewer.getFullName(); }
     public ReviewStage getStage() { return stage; }

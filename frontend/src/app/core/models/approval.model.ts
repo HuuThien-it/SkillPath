@@ -14,7 +14,7 @@ export interface ApprovalRequest {
   selfLevel: number;
   experience: string | null;
   evidenceUrl: string | null;
-  status: 'PENDING_MANAGER' | 'APPROVED_MANAGER' | 'REJECTED' | 'CONFIRMED_HR';
+  status: 'PENDING_MANAGER' | 'APPROVED_MANAGER' | 'EVIDENCE_MANAGER' | 'EVIDENCE_HR' | 'REJECTED' | 'CONFIRMED_HR';
   submittedAt: string;
   managerLevel: number | null;
   managerComment: string | null;

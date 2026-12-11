@@ -43,6 +43,7 @@
     <div spMetric icon="users-round" label="Nhân viên được quản lý" [value]="data.summary.employees" [detail]="data.summary.active + ' đang hoạt động'"></div>
     @if (view() !== 'development') {
       <div spMetric icon="clock" label="Chờ Manager" [value]="data.summary.pendingManager"></div>
+      <div spMetric icon="award" label="Chờ bổ sung minh chứng" [value]="data.summary.evidenceRequested ?? '—'"></div>
       <div spMetric icon="clipboard-check" label="Chờ HR" [value]="data.summary.pendingHr"></div>
       <div spMetric icon="list-checks" label="Kỹ năng chính thức" [value]="data.summary.confirmed"></div>
     }

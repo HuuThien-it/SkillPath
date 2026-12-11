@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 public class DepartmentCompetencyService {
     public record DepartmentStats(Long departmentId, String code, String name, Boolean active, long employees,
                                   long managers, long confirmedSkills, long employeesWithConfirmedSkills,
-                                  long pendingManager, long pendingHr, long gapsMissing, long gapsMet, long roadmaps,
+                                  long pendingManager, long pendingHr, long evidenceRequested, long gapsMissing, long gapsMet, long roadmaps,
                                   long completedRoadmaps, Integer averageProgress) { }
 
     private final JdbcClient db;
@@ -69,9 +69,10 @@ public class DepartmentCompetencyService {
                     GROUP BY e.department_id
                 ), pending AS (
                     SELECT e.department_id, SUM(r.status = 'PENDING_MANAGER') AS manager_queue,
-                           SUM(r.status = 'APPROVED_MANAGER') AS hr_queue
+                           SUM(r.status = 'APPROVED_MANAGER') AS hr_queue,
+                           SUM(r.status IN ('EVIDENCE_MANAGER', 'EVIDENCE_HR')) AS evidence_requested
                     FROM employee_scope e JOIN skill_update_requests r ON r.employee_id = e.id
-                    WHERE r.status IN ('PENDING_MANAGER', 'APPROVED_MANAGER')
+                    WHERE r.status IN ('PENDING_MANAGER', 'APPROVED_MANAGER', 'EVIDENCE_MANAGER', 'EVIDENCE_HR')
                     GROUP BY e.department_id
                 ), roadmap_progress AS (
                     SELECT e.department_id, r.id, COALESCE(AVG(s.progress), 100) AS completion
@@ -97,7 +98,7 @@ public class DepartmentCompetencyService {
                     FROM roadmap_gaps GROUP BY department_id
                 )
                 SELECT d.id, d.code, d.name, d.active, people.employees, people.managers,
-                       confirmed.skills, confirmed.employees_with_skills, pending.manager_queue, pending.hr_queue,
+                       confirmed.skills, confirmed.employees_with_skills, pending.manager_queue, pending.hr_queue, pending.evidence_requested,
                        progress.roadmaps, progress.completed, progress.average_progress, gaps.gaps_missing, gaps.gaps_met
                 FROM departments_in_scope d
                 LEFT JOIN people ON people.department_id <=> d.id
@@ -111,7 +112,8 @@ public class DepartmentCompetencyService {
                 .query((row, index) -> new DepartmentStats(row.getObject("id", Long.class), row.getString("code"),
                         row.getString("name"), row.getObject("active", Boolean.class), row.getLong("employees"),
                         row.getLong("managers"), row.getLong("skills"), row.getLong("employees_with_skills"),
-                        row.getLong("manager_queue"), row.getLong("hr_queue"), row.getLong("gaps_missing"),
+                        row.getLong("manager_queue"), row.getLong("hr_queue"), row.getLong("evidence_requested"),
+                        row.getLong("gaps_missing"),
                         row.getLong("gaps_met"), row.getLong("roadmaps"), row.getLong("completed"),
                         row.getObject("average_progress", Integer.class))).list();
     }
