@@ -1,5 +1,10 @@
 <section class="admin-panel" aria-labelledby="admin-assignment-title">
-  <header class="admin-header"><h1 id="admin-assignment-title">Phân công Manager</h1></header>
+  <header class="sp-page-header">
+    <div>
+      <h1 id="admin-assignment-title">Phân công Manager</h1>
+      <p>Chọn nhân viên, kiểm tra phòng ban và phân công hiện tại. Sau đó chọn Manager đủ điều kiện và lưu.</p>
+    </div>
+  </header>
 
   @if (notice()) { <p class="admin-success" role="status">{{ notice() }}</p> }
   @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
@@ -9,9 +14,12 @@
     <p class="admin-error" role="alert">{{ loadError() }}</p>
     <button type="button" (click)="load()">Thử lại</button>
   } @else {
-    <div class="admin-fields">
+    <section class="sp-card" aria-labelledby="assignment-employee">
+    <h2 id="assignment-employee">1. Chọn nhân viên</h2>
+    <div class="sp-filters">
       <label>Tìm Employee theo tên hoặc tên đăng nhập
-        <input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)" [disabled]="busy()">
+        <input type="search" placeholder="Nhập tên hoặc tên đăng nhập"
+          [ngModel]="query()" (ngModelChange)="setQuery($event)" [disabled]="busy()">
       </label>
       <label>Employee
         <select [ngModel]="employeeId()" (ngModelChange)="selectEmployee($event)" [disabled]="busy() || !employees().length">
@@ -22,17 +30,19 @@
         </select>
       </label>
     </div>
-    @if (!employees().length) { <p class="admin-state">Không tìm thấy Employee hoạt động.</p> }
+    @if (!employees().length) { <p class="sp-empty">Không tìm thấy nhân viên đang hoạt động.</p> }
+    </section>
     @if (employee(); as selected) {
-      <form class="admin-editor" (ngSubmit)="assign(selected)">
-        <h2>{{ selected.fullName }} · {{ location(selected) }}</h2>
+      <form class="sp-card" (ngSubmit)="assign(selected)">
+        <h2>2. Chọn Manager trực tiếp</h2>
+        <p><strong>{{ selected.fullName }}</strong> · {{ location(selected) }}</p>
         @if (assignment(); as current) {
-          <p>Manager trực tiếp đã lưu: <strong>{{ current.managerName }}</strong>
+          <p>Manager hiện tại <strong>{{ current.managerName }}</strong> · Phân công lúc {{ current.assignedAt | date:'dd/MM/yyyy HH:mm' }}
             @if (!assignmentActive()) { <span class="admin-badge admin-inactive">Tạm mất hiệu lực</span> }
           </p>
         } @else { <p>Employee chưa có Manager trực tiếp.</p> }
         @if (managers().length) {
-          <div class="admin-inline">
+          <div class="sp-filters">
             <label>Manager trực tiếp
               <select name="manager" [ngModel]="managerId()" (ngModelChange)="managerId.set($event)" [disabled]="busy()">
                 <option [ngValue]="null">Chọn Manager</option>
@@ -41,12 +51,22 @@
                 }
               </select>
             </label>
-            <button class="admin-primary" [disabled]="busy() || managerId() === null || assignment()?.managerId === managerId()">
+            <button class="sp-button sp-button--primary" type="submit"
+              [attr.aria-busy]="busy()" [disabled]="busy() || managerId() === null || assignment()?.managerId === managerId()">
               Lưu phân công
             </button>
           </div>
         } @else { <p class="admin-state">Chưa có Manager hoạt động cùng phòng ban hoặc cùng nhóm chưa xếp phòng.</p> }
+        <p><a class="sp-text-link" routerLink="/admin/audit" [queryParams]="{q: selected.username, targetType: 'ACCOUNT'}">
+          Xem nhật ký của nhân viên
+        </a></p>
       </form>
+    } @else if (employees().length) {
+      <section class="sp-card" aria-labelledby="assignment-empty">
+        <span class="sp-metric-icon"><sp-icon name="network" /></span>
+        <h2 id="assignment-empty">2. Chọn Manager trực tiếp</h2>
+        <p class="sp-empty">Chọn một nhân viên để xem Manager hiện tại và danh sách Manager có thể phân công.</p>
+      </section>
     }
   }
 </section>

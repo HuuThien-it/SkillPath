@@ -1,5 +1,6 @@
+import { MetricComponent } from '../../shared/metric.component';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -22,7 +23,7 @@ interface TrainingNeed {
 
 @Component({
   selector: 'app-hr-reports',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MetricComponent],
   templateUrl: './hr-reports.component.html',
   styleUrl: './hr.css'
 })
@@ -38,7 +39,26 @@ export class HrReportsComponent implements OnInit {
   readonly optionError = signal('');
   readonly exportError = signal('');
   readonly report = signal<Report | null>(null);
+  readonly totals = computed(() => this.report()?.departments.reduce((total, row) => ({
+    employees: total.employees + row.employees,
+    confirmed: total.confirmed + row.confirmedSkills,
+    pendingManager: total.pendingManager + row.pendingManager,
+    pendingHr: total.pendingHr + row.pendingHr
+  }), {employees: 0, confirmed: 0, pendingManager: 0, pendingHr: 0}));
   readonly needs = signal<TrainingNeed[]>([]);
+  readonly trainingSummaryError = signal(false);
+  readonly trainingByPosition = computed(() => {
+    const positions = new Map<number, {name: string; skills: Set<number>; requirements: number}>();
+    for (const need of this.needs()) {
+      const position = positions.get(need.positionId) ?? {name: need.position, skills: new Set<number>(), requirements: 0};
+      position.skills.add(need.skillId);
+      position.requirements += need.employees;
+      positions.set(need.positionId, position);
+    }
+    return [...positions].map(([id, position]) => ({
+      id, name: position.name, skills: position.skills.size, requirements: position.requirements
+    })).sort((a, b) => b.requirements - a.requirements || a.name.localeCompare(b.name, 'vi'));
+  });
   departmentId: number | null = null;
   positionId: number | null = null;
   private appliedParams = new HttpParams();
@@ -62,12 +82,20 @@ export class HrReportsComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
     this.exportError.set('');
+    this.trainingSummaryError.set(false);
     const params = hrParams({ departmentId: this.departmentId, positionId: this.positionId });
     try {
       if (this.training()) {
         this.needs.set(await firstValueFrom(this.http.get<TrainingNeed[]>('/api/hr/training-needs', {params})));
       } else {
-        this.report.set(await firstValueFrom(this.http.get<Report>('/api/hr/reports', {params})));
+        const [report, training] = await Promise.allSettled([
+          firstValueFrom(this.http.get<Report>('/api/hr/reports', {params})),
+          firstValueFrom(this.http.get<TrainingNeed[]>('/api/hr/training-needs', {params}))
+        ]);
+        if (report.status === 'rejected') throw report.reason;
+        this.report.set(report.value);
+        this.needs.set(training.status === 'fulfilled' ? training.value : []);
+        this.trainingSummaryError.set(training.status === 'rejected');
       }
       this.appliedParams = params;
     } catch { this.error.set('Không thể tải dữ liệu. Hãy thử lại.'); }

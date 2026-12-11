@@ -1,3 +1,4 @@
+import { MetricComponent } from '../../shared/metric.component';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +34,7 @@ interface Need {
 
 @Component({
   selector: 'app-manager-report',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MetricComponent],
   templateUrl: './manager-report.component.html',
   styleUrl: '../hr/hr.css'
 })

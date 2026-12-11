@@ -1,3 +1,4 @@
+import { ModalDirective } from '../../../shared/modal.directive';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -7,7 +8,7 @@ import { SkillPayload } from '../../../core/models/skill.model';
 @Component({
   selector: 'app-skill-form',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModalDirective],
   templateUrl: './skill-form.component.html',
   styleUrl: './skill-form.component.css'
 })

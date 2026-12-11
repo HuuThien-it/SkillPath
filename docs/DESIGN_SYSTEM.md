@@ -1,0 +1,61 @@
+# Royal Violet Design System
+
+Các nguyên tắc này áp dụng cho Angular SkillPath. Login, Profile và Skills là tham chiếu thương hiệu. Màn hình theo vai trò dùng chung token, điều hướng, KPI, control và trạng thái phản hồi.
+
+## Token và CSS
+
+| Nhóm | Token |
+| --- | --- |
+| Màu thương hiệu | `--sp-primary` `#6D4AFF`, `--sp-primary-hover` `#5939E7`, `--sp-primary-soft`, `--sp-link` |
+| Sidebar | `--sp-sidebar` `#211B3A`, `--sp-sidebar-hover`, `--sp-sidebar-active` |
+| Bề mặt | `--sp-bg` `#F8F6FD`, `--sp-card` `#FFFFFF`, `--sp-border`, `--sp-control-border` |
+| Chữ | `--sp-text` `#282043`, `--sp-muted`, Be Vietnam Pro với fallback Segoe UI và Arial |
+| Ngữ nghĩa | `--sp-success`, `--sp-warning`, `--sp-danger` và token nền tương ứng |
+| Type, spacing | `--sp-title`, `--sp-section-title`, `--sp-text-body`, `--sp-text-small`, `--sp-space-1` đến `--sp-space-6` |
+| Hình học | `--sp-control-height` 44 px, `--sp-control-radius` 10 px, `--sp-radius` 16 px, `--sp-shadow`, `--sp-primary-ring` |
+
+`frontend/src/styles.css` nạp CSS bố cục đời đầu, palette Royal Violet và primitives theo thứ tự. Global selectors áp dụng cho nội dung trong shell, kể cả các component lazy-loaded. Component CSS phụ trách bố cục riêng. Login và Quên mật khẩu sử dụng kích thước form riêng của màn hình xác thực.
+
+## Thành phần và mẫu sử dụng
+
+| Mẫu | Quy ước |
+| --- | --- |
+| Trang | `sp-page-header` chứa một h1, mô tả khi cần, và hành động chính. Dùng `sp-card` cho các phần nội dung độc lập. |
+| Bộ lọc và form | `sp-filters` giữ kích thước nút và cho trường xuống dòng. `sp-form-layout`, `sp-form-group` và `sp-check` giữ quan hệ label, control và nhóm trường. Native select giữ thao tác bàn phím của trình duyệt. |
+| Nút | `sp-button` mặc định là outline. Dùng `sp-button--primary`, `--secondary`, `--ghost` và `--danger` theo mức ưu tiên. Đặt `aria-busy` cùng trạng thái disabled và nhãn đang xử lý khi phù hợp. |
+| Icon-only | `sp-icon-button` với accessible name trên button. `sp-icon` tự đặt `aria-hidden` và dùng SVG 20 px, stroke 1.75, `currentColor`. |
+| KPI | `dl.sp-metrics` và `div[spMetric]`. Dữ liệu từ API, có nhãn, giá trị nổi bật và chú thích khi cần giải nghĩa. Hiển thị dấu gạch dài nếu API trả thiếu số đo. |
+| Bảng | Dùng th với scope, `sp-number` cho cột số, wrapper cuộn ngang có accessible name và có thể focus khi phù hợp. Pagination dùng nav có nhãn. |
+| Trạng thái | `sp-empty` cho danh sách rỗng, `role="alert"` cho lỗi, `role="status"` cho phản hồi lịch sự, `sp-status` cho trạng thái có chữ. |
+| Dialog | Dùng native `dialog[spModal]` với nhãn và sự kiện `dismissed`. Directive mở ở top layer, hỗ trợ Escape và click backdrop, lưu và trả focus. `ConfirmDialogService` dùng cho thao tác xác nhận đơn giản. |
+| Điều hướng | Sidebar desktop và drawer từ 800 px trở xuống. Drawer quản lý focus, Escape, click backdrop và inert cho nội dung phía sau. Account menu đóng khi click ngoài hoặc bấm Escape. |
+
+## Icon mapping
+
+| Điều hướng hoặc tác vụ | SVG |
+| --- | --- |
+| Tổng quan | `layout-dashboard` |
+| Danh mục kỹ năng | `library-big` |
+| Quản lý tài khoản | `users` |
+| Phòng ban | `building-2` |
+| Phân công Manager | `network` |
+| Nhật ký hoạt động | `clipboard-list` |
+| Bảo mật | `shield-check` |
+| Hồ sơ cá nhân | `circle-user-round` |
+| Hồ sơ nhân viên | `contact` |
+| Xét duyệt hoặc đánh giá kỹ năng | `clipboard-check` |
+| Nhu cầu đào tạo | `graduation-cap` |
+| Tìm kiếm nhân sự | `search` |
+| Khung năng lực HR | `layers` |
+| Quản lý nhân viên | `users-round` |
+| Phát triển năng lực | `trending-up` |
+| Báo cáo năng lực | `chart-no-axes-combined` |
+| Kỹ năng của tôi | `list-checks` |
+| Chứng chỉ và minh chứng | `award` |
+| Lịch sử dự án | `briefcase-business` |
+| Skill Gap | `target` |
+| Lộ trình | `route` |
+| Gợi ý vị trí | `lightbulb` |
+| Đăng xuất | `log-out` |
+
+SVG nội bộ nằm ở `frontend/public/icons/outline.svg`. Không cần cài thêm thư viện icon.

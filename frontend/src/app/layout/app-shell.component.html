@@ -1,55 +1,65 @@
 <div class="shell" *ngIf="auth.user() as currentUser">
-  <aside class="sidebar">
+  @if (navigationOpen()) {
+    <div class="sp-navigation-backdrop" aria-hidden="true" (click)="closeNavigation()"></div>
+  }
+  <aside class="sidebar" id="skillpath-navigation" [class.is-open]="navigationOpen()"
+    [attr.role]="navigationOpen() ? 'dialog' : null" [attr.aria-modal]="navigationOpen() ? 'true' : null"
+    aria-label="Điều hướng SkillPath">
+    <button #navigationClose class="sp-icon-button sp-navigation-close" type="button"
+      aria-label="Đóng điều hướng" (click)="closeNavigation()"><sp-icon name="x" /></button>
     <a class="sp-brand" routerLink="/dashboard" aria-label="SkillPath"><span class="sp-mark" aria-hidden="true"></span><span><strong>SkillPath</strong><small>Talent &amp; Growth</small></span></a>
     <nav class="sidebar-nav" aria-label="Điều hướng chính">
       <div class="nav-group-label">ĐIỀU HƯỚNG</div>
-      <a *ngIf="!auth.isAdmin()" class="nav-link" routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">▦</span> Tổng quan</a>
-      <a *ngIf="currentUser.role !== 'MANAGER'" class="nav-link" routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">◫</span> Danh mục kỹ năng</a>
-      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">Hồ sơ cá nhân</a>
-      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/my-skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">◎</span> Kỹ năng của tôi</a>
+      <a *ngIf="!auth.isAdmin()" class="nav-link" routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><sp-icon name="layout-dashboard" /> Tổng quan</a>
+      <a *ngIf="currentUser.role !== 'MANAGER'" class="nav-link" routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><sp-icon name="library-big" /> Danh mục kỹ năng</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/my-skills" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><sp-icon name="list-checks" /> Kỹ năng của tôi</a>
       @if (currentUser.role === 'MANAGER') {
-        <a class="nav-link" routerLink="/manager/employees" routerLinkActive="active" ariaCurrentWhenActive="page">Quản lý nhân viên</a>
+        <a class="nav-link" routerLink="/manager/employees" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="users-round" /> Quản lý nhân viên</a>
       }
-      <a *ngIf="currentUser.role === 'MANAGER' || currentUser.role === 'HR'" class="nav-link" routerLink="/approvals" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">✓</span> {{ currentUser.role === 'MANAGER' ? 'Đánh giá kỹ năng' : 'Xét duyệt kỹ năng' }}</a>
+      <a *ngIf="currentUser.role === 'MANAGER' || currentUser.role === 'HR'" class="nav-link" routerLink="/approvals" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><sp-icon name="clipboard-check" /> {{ currentUser.role === 'MANAGER' ? 'Đánh giá kỹ năng' : 'Xét duyệt kỹ năng' }}</a>
       @if (currentUser.role === 'MANAGER') {
-        <a class="nav-link" routerLink="/manager/development" routerLinkActive="active" ariaCurrentWhenActive="page">Phát triển năng lực</a>
-        <a class="nav-link" routerLink="/manager/reports" routerLinkActive="active" ariaCurrentWhenActive="page">Báo cáo năng lực nhân viên</a>
+        <a class="nav-link" routerLink="/manager/development" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="trending-up" /> Phát triển năng lực</a>
+        <a class="nav-link" routerLink="/manager/reports" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="chart-no-axes-combined" /> Báo cáo năng lực nhân viên</a>
       }
-      <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/hr/employees" routerLinkActive="active" ariaCurrentWhenActive="page">Hồ sơ nhân viên</a>
-      <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/hr/training" routerLinkActive="active" ariaCurrentWhenActive="page">Nhu cầu đào tạo</a>
-      <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/people-search" routerLinkActive="active" ariaCurrentWhenActive="page">Tìm kiếm nhân sự</a>
-      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/evidence" routerLinkActive="active" ariaCurrentWhenActive="page">Chứng chỉ và minh chứng</a>
-      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">Lịch sử dự án</a>
-      <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/positions" routerLinkActive="active" ariaCurrentWhenActive="page">{{ currentUser.role === 'HR' ? 'Khung năng lực' : 'Skill Gap' }}</a>
-      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/roadmap" routerLinkActive="active" ariaCurrentWhenActive="page">Lộ trình phát triển</a>
-      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/job-recommendations" routerLinkActive="active" ariaCurrentWhenActive="page">Gợi ý vị trí công việc</a>
+      <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/hr/employees" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="contact" /> Hồ sơ nhân viên</a>
+      <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/hr/training" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="graduation-cap" /> Nhu cầu đào tạo</a>
+      <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/people-search" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="search" /> Tìm kiếm nhân sự</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/evidence" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="award" /> Chứng chỉ và minh chứng</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="briefcase-business" /> Lịch sử dự án</a>
+      <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/positions" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon [name]="currentUser.role === 'HR' ? 'layers' : 'target'" /> {{ currentUser.role === 'HR' ? 'Khung năng lực' : 'Skill Gap' }}</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/roadmap" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="route" /> Lộ trình phát triển</a>
+      <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/job-recommendations" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="lightbulb" /> Gợi ý vị trí công việc</a>
       @if (auth.isAdmin()) {
         <div class="nav-group-label">QUẢN TRỊ</div>
-        <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"><span class="nav-icon" aria-hidden="true">▦</span> Tổng quan</a>
-        <a class="nav-link" routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page"><span class="nav-icon" aria-hidden="true">♙</span> Quản lý tài khoản</a>
-        <a class="nav-link" routerLink="/admin/departments" routerLinkActive="active" ariaCurrentWhenActive="page"><span class="nav-icon" aria-hidden="true">▤</span> Quản lý phòng ban</a>
-        <a class="nav-link" routerLink="/admin/manager-assignments" routerLinkActive="active" ariaCurrentWhenActive="page"><span class="nav-icon" aria-hidden="true">↔</span> Phân công Manager</a>
-        <a class="nav-link" routerLink="/admin/audit" routerLinkActive="active" ariaCurrentWhenActive="page"><span class="nav-icon" aria-hidden="true">☷</span> Nhật ký hoạt động</a>
-        <a class="nav-link" routerLink="/admin/security" routerLinkActive="active" ariaCurrentWhenActive="page"><span class="nav-icon" aria-hidden="true">◇</span> Bảo mật</a>
+        <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="layout-dashboard" /> Tổng quan</a>
+        <a class="nav-link" routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="users" /> Quản lý tài khoản</a>
+        <a class="nav-link" routerLink="/admin/departments" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="building-2" /> Quản lý phòng ban</a>
+        <a class="nav-link" routerLink="/admin/manager-assignments" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="network" /> Phân công Manager</a>
+        <a class="nav-link" routerLink="/admin/audit" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="clipboard-list" /> Nhật ký hoạt động</a>
+        <a class="nav-link" routerLink="/admin/security" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="shield-check" /> Bảo mật</a>
       }
     </nav>
-  <a class="nav-link" routerLink="/profile" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon" aria-hidden="true">◎</span> Hồ sơ cá nhân</a>
+  <a class="nav-link" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><sp-icon name="circle-user-round" /> Hồ sơ cá nhân</a>
   </aside>
 
-  <main class="main">
+  <main class="main" [attr.inert]="navigationOpen() ? '' : null">
     <header class="topbar">
+      <button #navigationTrigger class="sp-icon-button sp-navigation-trigger" type="button"
+        aria-label="Mở điều hướng" aria-controls="skillpath-navigation" [attr.aria-expanded]="navigationOpen()"
+        (click)="openNavigation()"><sp-icon name="menu" /></button>
       <nav class="crumb" aria-label="Đường dẫn"><a routerLink="/dashboard">SkillPath</a><span aria-hidden="true">/</span><b aria-current="page">{{ pageTitle() }}</b></nav>
       <details #accountDetails class="sp-account">
-        <summary #accountTrigger><span class="avatar" aria-hidden="true">{{ currentUser.username.slice(0, 2).toUpperCase() }}</span><span class="sp-account-name">{{ currentUser.fullName }}</span><span aria-hidden="true">⌄</span><span class="sp-account-label">Tài khoản</span></summary>
+        <summary #accountTrigger><span class="avatar" aria-hidden="true">{{ currentUser.username.slice(0, 2).toUpperCase() }}</span><span class="sp-account-name">{{ currentUser.fullName }}</span><sp-icon name="chevron-down" /><span class="sp-account-label">Tài khoản</span></summary>
         <div class="sp-account-panel">
           <strong>{{ currentUser.fullName }}</strong>
           <small>{{ currentUser.role }}</small>
-          <button type="button" class="logout-btn" (click)="logout()">Đăng xuất</button>
+          <button type="button" class="logout-btn" (click)="logout()"><sp-icon name="log-out" /> Đăng xuất</button>
         </div>
       </details>
     </header>
-    <div class="content">
+    <div #pageContent class="content" tabindex="-1">
       <router-outlet></router-outlet>
+      <sp-confirm-dialog />
       <footer>SkillPath · Hệ thống quản lý kỹ năng và phát triển năng lực <span>© 2026 SkillPath</span></footer>
     </div>
   </main>

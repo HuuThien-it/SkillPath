@@ -3,39 +3,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 import { adminError } from '../users/admin-api.service';
 
-const actions = {
-  ACCOUNT_CREATED: 'Tạo tài khoản',
-  ACCOUNT_UPDATED: 'Sửa họ tên',
-  ACCOUNT_LOCKED: 'Khóa tài khoản',
-  ACCOUNT_UNLOCKED: 'Mở khóa tài khoản',
-  ROLE_CHANGED: 'Đổi vai trò',
-  DEPARTMENT_CREATED: 'Tạo phòng ban',
-  DEPARTMENT_UPDATED: 'Cập nhật phòng ban',
-  DEPARTMENT_MOVED: 'Xếp hoặc chuyển phòng',
-  MANAGER_ASSIGNED: 'Gán Manager',
-  MANAGER_CHANGED: 'Đổi Manager',
-  SESSIONS_REVOKED: 'Thu hồi JWT'
-};
-
-type Action = keyof typeof actions;
-type TargetType = 'ACCOUNT' | 'DEPARTMENT';
-
-interface Entry {
-  id: string;
-  action: Action;
-  actor: string;
-  targetType: TargetType;
-  target: string;
-  targetId: number;
-  before: string | null;
-  after: string;
-  changedAt: string;
-}
-
-interface AuditPage { items: Entry[]; page: number; totalPages: number; totalElements: number; }
+import { Action, AuditPage, TargetType, auditActions } from './admin-audit.model';
 
 @Component({
   selector: 'app-admin-audit',
@@ -45,12 +17,13 @@ interface AuditPage { items: Entry[]; page: number; totalPages: number; totalEle
 })
 export class AdminAuditComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   readonly result = signal<AuditPage | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
-  readonly actions = actions;
-  readonly actionOptions = Object.keys(actions) as Action[];
+  readonly actions = auditActions;
+  readonly actionOptions = Object.keys(auditActions) as Action[];
   q = '';
   action: Action | '' = '';
   targetType: TargetType | '' = '';
@@ -58,7 +31,12 @@ export class AdminAuditComponent implements OnInit {
   to = '';
   private filters = new HttpParams();
 
-  ngOnInit(): void { this.search(); }
+  ngOnInit(): void {
+    const query = this.route.snapshot.queryParamMap;
+    this.q = (query.get('q') ?? '').slice(0, 120);
+    if (query.get('targetType') === 'ACCOUNT') this.targetType = 'ACCOUNT';
+    this.search();
+  }
 
   search(): void {
     if (this.from && this.to && this.from > this.to) {

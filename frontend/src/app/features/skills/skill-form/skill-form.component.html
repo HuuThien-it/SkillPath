@@ -1,5 +1,5 @@
-<div class="modal-backdrop">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="skill-form-title">
+<dialog spModal class="sp-dialog" aria-labelledby="skill-form-title"
+  (dismissed)="!isSaving && cancelled.emit()">
     <div class="modal-heading"><div><h2 id="skill-form-title">{{ !editing ? 'Thêm kỹ năng' : 'Chỉnh sửa kỹ năng' }}</h2><p>Cập nhật thông tin trong danh mục kỹ năng.</p></div><button type="button" class="close-btn" [disabled]="isSaving" (click)="cancelled.emit()" aria-label="Đóng">×</button></div>
     <form #skillForm="ngForm" (ngSubmit)="submit(skillForm)" novalidate>
       <div class="field"><label for="skill-code">Mã kỹ năng <span>*</span></label><input id="skill-code" name="code" [(ngModel)]="draft.code" #codeModel="ngModel" required pattern="^[A-Za-z][A-Za-z0-9_]{1,29}$" maxlength="30" placeholder="Ví dụ: PYTHON" /><small *ngIf="codeModel.invalid && codeModel.touched">Mã gồm 2–30 ký tự: chữ, số hoặc dấu gạch dưới; bắt đầu bằng chữ.</small></div>
@@ -9,5 +9,4 @@
       <div class="error form-error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
       <div class="modal-footer"><button type="button" class="cancel-btn" [disabled]="isSaving" (click)="cancelled.emit()">Hủy</button><button type="submit" class="primary-btn" [disabled]="skillForm.invalid || isSaving">{{ isSaving ? 'Đang lưu...' : (!editing ? 'Thêm kỹ năng' : 'Lưu thay đổi') }}</button></div>
     </form>
-  </div>
-</div>
+</dialog>

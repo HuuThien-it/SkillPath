@@ -1,11 +1,12 @@
-@if (training()) {
-  <h1>Nhu cầu đào tạo</h1>
-  <p>Kỹ năng còn thiếu ở vị trí hiện tại hoặc vị trí mục tiêu trong lộ trình của nhân viên đang hoạt động.</p>
-  <a routerLink="/positions">Quản lý danh mục khóa học</a>
-} @else {
-  <h1>Dashboard năng lực</h1>
-  <p>Tổng hợp năng lực nhân viên toàn hệ thống.</p>
-}
+<header class="sp-page-header">
+  <div>
+    <h1>{{ training() ? 'Nhu cầu đào tạo' : 'Dashboard năng lực' }}</h1>
+    <p>{{ training()
+      ? 'Kỹ năng còn thiếu ở vị trí hiện tại hoặc vị trí mục tiêu trong lộ trình của nhân viên đang hoạt động.'
+      : 'Tổng hợp năng lực nhân viên toàn hệ thống.' }}</p>
+  </div>
+  @if (training()) { <a class="sp-button" routerLink="/positions" fragment="course-catalog">Quản lý danh mục khóa học</a> }
+</header>
 <section class="hr-card" aria-label="Bộ lọc báo cáo">
   @if (optionError()) {
     <p class="hr-error" role="alert">{{ optionError() }}
@@ -47,9 +48,16 @@
     } @else { <p>Không có nhu cầu đào tạo trong phạm vi đã chọn.</p> }
   </section>
 } @else if (report(); as data) {
+  @if (totals(); as summary) {
+    <dl class="sp-metrics" aria-label="Chỉ số năng lực toàn hệ thống">
+      <div spMetric icon="users-round" label="Nhân viên" [value]="summary.employees"></div>
+      <div spMetric icon="list-checks" label="Kỹ năng chính thức" [value]="summary.confirmed"></div>
+      <div spMetric icon="clock" label="Đề xuất đang xét duyệt" [value]="summary.pendingManager + summary.pendingHr" [detail]="summary.pendingManager + ' chờ Manager · ' + summary.pendingHr + ' chờ HR'"></div>
+      <div spMetric icon="target" label="Yêu cầu kỹ năng còn thiếu" [value]="data.missingRequirements"></div>
+    </dl>
+  }
   <section class="hr-card">
     <h2>Năng lực theo phòng ban</h2>
-    <p>Yêu cầu kỹ năng còn thiếu của nhân viên đang hoạt động: <strong>{{ data.missingRequirements }}</strong></p>
     @if (data.departments.length) {
       <div class="hr-scroll" tabindex="0" aria-label="Bảng năng lực theo phòng ban"><table>
         <thead><tr><th scope="col">Phòng ban</th><th scope="col">Nhân viên</th>
@@ -63,6 +71,28 @@
         }</tbody>
       </table></div>
     } @else { <p>Không có dữ liệu phòng ban trong phạm vi đã chọn.</p> }
+  </section>
+  <section class="hr-card" aria-labelledby="hr-training-summary">
+    <header class="sp-page-header">
+      <h2 id="hr-training-summary">Nhu cầu đào tạo theo vị trí</h2>
+      <a class="sp-button" routerLink="/hr/training">Xem nhu cầu đào tạo</a>
+    </header>
+    @if (trainingSummaryError()) {
+      <p role="alert">Không tải được tổng hợp nhu cầu đào tạo.</p>
+    } @else if (trainingByPosition().length) {
+      <div class="hr-scroll" tabindex="0" aria-label="Bảng nhu cầu đào tạo theo vị trí">
+        <table>
+          <thead><tr><th scope="col">Vị trí</th><th scope="col" class="sp-number">Kỹ năng cần đào tạo</th>
+            <th scope="col" class="sp-number">Lượt nhân viên cần bổ sung kỹ năng</th></tr></thead>
+          <tbody>@for (row of trainingByPosition(); track row.id) {
+            <tr><th scope="row">{{ row.name }}</th><td class="sp-number">{{ row.skills }}</td>
+              <td class="sp-number">{{ row.requirements }}</td></tr>
+          }</tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="sp-empty">Không có nhu cầu đào tạo trong phạm vi đã chọn.</p>
+    }
   </section>
 }
 

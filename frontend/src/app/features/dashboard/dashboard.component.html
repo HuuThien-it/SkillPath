@@ -3,20 +3,21 @@
 } @else if (role === 'MANAGER') {
   <app-manager-report view="dashboard" />
 } @else if (role === 'EMPLOYEE') {
-  <div class="hero-row">
-    <h1>Tổng quan năng lực cá nhân</h1>
+  <div class="sp-page-header">
+    <div><h1>Tổng quan năng lực cá nhân</h1>
+      <p>Theo dõi kỹ năng đã xác nhận, đề xuất và tiến độ phát triển.</p></div>
     <button class="refresh-button" type="button" (click)="refresh()" [disabled]="busy()">Tải lại</button>
   </div>
   @if (busy()) { <p role="status">Đang tải tổng quan…</p> }
   @if (error()) { <p role="alert">{{ error() }}</p> }
   @if (overview(); as data) {
-    <div class="metrics">
-      <div class="metric"><h2 class="metric-heading">Kỹ năng chính thức</h2><p class="metric-value">{{ data.skills.length }}</p></div>
-      <div class="metric"><h2 class="metric-heading">Chờ Manager</h2><p class="metric-value">{{ data.pendingManager }}</p></div>
-      <div class="metric"><h2 class="metric-heading">Chờ HR</h2><p class="metric-value">{{ data.pendingHr }}</p></div>
-      <div class="metric"><h2 class="metric-heading">Đề xuất bị từ chối</h2><p class="metric-value">{{ data.rejected.length }}</p></div>
-      <div class="metric"><h2 class="metric-heading">Chứng chỉ và minh chứng</h2><p class="metric-value">{{ data.evidenceCount }}</p></div>
-    </div>
+    <dl class="sp-metrics" aria-label="Chỉ số năng lực cá nhân">
+      <div spMetric icon="list-checks" label="Kỹ năng chính thức" [value]="data.skills.length"></div>
+      <div spMetric icon="clock" label="Đề xuất đang xét duyệt" [value]="data.pendingManager + data.pendingHr" [detail]="data.pendingManager + ' chờ Manager · ' + data.pendingHr + ' chờ HR'"></div>
+      <div spMetric icon="clipboard-list" label="Đề xuất bị từ chối" [value]="data.rejected.length"></div>
+      <div spMetric icon="award" label="Chứng chỉ và minh chứng" [value]="data.evidenceCount"></div>
+      <div spMetric icon="route" label="Lộ trình phát triển" [value]="data.development.length"></div>
+    </dl>
     <section class="employee-card">
       <h2>Kỹ năng chính thức theo loại và cấp</h2>
       @if (data.skills.length) {
