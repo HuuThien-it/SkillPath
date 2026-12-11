@@ -59,4 +59,3 @@ Các nguyên tắc này áp dụng cho Angular SkillPath. Login, Profile và Ski
 | Đăng xuất | `log-out` |
 
 SVG nội bộ nằm ở `frontend/public/icons/outline.svg`. Không cần cài thêm thư viện icon.
-
