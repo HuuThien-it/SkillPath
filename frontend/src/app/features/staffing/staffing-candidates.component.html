@@ -1,0 +1,120 @@
+<section class="staffing-stack">
+  @if (self) {
+    <p class="staffing-muted">Điểm phù hợp dùng cấp kỹ năng chính thức trong hồ sơ của bạn.</p>
+    <app-skill-taxonomy />
+  } @else {
+    <form class="sp-card sp-filters" (ngSubmit)="apply()">
+      <label class="sp-form-group">Tên ứng viên
+        <input name="candidate" [(ngModel)]="name" maxlength="150" placeholder="Tìm theo họ tên">
+      </label>
+      <label class="sp-check"><input name="shortlisted" type="checkbox" [(ngModel)]="shortlisted"> Trong shortlist</label>
+      <label class="sp-check"><input name="proposed" type="checkbox" [(ngModel)]="proposed"> Có đề xuất</label>
+      <button class="sp-button" type="submit">Lọc ứng viên</button>
+    </form>
+    <p class="staffing-muted">Thứ hạng dựa trên cấp chính thức và khoảng thiếu. Điểm hỗ trợ quyết định staffing.
+      {{ workload }}</p>
+    <app-skill-taxonomy />
+  }
+  @if (notice()) { <p role="status">{{ notice() }}</p> }
+  @if (actionError() && !assigning()) { <p role="alert">{{ actionError() }}</p> }
+  @if (loading()) { <p role="status">Đang tính mức phù hợp…</p> }
+  @else if (error()) {
+    <p role="alert">{{ error() }}</p><button type="button" class="sp-button" (click)="load(0)">Thử lại</button>
+  } @else if (self) {
+    @if (match(); as result) {
+      <article class="sp-card staffing-card">
+        <h2>Mức phù hợp của tôi</h2>
+        <sp-staffing-match [match]="result" />
+        <div class="staffing-actions">
+          <a class="sp-button" routerLink="/positions">Mở Skill Gap</a>
+          <a class="sp-button" routerLink="/roadmap">Mở lộ trình</a>
+        </div>
+      </article>
+    }
+  } @else if (data(); as results) {
+    <div class="staffing-grid staffing-grid--candidates">
+      @for (candidate of results.items; track candidate.employee.employeeId) {
+        <article class="sp-card staffing-card">
+          <div class="staffing-heading">
+            <h3>{{ candidate.employee.name }}</h3>
+            <span class="sp-status">{{ candidate.match.score === null ? 'Chưa có điểm' :
+              (candidate.match.score | number:'1.0-2':'vi') + '% phù hợp' }}</span>
+          </div>
+          <p class="staffing-muted">{{ candidate.employee.department ?? 'Chưa xếp phòng' }} ·
+            {{ candidate.employee.position ?? 'Chưa xếp vị trí' }}</p>
+          <dl class="staffing-meta">
+            <div><dt>Kỹ năng đạt</dt><dd>{{ candidate.match.met }}/{{ candidate.match.required }}</dd></div>
+            <div><dt>Chưa đạt</dt><dd>{{ candidate.match.missing }}</dd></div>
+            <div><dt>Phân bổ cao nhất</dt><dd>{{ candidate.peakAllocation }}%</dd></div>
+          </dl>
+          <sp-coverage-bar [total]="100" [met]="candidate.peakAllocation" />
+          <p class="staffing-actions">
+            @if (candidate.employee.shortlisted) { <span class="sp-status">Shortlist</span> }
+            @if (candidate.employee.proposed) { <span class="sp-status">Có đề xuất</span> }
+            @if (candidate.employee.assignmentStatus; as status) { <span class="sp-status">{{ statuses[status] }}</span> }
+          </p>
+          <details class="sp-disclosure">
+            <summary>Chi tiết kỹ năng và kinh nghiệm</summary>
+            <sp-staffing-match [match]="candidate.match" />
+            <h4>Dự án gần đây</h4>
+            <ul>
+              @for (entry of candidate.experience; track $index) {
+                <li>{{ entry.projectName }} · {{ entry.roleName }} · {{ entry.startedOn | date:'dd/MM/yyyy' }}
+                  @if (entry.endedOn) { – {{ entry.endedOn | date:'dd/MM/yyyy' }} }
+                  · {{ entry.source === 'STAFFING' ? 'SkillPath ghi nhận' : 'Tự khai báo' }}</li>
+              } @empty { <li>Chưa có lịch sử dự án.</li> }
+            </ul>
+          </details>
+          <div class="staffing-actions">
+            @if (hr && (candidate.employee.shortlisted || canRecruit())) {
+              <button type="button" class="sp-button" [disabled]="saving()" (click)="shortlist(candidate)">
+                {{ candidate.employee.shortlisted ? 'Bỏ shortlist' : 'Thêm shortlist' }}</button>
+            }
+            @if (canRecruit() && role().filled < role().seats &&
+              (!candidate.employee.assignmentStatus || candidate.employee.assignmentStatus === 'CANCELLED')) {
+              @if (hr) {
+                <button type="button" class="sp-button sp-button--primary" [disabled]="saving()"
+                  (click)="openAssignment(candidate)">Phân công</button>
+              }
+              @if (!hr && !candidate.employee.proposed) {
+                <button type="button" class="sp-button" [disabled]="saving()" (click)="propose(candidate)">Đề xuất cho HR</button>
+              }
+            }
+          </div>
+        </article>
+      } @empty { <p class="sp-empty sp-card">Không có ứng viên phù hợp với bộ lọc và phạm vi hiện tại.</p> }
+    </div>
+    <sp-staffing-pager [total]="results.total" [size]="results.size" [page]="results.page" (change)="load($event)" />
+  }
+</section>
+
+@if (assigning(); as candidate) {
+  <dialog class="sp-dialog staffing-dialog" spModal aria-labelledby="staffing-assign-title"
+    (dismissed)="!saving() && assigning.set(null)">
+    <header><h2 id="staffing-assign-title">Xác nhận phân công</h2></header>
+    <p>{{ candidate.employee.name }} · {{ role().name }}</p>
+    <p>Phân bổ đã ghi nhận cao nhất trong thời gian vai trò là {{ candidate.peakAllocation }}%.</p>
+    <p class="staffing-muted">Ngày kết thúc tính vào khoảng phân bổ. SkillPath sẽ kiểm tra lại mức phân bổ và kỹ năng khi bạn xác nhận.</p>
+    @if (actionError()) { <p role="alert">{{ actionError() }}</p> }
+    <form #form="ngForm" (ngSubmit)="assign(candidate)">
+      <fieldset class="sp-form-layout" [disabled]="saving()">
+        <label class="sp-form-group">Ngày bắt đầu
+          <input type="date" name="start" [(ngModel)]="draft.startsOn" [min]="role().startsOn" [max]="role().endsOn" required>
+        </label>
+        <label class="sp-form-group">Ngày kết thúc
+          <input type="date" name="end" [(ngModel)]="draft.endsOn" [min]="draft.startsOn" [max]="role().endsOn" required>
+        </label>
+        <label class="sp-form-group">Phân bổ (%)
+          <input type="number" name="allocation" [(ngModel)]="draft.allocation" min="1" max="100" step="1" required>
+        </label>
+        <label class="sp-form-group">{{ candidate.match.missing ? 'Lý do ngoại lệ (bắt buộc)' : 'Ghi chú quyết định' }}
+          <textarea name="reason" [(ngModel)]="draft.reason" maxlength="600" [required]="candidate.match.missing > 0"></textarea>
+        </label>
+      </fieldset>
+      <footer>
+        <button class="sp-button" type="button" [disabled]="saving()" (click)="assigning.set(null)">Đóng</button>
+        <button class="sp-button sp-button--primary" type="submit" [disabled]="saving() || form.invalid">Xác nhận phân công</button>
+      </footer>
+    </form>
+  </dialog>
+}

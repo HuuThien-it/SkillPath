@@ -16,3 +16,7 @@ SkillPath giữ kiến trúc modular monolith. Các module trong đợt hoàn th
 ## Skill Matrix V3.1
 
 Module đọc trực tiếp cấp chính thức và phân công hiện hành. API trả phạm vi phân tích, số cặp đã đạt, mẫu số và chi tiết phù hợp với vai trò. [Đặc tả Skill Matrix](SKILL_MATRIX.md) mô tả khả năng tái sử dụng truy vấn phạm vi và cấp chính thức cho ứng viên Project Staffing V3.2, cũng như khả năng dùng các tử số và mẫu số đã định nghĩa trong Talent Analytics V3.5.
+
+## Project Staffing V3.2
+
+Staffing đọc cấp chính thức theo lô qua `OfficialSkillLevels`, áp dụng view Manager hiện hành và lưu snapshot yêu cầu theo vai trò dự án. Migration 24 bổ sung dự án, nhu cầu, shortlist, đề xuất, phân công và nhật ký. Lịch sử hoàn thành nằm trên hồ sơ nhân viên theo nguồn hệ thống. Xem [kiến trúc, nghiệp vụ và điểm mở rộng V3.3](PROJECT_STAFFING.md).

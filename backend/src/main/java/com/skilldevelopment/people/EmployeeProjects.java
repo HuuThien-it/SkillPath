@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class EmployeeProjects {
     public enum Status { ONGOING, COMPLETED, CANCELLED }
+    public enum Source { SELF_REPORTED, STAFFING }
     public record Skill(long id, String name) { }
     public record Details(@NotBlank @Size(max = 150) String name,
                           @NotBlank @Size(max = 120) String projectRole,
@@ -28,7 +29,7 @@ public class EmployeeProjects {
                           @PositiveOrZero Long version) { }
     public record Project(long id, String name, String projectRole, LocalDate startedOn, LocalDate endedOn,
                           String description, String technologies, Status status, String outcome,
-                          long version, List<Skill> skills) { }
+                          long version, List<Skill> skills, Source source) { }
 
     private final JdbcClient db;
     private final JdbcTemplate jdbc;
@@ -46,13 +47,21 @@ public class EmployeeProjects {
 
     @Transactional(readOnly = true)
     public List<Project> list(long employeeId) {
-        return db.sql("SELECT * FROM employee_projects WHERE employee_id=:employee ORDER BY started_on DESC,id DESC")
+        return db.sql("""
+                SELECT id,name,project_role,started_on,ended_on,description,technologies,status,outcome,version,
+                       'SELF_REPORTED' AS source FROM employee_projects WHERE employee_id=:employee
+                UNION ALL
+                SELECT -assignment_id,project_name,role_name,started_on,ended_on,description,NULL,
+                       'COMPLETED',NULL,0,'STAFFING' FROM staffing_project_history WHERE employee_id=:employee
+                ORDER BY started_on DESC,id DESC
+                """)
                 .param("employee", employeeId).query((row, index) -> {
                     long id = row.getLong("id");
                     return new Project(id, row.getString("name"), row.getString("project_role"),
                             row.getObject("started_on", LocalDate.class), row.getObject("ended_on", LocalDate.class),
                             row.getString("description"), row.getString("technologies"),
-                            Status.valueOf(row.getString("status")), row.getString("outcome"), row.getLong("version"), skills(id));
+                            Status.valueOf(row.getString("status")), row.getString("outcome"), row.getLong("version"), id > 0 ? skills(id) : List.of(),
+                            Source.valueOf(row.getString("source")));
                 }).list();
     }
 

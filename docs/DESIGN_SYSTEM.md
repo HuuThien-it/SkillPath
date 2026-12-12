@@ -74,3 +74,16 @@ People Search và Chu kỳ đánh giá dùng `sp-page-header`, `sp-card`, `sp-fo
 `/skill-matrix` dùng bộ lọc, KPI, trạng thái, thẻ và button Royal Violet. Bảng giữ tiêu đề và cột nhân viên khi cuộn trong vùng có nhãn. Cấp chính thức hiển thị bằng số từ 1 đến 5 với sắc độ tăng dần. Dấu ✓ và ↓ phân biệt đạt hoặc dưới ngưỡng. Dấu — dành cho ô chưa xác nhận. Tỷ lệ thiếu mẫu số hiển thị “Chưa đủ dữ liệu”. Chế độ cá nhân nằm trong `/positions?view=matrix` và dùng chung chú giải cấp do HR quản lý.
 
 `SkillLevelGuideComponent` dùng disclosure gọn, mặc định thu gọn, kèm biểu tượng, chỉ báo 1–5 và lưới mô tả responsive. Guide nhận nhãn và mô tả từ taxonomy. Form HR dùng cùng vỏ disclosure và form primitives. `sp-disclosure` dùng cho phần lịch sử và minh chứng trong bảng. `CoverageBarComponent` dùng thanh CSS gọn, có văn bản đi kèm để biểu diễn đạt, dưới ngưỡng và chưa xác nhận. Số phần trăm trên trang Ma trận dùng locale `vi`. KPI rủi ro phân biệt chưa chọn kỹ năng, thiếu dữ liệu, không có cảnh báo và có cảnh báo.
+
+## Project Staffing V3.2
+
+| Điều hướng | SVG |
+| --- | --- |
+| Dự án nội bộ | `briefcase-business` |
+| Tổng quan staffing | `chart-no-axes-combined` |
+| Phân công nhân sự | `users-round` |
+| Phân công của tôi | `list-checks` |
+
+Staffing dùng sidebar chung, KPI số qua `MetricComponent`, thanh đáp ứng qua `CoverageBarComponent`, taxonomy qua `SkillLevelGuideComponent`, dialog qua `ModalDirective` và xác nhận hủy qua `ConfirmDialogComponent`. Màn hình nhỏ dùng các thẻ một cột. Nhật ký có vùng cuộn riêng để giữ kích thước nội dung chính. Trạng thái dùng `sp-status`, danh mục dùng select có nhãn thuộc form Royal Violet. Cột cấp của chi tiết ứng viên phân biệt chưa xác nhận và dưới yêu cầu bằng chữ.
+
+Ghi nhận backlog UI riêng của V3.1 từ đặc tả bàn giao. Bộ lọc phòng ban/vị trí sẽ chuyển sang dropdown phù hợp. KPI rủi ro sẽ tách typography trạng thái khỏi typography số.

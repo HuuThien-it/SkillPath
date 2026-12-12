@@ -1,0 +1,192 @@
+<div class="staffing-stack">
+  <div><a class="sp-button sp-button--ghost" routerLink="/staffing/projects">Tất cả dự án</a></div>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <div><button type="button" class="sp-button" (click)="load()">Thử lại</button></div>
+  } @else if (data(); as result) {
+    @let project = result.project;
+    <header class="sp-page-header">
+      <div>
+        <p class="staffing-kicker">{{ project.code }} · <span class="sp-status">{{ statuses[project.status] }}</span></p>
+        <h1>{{ project.name }}</h1>
+        <p>{{ project.startsOn | date:'dd/MM/yyyy' }} – {{ project.endsOn | date:'dd/MM/yyyy' }}
+          @if (project.department) { · {{ project.department }} }</p>
+      </div>
+      @if (editable(project.status)) {
+        <div class="staffing-actions">
+          <button type="button" class="sp-button" [disabled]="saving()" (click)="editingProject.set(true)">Sửa dự án</button>
+          @switch (project.status) {
+            @case ('DRAFT') {
+              <button type="button" class="sp-button sp-button--primary" [disabled]="saving()"
+                (click)="requestStatus('OPEN')">Mở dự án</button>
+            }
+            @case ('OPEN') {
+              <button type="button" class="sp-button sp-button--primary" [disabled]="saving()"
+                (click)="requestStatus('IN_PROGRESS')">Bắt đầu dự án</button>
+            }
+            @case ('IN_PROGRESS') {
+              <button type="button" class="sp-button sp-button--primary" [disabled]="saving()"
+                (click)="requestStatus('COMPLETED')">Hoàn thành dự án</button>
+            }
+          }
+          <button type="button" class="sp-button sp-button--danger" [disabled]="saving()" (click)="requestStatus('CANCELLED')">Hủy dự án</button>
+        </div>
+      }
+    </header>
+
+    <nav class="staffing-tabs" aria-label="Nội dung dự án">
+      @for (item of tabs; track item.id) {
+        <button type="button" class="sp-button" [attr.aria-current]="tab() === item.id ? 'true' : null"
+          (click)="show(item.id)">{{ item.label }}</button>
+      }
+    </nav>
+    @if (notice()) { <p role="status">{{ notice() }}</p> }
+    @if (loading()) { <p role="status">Đang cập nhật dữ liệu…</p> }
+    @if (operationError() && !completing()) { <p role="alert">{{ operationError() }}</p> }
+
+    @switch (tab()) {
+      @case ('overview') {
+        <div class="staffing-grid">
+          <section class="sp-card staffing-card">
+            <h2>Thông tin dự án</h2>
+            @if (project.description) { <p class="staffing-description">{{ project.description }}</p> }
+            @else { <p class="sp-empty">Chưa có mô tả.</p> }
+            @if (hr) { <p class="staffing-muted">{{ project.published ? 'Đã bật công bố nội bộ' : 'Chỉ HR xem' }}</p> }
+          </section>
+          <section class="sp-card staffing-card">
+            <h2>Tiến độ đáp ứng</h2>
+            <div class="staffing-progress">
+              <strong>{{ project.filled }}/{{ project.seats }} suất đã phân công</strong>
+              <sp-coverage-bar [met]="project.filled" [total]="project.seats" />
+            </div>
+            <p class="staffing-muted">{{ project.seats - project.filled }} suất còn thiếu · {{ result.roles.length }} vai trò</p>
+            <button type="button" class="sp-button" (click)="show('roles')">Xem nhu cầu nhân sự</button>
+          </section>
+        </div>
+      }
+      @case ('roles') {
+        <section class="staffing-stack">
+          <div class="staffing-heading">
+            <h2>Vai trò và kỹ năng yêu cầu</h2>
+            @if (editable(project.status)) {
+              <button type="button" class="sp-button sp-button--primary" (click)="editingRole.set(true)">Thêm vai trò</button>
+            }
+          </div>
+          <div class="staffing-grid">
+            @for (item of result.roles; track item.role.id) {
+              <article class="sp-card staffing-card">
+                <div class="staffing-heading">
+                  <h3>{{ item.role.name }}</h3>
+                  <span class="sp-status">{{ item.role.recruiting ? 'Mở tuyển chọn' : 'Đóng tuyển chọn' }}</span>
+                </div>
+                <p>{{ item.role.startsOn | date:'dd/MM/yyyy' }} – {{ item.role.endsOn | date:'dd/MM/yyyy' }}</p>
+                <p class="staffing-description">{{ item.role.description }}</p>
+                <div class="staffing-progress">
+                  <strong>{{ item.role.filled }}/{{ item.role.seats }} suất đã phân công</strong>
+                  <sp-coverage-bar [met]="item.role.filled" [total]="item.role.seats" />
+                </div>
+                @if (hr && item.assignmentsBelowRequirements) {
+                  <p class="sp-status">{{ item.assignmentsBelowRequirements }} phân công còn thiếu kỹ năng yêu cầu</p>
+                }
+                <details class="sp-disclosure">
+                  <summary>{{ item.requirements.length }} kỹ năng yêu cầu</summary>
+                  <ul>
+                    @for (requirement of item.requirements; track requirement.skillId) {
+                      <li>{{ requirement.name }} · Cấp tối thiểu {{ requirement.minimumLevel }}</li>
+                    } @empty { <li>Vai trò chưa có yêu cầu kỹ năng.</li> }
+                  </ul>
+                </details>
+                <div class="staffing-actions">
+                  <button type="button" class="sp-button" (click)="show('candidates', item.role.id)">
+                    {{ self ? 'Xem mức phù hợp' : 'Xem ứng viên' }}</button>
+                  @if (editable(project.status)) {
+                    <button type="button" class="sp-button" (click)="editingRole.set(item)">Sửa vai trò</button>
+                  }
+                </div>
+              </article>
+            } @empty { <p class="sp-card sp-empty">Chưa có vai trò trong phạm vi hiển thị.</p> }
+          </div>
+        </section>
+      }
+      @case ('candidates') {
+        @if (role(); as current) {
+          <div class="sp-card">
+            <label class="sp-form-group">Vai trò dự án
+              <select [ngModel]="selectedRole()" (ngModelChange)="selectedRole.set($event)">
+                @for (item of result.roles; track item.role.id) {
+                  <option [ngValue]="item.role.id">{{ item.role.name }} · {{ item.role.filled }}/{{ item.role.seats }} suất</option>
+                }
+              </select>
+            </label>
+          </div>
+          <sp-staffing-candidates [role]="current" [canRecruit]="current.recruiting && recruiting(project.status)" (changed)="load()" />
+        } @else { <p class="sp-card sp-empty">Chưa có vai trò để tính mức phù hợp.</p> }
+      }
+      @case ('assignments') {
+        <sp-staffing-assignments [project]="project.id" (changed)="load()" />
+      }
+      @case ('history') {
+        @if (historyLoading()) { <p role="status">Đang tải nhật ký…</p> }
+        @else if (historyError()) {
+          <p role="alert">{{ historyError() }}</p><button type="button" class="sp-button" (click)="loadHistory(0)">Thử lại</button>
+        } @else if (history(); as records) {
+          @if (records.items.length) {
+            <div class="sp-card staffing-table" tabindex="0" role="region" aria-label="Nhật ký phân công">
+              <table>
+                <thead><tr><th scope="col">Thời điểm</th><th scope="col">Thao tác</th><th scope="col">Phân công</th>
+                  <th scope="col">Chi tiết</th></tr></thead>
+                <tbody>
+                  @for (event of records.items; track event.id) {
+                    @let after = state(event, 'afterState');
+                    @let before = state(event, 'beforeState');
+                    <tr>
+                      <td>{{ event.recordedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                      <td>{{ labels[event.action] }}<br><small>Tài khoản #{{ event.actorId }}</small></td>
+                      <td>{{ after?.employeeName }} · {{ after?.roleName }}<br><small>#{{ event.assignmentId }}</small></td>
+                      <td>
+                        @if (event.action === 'UPDATED') { {{ before?.allocation }}% → }
+                        {{ after?.allocation }}%
+                        <br>{{ after?.startsOn | date:'dd/MM/yyyy' }} – {{ after?.endsOn | date:'dd/MM/yyyy' }}
+                        @if (event.reason) { <p>{{ event.reason }}</p> }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else { <p class="sp-card sp-empty">Chưa có nhật ký phân công.</p> }
+          <sp-staffing-pager [page]="records.page" [size]="records.size" [total]="records.total" (change)="loadHistory($event)" />
+        }
+      }
+    }
+
+    @if (editingProject()) {
+      <sp-project-editor [project]="project" (dismissed)="editingProject.set(false)"
+        (saved)="editingProject.set(false); notice.set('Đã lưu dự án.'); load()" />
+    }
+    @if (editingRole(); as editor) {
+      <sp-role-editor [project]="project" [current]="editor === true ? undefined : editor"
+        (dismissed)="editingRole.set(null)" (saved)="roleSaved($event)" />
+    }
+    @if (completing()) {
+      <dialog class="sp-dialog staffing-dialog" spModal aria-labelledby="staffing-complete-title"
+        (dismissed)="!saving() && completing.set(false)">
+        <header><h2 id="staffing-complete-title">Hoàn thành dự án</h2></header>
+        <p>Phân công còn hiệu lực sẽ được chốt cùng ngày kết thúc thực tế và ghi vào hồ sơ nhân viên.</p>
+        @if (operationError()) { <p role="alert">{{ operationError() }}</p> }
+        <form #form="ngForm" (ngSubmit)="changeStatus('COMPLETED')">
+          <fieldset class="sp-form-layout" [disabled]="saving()">
+            <label class="sp-form-group">Ngày kết thúc thực tế
+              <input type="date" name="end" [(ngModel)]="actualEnd" [min]="project.startsOn" [max]="today" required>
+            </label>
+            <label class="sp-form-group">Ghi chú <textarea name="reason" [(ngModel)]="reason" maxlength="600"></textarea></label>
+          </fieldset>
+          <footer>
+            <button type="button" class="sp-button" [disabled]="saving()" (click)="completing.set(false)">Đóng</button>
+            <button type="submit" class="sp-button sp-button--primary" [disabled]="saving() || form.invalid">Hoàn thành dự án</button>
+          </footer>
+        </form>
+      </dialog>
+    }
+  } @else { <p role="status">Đang tải thông tin dự án…</p> }
+</div>

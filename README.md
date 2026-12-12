@@ -10,7 +10,7 @@ Angular cung cấp giao diện và gửi yêu cầu tới API Spring Boot. Backe
 
 Cần JDK 21 trở lên, Maven, Node.js tương thích Angular 21 (đã kiểm tra Node 24), npm và MySQL 8.
 
-1. Tạo instance MySQL phát triển hoặc QA riêng. Chạy lần lượt các tệp trong `db/` từ `01_init.sql` đến `23_skill_taxonomy_descriptions.sql` bằng tài khoản cài đặt. Thay giá trị mẫu trong script tạo user bằng mật khẩu local và giữ giá trị đó ngoài Git.
+1. Tạo instance MySQL phát triển hoặc QA riêng. Chạy lần lượt các tệp trong `db/` từ `01_init.sql` đến `24_project_staffing.sql` bằng tài khoản cài đặt. Thay giá trị mẫu trong script tạo user bằng mật khẩu local và giữ giá trị đó ngoài Git.
    Trên Windows PowerShell 5.1, dùng MySQL client `--default-character-set=utf8mb4` và lệnh `source` để đọc trực tiếp tệp SQL. Xem [kiểm tra và sửa seed taxonomy](docs/SKILL_TAXONOMY_REPAIR.md).
 2. Đặt `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (ít nhất 32 byte UTF-8) trong môi trường của tiến trình backend. Nếu dùng cổng MySQL riêng, đặt `DB_HOST` và `DB_PORT`. Để tạo Admin lần đầu, đặt `SKILL_SEED_ADMIN_ENABLED=true`, `SKILL_SEED_ADMIN_USERNAME` và `SKILL_SEED_ADMIN_PASSWORD`. Tắt seed sau khi tạo tài khoản.
 3. Từ `backend/`, chạy `mvn spring-boot:run`. Kiểm tra `http://127.0.0.1:8080/api/health`.

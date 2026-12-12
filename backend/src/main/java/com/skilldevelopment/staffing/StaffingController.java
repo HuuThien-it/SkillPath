@@ -1,0 +1,138 @@
+package com.skilldevelopment.staffing;
+
+import static com.skilldevelopment.staffing.StaffingModels.*;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/staffing")
+public class StaffingController {
+    private static final String HR = "hasRole('HR')";
+    private static final String TEAM = "hasAnyRole('HR','MANAGER')";
+    private static final String EMPLOYEE = "hasRole('EMPLOYEE')";
+
+    private final StaffingService staffing;
+    private final ProjectService projects;
+
+    StaffingController(StaffingService staffing, ProjectService projects) {
+        this.staffing = staffing;
+        this.projects = projects;
+    }
+
+    @GetMapping("/catalog")
+    @PreAuthorize(HR)
+    public Catalog catalog(@AuthenticationPrincipal Jwt token) { return projects.catalog(token); }
+
+    @GetMapping("/roles/{role}/candidates")
+    @PreAuthorize(TEAM)
+    public Page<Candidate> candidates(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role,
+                                      @RequestParam(defaultValue = "") @Size(max = 150) String name,
+                                      @RequestParam(defaultValue = "false") boolean shortlisted,
+                                      @RequestParam(defaultValue = "false") boolean proposed,
+                                      @Valid @ModelAttribute Paging paging) {
+        return staffing.candidates(token, role, name, shortlisted, proposed, paging);
+    }
+
+    @GetMapping("/roles/{role}/my-match")
+    @PreAuthorize(EMPLOYEE)
+    public Match selfMatch(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role) {
+        return staffing.selfMatch(token, role);
+    }
+
+    @PutMapping("/roles/{role}/shortlist/{employee}")
+    @PreAuthorize(HR)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void shortlist(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role,
+                          @PathVariable @Positive long employee) {
+        staffing.shortlist(token, role, employee, true);
+    }
+
+    @DeleteMapping("/roles/{role}/shortlist/{employee}")
+    @PreAuthorize(HR)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role,
+                       @PathVariable @Positive long employee) {
+        staffing.shortlist(token, role, employee, false);
+    }
+
+    @PutMapping("/roles/{role}/proposals/{employee}")
+    @PreAuthorize("hasRole('MANAGER')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void propose(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role,
+                        @PathVariable @Positive long employee) {
+        staffing.propose(token, role, employee);
+    }
+
+    @PostMapping("/roles/{role}/assignments/{employee}")
+    @PreAuthorize(HR)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Assignment assign(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role,
+                             @PathVariable @Positive long employee, @Valid @RequestBody AssignmentInput input) {
+        return staffing.assign(token, role, employee, input);
+    }
+
+    @PutMapping("/assignments/{id}")
+    @PreAuthorize(HR)
+    public Assignment editAssignment(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long id,
+                                     @Valid @RequestBody AssignmentInput input) {
+        return staffing.update(token, id, input);
+    }
+
+    @PutMapping("/assignments/{id}/status")
+    @PreAuthorize(HR)
+    public Assignment finishAssignment(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long id,
+                                       @Valid @RequestBody AssignmentDecision input) {
+        return staffing.finish(token, id, input);
+    }
+
+    @GetMapping("/projects/{id}/assignments")
+    @PreAuthorize(TEAM)
+    public Page<Assignment> projectAssignments(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long id,
+                                               @Valid @ModelAttribute Paging paging) {
+        return staffing.assignments(token, id, paging);
+    }
+
+    @GetMapping("/assignments")
+    @PreAuthorize(TEAM)
+    public Page<Assignment> teamAssignments(@AuthenticationPrincipal Jwt token, @Valid @ModelAttribute Paging paging) {
+        return staffing.assignments(token, null, paging);
+    }
+
+    @GetMapping("/me")
+    @PreAuthorize(EMPLOYEE)
+    public Page<Assignment> myAssignments(@AuthenticationPrincipal Jwt token, @Valid @ModelAttribute Paging paging) {
+        return staffing.assignments(token, null, paging);
+    }
+
+    @GetMapping("/projects/{id}/history")
+    @PreAuthorize(HR)
+    public Page<AssignmentEvent> history(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long id,
+                                         @Valid @ModelAttribute Paging paging) {
+        return staffing.history(token, id, paging);
+    }
+
+    @GetMapping("/dashboard")
+    @PreAuthorize("hasAnyRole('ADMIN','HR')")
+    public Dashboard dashboard(@AuthenticationPrincipal Jwt token) { return staffing.dashboard(token); }
+}
+
+@RestControllerAdvice(assignableTypes = {StaffingController.class, ProjectController.class})
+class StaffingConcurrencyAdvice {
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public org.springframework.http.ProblemDetail status(org.springframework.web.server.ResponseStatusException exception) {
+        return exception.getBody();
+    }
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public org.springframework.http.ProblemDetail concurrentUpdate() {
+        return org.springframework.http.ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "Có cập nhật đồng thời. Hãy tải lại dữ liệu và thử lại.");
+    }
+}

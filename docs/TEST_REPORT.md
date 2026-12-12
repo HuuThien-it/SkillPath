@@ -398,3 +398,31 @@ Nhánh `feature/skillpath-v3-skill-matrix`, baseline `1ec8eea`. Kiểm tra trên
 | Nút minh chứng ở 360 px | PASS. Bản cũ ngắt chữ và cao trên 64 px, bản sửa giữ một dòng và cao tối đa 48 px. Bảng tiếp tục cuộn ngang trong vùng của nó. |
 
 Ảnh ở `backups/matrix-qa/visual-acceptance/`. Các cặp trước/sau gồm `admin-guide`, `admin-unselected`, `admin-analysis`, `approval-evidence-button` và `employee-history-evidence`. Bộ sau sửa còn có ảnh ma trận HR, Manager, Employee, taxonomy HR, People Search, Assessment Cycles và dialog xét duyệt. Ảnh trước ở QA tái hiện dữ liệu lỗi, không phải ảnh của localhost chính.
+
+## Project Staffing V3.2
+
+Ngày 12/12/2026, worktree `F:\SkillPath_V3_PROJECT_STAFFING`, nhánh `feature/skillpath-v3-project-staffing`, baseline `2a0b140` sau PR #15. MySQL QA 8.0.46 dùng cổng 34132. API Staffing QA dùng cổng 38132, đợt hồi quy Roadmap dùng thêm cổng QA 38133. Chạy bằng tài khoản và dữ liệu tổng hợp dành riêng cho QA.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Maven `mvn -B verify` | PASS. 50 test, 0 failure, 0 error, 0 skipped. |
+| Angular `npm run build` | PASS. Initial bundle 375,14 kB. |
+| MySQL cài mới 01–24 | PASS. Tạo đủ tám bảng Staffing và backend chạy trên schema sạch. |
+| MySQL nâng cấp 23 → 24 | PASS. Đối chiếu trước/sau giữ Employee, phòng ban, cấp kỹ năng chính thức, yêu cầu vị trí và lịch sử dự án tự khai trên mẫu QA. Tám bảng Staffing được tạo trống. |
+| Staffing API | PASS. Vòng đời, mã duy nhất, cấp 1–5, yêu cầu trùng/rỗng, snapshot vị trí, điểm 100%/50%/0% và thứ tự đồng điểm, shortlist, đề xuất, lý do ngoại lệ, ngày, workload, giới hạn suất, quyền từng vai trò và lịch sử. |
+| Giao dịch đồng thời | PASS. Hai HR lấy suất cuối, hai dự án tranh phân bổ cùng Employee, đóng dự án trong lúc phân công, khóa Employee, đổi Manager trong lúc đề xuất và hai HR sửa cùng assignment. Sau các ca cạnh tranh, SQL xác minh 0 vai trò vượt số suất, 0 đỉnh workload vượt 100% và mỗi assignment hoàn thành có một bản ghi lịch sử. |
+| Hồi quy | PASS. Skill Matrix, People Search, Project History, Skill Gap, Roadmap, FR-13, approval, JWT, RBAC, Evidence và Assessment Cycles. Chạy kịch bản Roadmap gồm Position Framework trên schema QA mới. |
+| Edge 1440 / 768 / 360 px | PASS. ADMIN, HR, MANAGER, EMPLOYEE với Angular production và API thật. Xác minh sidebar/icon, bộ lọc, nội dung và cấp kỹ năng, thẻ/phân bổ, modal và focus khi Escape, vùng lịch sử và nguồn chỉ đọc. Gửi yêu cầu trùng phân bổ qua form, nhận và hiển thị lỗi backend. |
+| Google Login, Gmail SMTP/OTP trực tiếp và email Staffing | NOT RUN trong V3.2. Kết quả Google Login và Gmail SMTP/OTP thực tế trước đó do chủ dự án xác nhận tại mục 11/12/2026. Email nghiệp vụ thật chưa được nghiệm thu. |
+
+### Kế hoạch truy vấn và thời gian đo
+
+`EXPLAIN ANALYZE` dùng kế hoạch SQL xếp hạng thực tế. Trên mẫu QA, MySQL tạo tập ứng viên trước, dùng PK `staffing_requirements(role_id, skill_id)` và `uq_employee_skill(employee_id, skill_id)` để tính điểm theo tập hợp. Phần ghép trạng thái phân công sau khi xếp hạng bắt đầu từ trang đã giới hạn. Truy vấn workload cũng được đo trên các khoảng giao nhau. Kế hoạch chi tiết tại `backups/staffing-qa/explain.txt`.
+
+Đo 30 lần gọi tuần tự sau ba lượt làm nóng trên 1.000 ứng viên tổng hợp có 8.000 dòng kỹ năng chính thức. Trang 20 người với hai yêu cầu kỹ năng. Thấp nhất 26 ms, trung vị 29 ms, p95 39 ms, cao nhất 47 ms. Đây là phép đo API cục bộ trên cấu hình QA này. Kiểm thử SLA và tải đồng thời toàn hệ thống chưa thực hiện.
+
+### Tệp thay đổi và bằng chứng
+
+46 tệp gồm backend Staffing, truy vấn cấp chính thức dùng chung với Skill Matrix, tích hợp Employee Directory/People Search/Project History, Angular Staffing và điều hướng, migration, kiểm thử và tài liệu. Danh sách đường dẫn nằm tại `backups/staffing-qa/changed-files.txt`. Migration 01–23 giữ nguyên. Chi tiết API và route xem [Project Staffing](PROJECT_STAFFING.md) và [tài liệu API](API_DOCUMENTATION.md#project-staffing-v32).
+
+48 ảnh Edge tại `backups/staffing-qa/screenshots/`. Các nhóm gồm dashboard ADMIN và HR, dự án/danh sách, vai trò và yêu cầu, form, ứng viên, phân công và lịch sử HR, ứng viên/phân công Manager, mức phù hợp, phân công và lịch sử Employee. Mỗi nhóm có hậu tố `-1440.png`, `-768.png`, `-360.png`. Ảnh và số liệu QA nằm ngoài phạm vi theo dõi của Git.

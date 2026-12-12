@@ -109,3 +109,29 @@ Bộ lọc chung gồm `employee` tối đa 150 ký tự, `department` và `posi
 Phân trang từ 0. `page` tối đa 1.000.000, `size` mặc định 25 và tối đa 100. `skillPage` từ 0 đến 16, mỗi trang tối đa 30 cột. `positionRows=true` trả yêu cầu vị trí trên từng hàng và giới hạn `size` tới 25. Phạm vi phân tích tối đa 500 kỹ năng. CSV chi tiết tối đa 5.000 nhân viên và 100.000 ô. Vượt giới hạn phân tích hoặc xuất trả HTTP 422. Tỷ lệ `null` nghĩa là mẫu số 0. `levels` là map thưa theo ID kỹ năng. Khóa vắng hoặc ô CSV trống nghĩa là chưa có bản ghi chính thức.
 
 Xem công thức, trường hợp biên và luồng dữ liệu trong [Skill Matrix V3.1](SKILL_MATRIX.md).
+
+## Project Staffing V3.2
+
+Các đường dẫn bên dưới bắt đầu bằng `/api/staffing`.
+
+| Endpoint | Quyền | Kết quả |
+| --- | --- | --- |
+| `GET /projects`, `GET /projects/{id}` | HR, MANAGER, EMPLOYEE | Danh sách và chi tiết theo quyền. Danh sách hỗ trợ `status` và `search`. |
+| `POST /projects`, `PUT /projects/{id}` | HR | Mã, tên, mô tả, ngày dự kiến, phòng ban và cờ công bố. |
+| `PUT /projects/{id}/status` | HR | Đổi trạng thái. Hoàn thành cần `actualEnd`. |
+| `POST /projects/{id}/roles`, `PUT /projects/{id}/roles/{role}` | HR | Nhu cầu, thời gian, cờ tuyển, yêu cầu cụ thể hoặc snapshot từ `templatePositionId`. Thay yêu cầu trên vai trò đã có người cần `acknowledgeImpact`. |
+| `GET /catalog` | HR | Phòng ban, vị trí và kỹ năng hoạt động, tối đa 1.000 mục mỗi nhóm. |
+| `GET /roles/{role}/candidates` | HR, MANAGER | `name`, `shortlisted`, `proposed`; thứ tự theo điểm chính xác, khoảng thiếu và ID. |
+| `GET /roles/{role}/my-match` | EMPLOYEE | Phù hợp của chính người đang đăng nhập. |
+| `PUT/DELETE /roles/{role}/shortlist/{employee}` | HR | Thêm hoặc bỏ shortlist, 204. |
+| `PUT /roles/{role}/proposals/{employee}` | MANAGER | Đề xuất trong phạm vi hiện hành, 204. |
+| `POST /roles/{role}/assignments/{employee}` | HR | Phân công mới, 201. Dữ liệu gồm `startsOn`, `endsOn`, `allocation`, `reason`. |
+| `PUT /assignments/{id}`, `PUT /assignments/{id}/status` | HR | Sửa phân công hoặc chuyển sang `COMPLETED` hay `CANCELLED`. Hoàn thành riêng cần `actualStart` và `actualEnd`. |
+| `GET /projects/{id}/assignments`, `GET /assignments` | HR, MANAGER | Phân công trong phạm vi hiện hành, phân trang theo ID giảm dần. |
+| `GET /projects/{id}/history` | HR | Lịch sử phân công trước/sau có actor, thời điểm và lý do. |
+| `GET /dashboard` | ADMIN, HR | Tiến độ đáp ứng và nhu cầu. Danh sách phân bổ theo tên chỉ có cho HR. |
+| `GET /me` | EMPLOYEE | Phân công của chính phiên JWT. |
+
+API danh sách nhận `page` từ 0 đến 10.000, `size` từ 1 đến 50, mặc định 20. Kết quả có `items`, `total`, `page`, `size`. Tìm tên/mã tối đa 150 ký tự. Danh sách dự án xếp ngày bắt đầu và ID giảm dần. Yêu cầu cập nhật và chuyển trạng thái gửi `version` nhận từ API. Ngày dùng ISO `YYYY-MM-DD` và tính cả ngày cuối. Validation trả 400, quyền vai trò trả 403, tài nguyên ngoài phạm vi trả 404 và xung đột nghiệp vụ trả 409. Điểm `null` là vai trò chưa có yêu cầu. Cấp chính thức `null` là hồ sơ chưa có cấp cho kỹ năng. Lịch sử ở `GET /api/my/projects` có trường `source` và dành ID dương cho bản ghi tự khai báo.
+
+Xem [quy tắc nghiệp vụ Project Staffing](PROJECT_STAFFING.md).
