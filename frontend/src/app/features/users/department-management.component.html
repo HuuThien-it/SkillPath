@@ -100,15 +100,9 @@
 
       @if (selected.department.active) {
         <form class="admin-inline" (ngSubmit)="move(selected.department)">
-          <label>Thêm hoặc chuyển thành viên vào phòng ban
-            <select name="account" [(ngModel)]="accountId" [disabled]="loading() || !!loadError()">
-              <option [ngValue]="null">Chọn tài khoản</option>
-              @for (account of candidates(selected.department); track account.id) {
-                <option [ngValue]="account.id">{{ account.fullName }} ({{ account.username }}) · {{ location(account) }}</option>
-              }
-            </select>
-          </label>
-          <button class="admin-primary" [disabled]="busy() || accountId === null">Lưu thành viên</button>
+          <sp-searchable-combobox label="Thêm hoặc chuyển thành viên vào phòng ban"
+            [search]="searchAccounts" [selected]="account()" (selectedChange)="account.set($event)" [disabled]="busy()" />
+          <button class="admin-primary" [disabled]="busy() || !account()">Lưu thành viên</button>
         </form>
         <small>Phân công Manager chỉ cấp quyền khi Manager và Employee cùng phòng hoặc cùng chưa xếp phòng.</small>
       }

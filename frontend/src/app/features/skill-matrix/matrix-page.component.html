@@ -10,8 +10,19 @@
   @if (!admin) {
     <label>Nhân viên <input name="employee" [(ngModel)]="draft.employee" maxlength="150"></label>
   }
-  <label>Phòng ban <input name="department" [(ngModel)]="draft.department" maxlength="120"></label>
-  <label>Vị trí hiện tại <input name="position" [(ngModel)]="draft.position" maxlength="120"></label>
+  <label>Phòng ban
+    <input type="search" name="department" list="matrix-departments" [(ngModel)]="draft.department" maxlength="120">
+  </label>
+  <datalist id="matrix-departments">
+    @for (department of options().departments; track department) { <option [value]="department"></option> }
+  </datalist>
+  <label>Vị trí hiện tại
+    <input type="search" name="position" list="matrix-positions" [(ngModel)]="draft.position" maxlength="120">
+  </label>
+  <datalist id="matrix-positions">
+    @for (position of options().positions; track position) { <option [value]="position"></option> }
+  </datalist>
+  @if (optionsError()) { <p role="status">Tạm thời chưa tải được danh sách gợi ý.</p> }
   <label>Loại kỹ năng
     <select name="category" [(ngModel)]="draft.category">
       <option value="">Tất cả</option><option value="TECHNICAL">Chuyên môn</option><option value="SOFT">Kỹ năng mềm</option>
@@ -48,9 +59,9 @@
     <div spMetric label="Bao phủ theo ngưỡng chung" icon="target"
       [value]="summary.coverage === null ? 'Chưa đủ dữ liệu' : (summary.coverage | number:'1.0-2':'vi') + '%'"
       [detail]="(summary.met | number:'1.0-0':'vi') + ' / ' + (summary.pairs | number:'1.0-0':'vi') + ' cặp nhân viên–kỹ năng'"></div>
-    <div spMetric label="Rủi ro bao phủ" icon="shield-check"
+    <div spMetric label="Rủi ro bao phủ" icon="shield-check" [statusValue]="!riskSelected || !riskSufficient"
       [value]="!riskSelected ? 'Chưa chọn phạm vi' : !riskSufficient ? 'Chưa đủ dữ liệu' :
-        hasRisk ? (summary.zero + summary.single | number:'1.0-0':'vi') + ' kỹ năng' : 'Không có cảnh báo'"
+        ((hasRisk ? summary.zero + summary.single : 0) | number:'1.0-0':'vi') ?? '—'"
       [detail]="!riskSelected ? 'Lọc theo loại, tên, mã hoặc chọn kỹ năng.' :
         !riskSufficient ? 'Cần có nhân viên và kỹ năng trong cùng phạm vi.' :
         'Cảnh báo nếu dưới 2 người đạt ngưỡng ' + summary.threshold + '/5.'"></div>

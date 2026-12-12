@@ -49,7 +49,7 @@
           </dl>
           <sp-coverage-bar [total]="100" [met]="candidate.peakAllocation" />
           <p class="staffing-actions">
-            @if (candidate.employee.shortlisted) { <span class="sp-status">Shortlist</span> }
+            @if (candidate.employee.shortlisted) { <span class="sp-status">Danh sách cân nhắc</span> }
             @if (candidate.employee.proposed) { <span class="sp-status">Có đề xuất</span> }
             @if (candidate.employee.assignmentStatus; as status) { <span class="sp-status">{{ statuses[status] }}</span> }
           </p>

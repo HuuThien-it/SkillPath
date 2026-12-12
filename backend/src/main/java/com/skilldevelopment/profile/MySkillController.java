@@ -75,9 +75,20 @@ public class MySkillController {
         }).toList();
     }
 
+    public record ReviewReadiness(boolean managerAssigned) {}
+
+    @GetMapping("/skill-review-readiness")
+    @Transactional(readOnly = true)
+    public ReviewReadiness reviewReadiness(@AuthenticationPrincipal Jwt jwt) {
+        long employeeId = currentUser(jwt).getId();
+        boolean assigned = db.sql("SELECT EXISTS (SELECT 1 FROM manager_employee_scope WHERE employee_id=:id)")
+                .param("id", employeeId).query(Boolean.class).single();
+        return new ReviewReadiness(assigned);
+    }
+
     @PostMapping("/skill-requests")
     @ResponseStatus(HttpStatus.CREATED)
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public SkillRequestDto submit(@AuthenticationPrincipal Jwt jwt,
                                   @Valid @RequestBody CreateSkillRequest request) {
         // Serialize submissions for this employee before checking for an open request.
@@ -112,6 +123,9 @@ public class MySkillController {
         SkillUpdateRequest request = requests.lockById(id)
                 .filter(row -> row.getEmployee().getId().equals(employee.getId()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        // Use the same request → account lock order as reviewer actions.
+        users.findLockedById(employee.getId()).filter(UserAccount::isActive)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         boolean manager = request.getStatus() == SkillRequestStatus.EVIDENCE_MANAGER;
         if (!manager && request.getStatus() != SkillRequestStatus.EVIDENCE_HR) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Đề xuất hiện không cần bổ sung minh chứng");

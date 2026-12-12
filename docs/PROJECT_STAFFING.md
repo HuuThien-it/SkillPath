@@ -47,6 +47,28 @@ Candidate query tạo tập Employee hợp lệ, tổng hợp điểm trong SQL,
 
 Dashboard lấy số liệu từ dự án `OPEN` và `IN_PROGRESS`. Tỷ lệ đáp ứng dùng tổng suất hợp lệ đã phân công chia tổng suất cần. Mẫu số 0 trả `null`. Kỹ năng có nhu cầu cao tính theo suất thiếu của các vai trò yêu cầu kỹ năng đó. Danh sách rủi ro lấy dự án còn thiếu suất. Danh sách tải cao cho HR xếp theo tổng tỷ lệ phân bổ hiệu lực hôm nay. Chỉ số này độc lập với Match Score và Skill Coverage.
 
+Tìm kiếm tại `/staffing/assignments` bổ sung FR-14, UC-11 và C-03 theo tiêu chí V3.2.1. Backend tìm chuỗi con trong họ tên và tên đăng nhập, bao gồm một ký tự, bằng collation MySQL 8 `utf8mb4_0900_ai_ci` và quy đổi Đ/đ về d. Mẫu tìm kiếm được bind bằng tham số. Các bộ lọc dự án, phòng ban hiện tại của nhân viên, vai trò dự án, trạng thái, giao khoảng ngày và tỷ lệ phân bổ áp dụng trước khi đếm và phân trang. Bộ lọc tổng phân bổ cộng các phân công ACTIVE giao với ngày tham chiếu, kể cả ngoài dự án đang lọc. Danh mục lọc chỉ lấy từ dữ liệu phân công trong quyền hiện tại. Employee tiếp tục dùng `/staffing/me`.
+
 Angular dùng API service, model riêng và route lazy-loaded. Trang dự án có tổng quan, nhu cầu, ứng viên hoặc tự đối chiếu, phân công và lịch sử theo quyền. Các đường dẫn gồm `/staffing/projects`, `/staffing/projects/:id` cho HR, Manager và Employee, `/staffing/dashboard` cho ADMIN và HR, `/staffing/assignments` cho HR và Manager, và `/staffing/me` cho Employee. Tham chiếu [Royal Violet](DESIGN_SYSTEM.md#project-staffing-v32) và [báo cáo QA](TEST_REPORT.md#project-staffing-v32).
 
 V3.3 có thể định phiên bản chính sách matching và cập nhật đồng thời phần xếp hạng SQL, giải thích chi tiết và snapshot quyết định. Nếu bổ sung thông báo, giao dịch Staffing có thể ghi sự kiện outbox cho phân công mới và thay đổi trạng thái. Worker hiện hữu cần kiểm tra lại người nhận theo quyền trước khi gửi. Email Staffing nằm ngoài bàn giao V3.2.
+
+
+### Đề xuất V3.2.1
+
+HR xử lý đề xuất tập trung qua `/staffing/proposals`. Manager xem lịch sử đề xuất trong phạm vi hiện hành qua `/staffing/my-proposals`. Luồng ghi quyết định và phân công cùng giao dịch được mô tả trong [Staffing Proposals](STAFFING_PROPOSALS.md).
+
+
+### Rà soát tìm kiếm và bộ lọc
+
+| Màn hình | Hành vi trong V3.2.1 |
+| --- | --- |
+| Quản lý tài khoản | API tìm kiếm tài khoản đã có phân trang và bộ lọc vai trò/trạng thái. |
+| Hồ sơ nhân viên | Directory lọc theo tên và các điều kiện hồ sơ, dự án hoặc chứng chỉ tùy quyền. |
+| Phân công Manager | Dùng quan hệ quản lý trực tiếp hiện hành. Migration 27 bổ sung tác động đến đề xuất khi đổi phạm vi. |
+| People Search | Dùng truy vấn tên và bộ lọc kỹ năng, vị trí, chứng chỉ, lịch sử theo phạm vi hiện hành. |
+| Skill Matrix | Bổ sung gợi ý phòng ban/vị trí theo phạm vi người xem. |
+| Dự án | Danh sách dùng tìm tên hoặc mã dự án và lọc trạng thái. |
+| Candidate Matching | Danh sách ứng viên dùng lọc tên theo vai trò dự án và điểm kỹ năng đã xác nhận. |
+| Đề xuất nhân sự | Tìm tập trung theo nhân viên, username, Manager, dự án hoặc vai trò. |
+| Phân công nhân sự | Tìm không dấu trong họ tên/username bằng collation rõ ràng, hỗ trợ một ký tự. Các bộ lọc phối hợp chạy trước phân trang. |

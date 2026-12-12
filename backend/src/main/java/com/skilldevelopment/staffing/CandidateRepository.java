@@ -1,5 +1,7 @@
 package com.skilldevelopment.staffing;
 
+import com.skilldevelopment.people.PersonSearch;
+
 import static com.skilldevelopment.staffing.StaffingModels.*;
 
 import java.util.List;
@@ -23,7 +25,8 @@ class CandidateRepository {
                 WHERE e.active AND e.role='EMPLOYEE'
                   AND (:portal='HR' OR EXISTS (SELECT 1 FROM manager_employee_scope scope
                                               WHERE scope.employee_id=e.id AND scope.manager_id=:actor))
-                  AND (:name='' OR LOCATE(:name,e.full_name)>0)
+                  AND
+                  """ + PersonSearch.PREDICATE + """
             )
             """;
     private static final String FILTER = """
@@ -62,7 +65,7 @@ class CandidateRepository {
     private JdbcClient.StatementSpec scoped(Actor actor, long role, String name, boolean shortlist,
                                             boolean proposed, String sql) {
         return db.sql(CANDIDATES + sql).param("role", role).param("actor", actor.id()).param("portal", actor.role().name())
-                .param("name", name).param("shortlisted", shortlist).param("proposed", proposed);
+                .param("person", PersonSearch.pattern(name)).param("shortlisted", shortlist).param("proposed", proposed);
     }
 
     List<Experience> experience(List<Long> ids) {

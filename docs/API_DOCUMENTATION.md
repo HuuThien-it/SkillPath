@@ -134,4 +134,42 @@ Các đường dẫn bên dưới bắt đầu bằng `/api/staffing`.
 
 API danh sách nhận `page` từ 0 đến 10.000, `size` từ 1 đến 50, mặc định 20. Kết quả có `items`, `total`, `page`, `size`. Tìm tên/mã tối đa 150 ký tự. Danh sách dự án xếp ngày bắt đầu và ID giảm dần. Yêu cầu cập nhật và chuyển trạng thái gửi `version` nhận từ API. Ngày dùng ISO `YYYY-MM-DD` và tính cả ngày cuối. Validation trả 400, quyền vai trò trả 403, tài nguyên ngoài phạm vi trả 404 và xung đột nghiệp vụ trả 409. Điểm `null` là vai trò chưa có yêu cầu. Cấp chính thức `null` là hồ sơ chưa có cấp cho kỹ năng. Lịch sử ở `GET /api/my/projects` có trường `source` và dành ID dương cho bản ghi tự khai báo.
 
+### Bộ lọc phân công V3.2.1
+
+`GET /assignments` nhận thêm các tham số tùy chọn `employee`, `projectId`, `departmentId`, `roleId`, `status`, `from`, `to`, `minAllocation`, `maxAllocation`, `workloadOn`, `minWorkload` và `maxWorkload`. Tìm nhân viên theo họ tên hoặc tên đăng nhập có thể dùng một ký tự, với dấu và hoa thường được bỏ qua. `from` và `to` lọc khoảng giao với ngày bắt đầu/kết thúc phân công. Các cận tổng phân bổ yêu cầu `workloadOn`. `GET /assignments/filter-options` trả danh mục dự án, phòng ban nhân viên và vai trò dự án trong phạm vi HR hoặc Manager hiện hành.
+
 Xem [quy tắc nghiệp vụ Project Staffing](PROJECT_STAFFING.md).
+
+
+## Work Center và thông báo V3.2.1
+
+| Endpoint | Quyền | Kết quả |
+| --- | --- | --- |
+| `GET /api/notifications` | Cả bốn vai trò | Thông báo theo JWT, hỗ trợ `page`, `size`, `unread`, `kind`. |
+| `GET /api/notifications/unread-count` | Cả bốn vai trò | `count` của phiên hiện tại. |
+| `PUT /api/notifications/{id}/read`, `PUT /api/notifications/read-all` | Cả bốn vai trò | 204 sau khi cập nhật các mục thuộc quyền. ID ngoài quyền trả 404. |
+| `GET /api/work-center` | Cả bốn vai trò | `page`, `size`, `area`, `state` và `counts` theo quyền. |
+| `GET /api/work-center/messaging` | ADMIN | Chỉ số tổng hợp từ MySQL. |
+| `GET /api/staffing/proposals`, `GET /api/staffing/my-proposals` | HR, Manager tương ứng | Lọc `search`, `status`, `proposalId`, phân trang. |
+| `GET /api/staffing/proposals/{id}/history` | HR, Manager sở hữu còn thuộc scope | Quyết định đã ghi. |
+| `PUT /api/staffing/proposals/{id}/decision` | HR | `version`, `status` và `reason`. |
+| `POST /api/staffing/proposals/{id}/assignment` | HR | `proposalVersion`, `assignment`, trả 201 khi phân công thành công. |
+| `GET /api/assessment-cycles/mine` | EMPLOYEE | Chu kỳ tham gia của phiên JWT, có thể lọc theo `cycleId`. |
+| `GET /api/skill-matrix/filter-options` | ADMIN, HR, Manager | Tên phòng ban/vị trí trong phạm vi dữ liệu của actor. |
+
+`GET /api/staffing/assignments` và `GET /api/staffing/me` nhận `assignmentId` để mở đúng phân công sau khi áp dụng scope.
+
+
+## ADMIN onboarding V3.2.1
+
+- `GET /api/users/picker?q=&page=0` trả tối đa 20 nhân viên đang hoạt động mỗi trang. Trường `more` báo còn trang tiếp theo. Thêm `targetDepartment` để lấy các tài khoản có thể thêm hoặc chuyển vào phòng ban đó.
+- `GET /api/manager-assignments/{employeeId}` trả hồ sơ, phân công hiện có, hiệu lực và danh sách Manager hợp lệ. ID ngoài tập Employee hoạt động trả 404.
+- `PUT /api/manager-assignments/{employeeId}` chấp nhận thêm `snapshot.departmentId` và `snapshot.assignedAt`. Cả hai có thể là null để biểu diễn trạng thái chưa xếp phòng hoặc chưa phân công. Nếu quyết định khác và snapshot cũ, trả 409. Payload chỉ có `managerId` tiếp tục được hỗ trợ.
+- `GET /api/work-center?area=ONBOARDING&q=` trả việc tiếp nhận theo quyền ADMIN. Phân trang dùng `page` và `size` hiện hành.
+
+
+### Audit liên module
+
+`GET /api/my/skill-review-readiness` trả `managerAssigned` cho Employee theo session. API gửi đề xuất vẫn nhận yêu cầu khi Employee chưa có Manager. Khi ADMIN đổi phân công hợp lệ, các đề xuất `PENDING_MANAGER` được gửi đến Manager tiếp nhận qua Outbox.
+
+Lịch sử đề xuất Staffing có thể chứa dòng `CLOSED` với `actorId: null` và mã lý do hệ thống. Migration 28 ghi thời điểm của chuyển trạng thái mới trong giao dịch nguồn.

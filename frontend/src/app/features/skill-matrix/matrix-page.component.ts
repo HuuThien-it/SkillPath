@@ -69,6 +69,8 @@ export class MatrixPageComponent {
   readonly profilePath = this.role === 'HR' ? '/hr/employees' : '/manager/employees';
   readonly developmentPath = this.role === 'HR' ? '/hr/training' : '/manager/development';
   readonly result = signal<MatrixResult | null>(null);
+  readonly options = signal<{departments: string[]; positions: string[]}>({departments: [], positions: []});
+  readonly optionsError = signal(false);
   readonly busy = signal(true);
   readonly error = signal('');
   readonly formError = signal('');
@@ -81,6 +83,10 @@ export class MatrixPageComponent {
   skillPage = 0;
 
   constructor() {
+    this.api.options().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: options => this.options.set(options),
+      error: () => this.optionsError.set(true)
+    });
     this.route.queryParamMap.pipe(
       tap(params => this.read(params)),
       switchMap(() => this.api.load(this.filter, this.page, this.skillPage, this.mode).pipe(

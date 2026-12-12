@@ -1,5 +1,6 @@
 package com.skilldevelopment.approval;
 
+import com.skilldevelopment.people.PersonSearch;
 import java.util.Comparator;
 import java.util.List;
 import jakarta.validation.constraints.*;
@@ -77,11 +78,12 @@ public class ApprovalController {
                           @RequestParam(required = false) @PositiveOrZero Long departmentId,
                           @RequestParam(required = false) @Positive Long skillId,
                           @RequestParam(defaultValue = "") @Size(max = 120) String employee,
+                          @RequestParam(required = false) @Positive Long requestId,
                           @RequestParam(defaultValue = "0") @Min(0) @Max(1000000) int page,
                           @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
         Sort sort = status == SkillRequestStatus.APPROVED_MANAGER
                 ? Sort.by("submittedAt", "id") : Sort.by(Sort.Direction.DESC, "submittedAt", "id");
-        var results = requests.findForHr(status, departmentId, skillId, employee.strip(), PageRequest.of(page, size, sort));
+        var results = requests.findForHr(status, departmentId, skillId, PersonSearch.pattern(employee), requestId, PageRequest.of(page, size, sort));
         return queuePage(results);
     }
 
@@ -92,13 +94,14 @@ public class ApprovalController {
                                @RequestParam(required = false) SkillRequestStatus status,
                                @RequestParam(required = false) @Positive Long skillId,
                                @RequestParam(defaultValue = "") @Size(max = 120) String employee,
+                          @RequestParam(required = false) @Positive Long requestId,
                                @RequestParam(defaultValue = "0") @Min(0) @Max(1000000) int page,
                                @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
         var ids = assignments.findScopedEmployeeIds(currentUser(jwt).getId());
         if (ids.isEmpty()) return new HrPage(List.of(), 0);
         var sort = status == SkillRequestStatus.PENDING_MANAGER
                 ? Sort.by("submittedAt", "id") : Sort.by(Sort.Direction.DESC, "submittedAt", "id");
-        return queuePage(requests.findForManager(ids, status, skillId, employee.strip(),
+        return queuePage(requests.findForManager(ids, status, skillId, PersonSearch.pattern(employee), requestId,
                 PageRequest.of(page, size, sort)));
     }
 
@@ -152,6 +155,9 @@ public class ApprovalController {
         request.setStatus(body.approve() ? SkillRequestStatus.APPROVED_MANAGER : SkillRequestStatus.REJECTED);
         requests.saveAndFlush(request);
         notifications.enqueue(body.approve() ? MANAGER_APPROVED : REJECTED, "manager-" + requestId, employeeId, requestId);
+        if (body.approve()) {
+            notifications.workflow(MANAGER_REVIEWED, review.getId().toString(), employeeId, requestId, employeeId);
+        }
         return ApprovalDto.from(request, review);
     }
 

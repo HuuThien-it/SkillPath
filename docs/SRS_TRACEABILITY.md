@@ -136,3 +136,21 @@ Khoảng trống SRS còn lại gồm email xét duyệt (FR-16), chu kỳ đán
 - **FR-14, UC-11, C-03.** Bản đầy đủ cho phép xuất hoặc lưu danh sách. UI lưu bộ lọc theo yêu cầu triển khai, tránh lưu danh sách ID cũ. IREB còn nhắc Ban Giám đốc, trong khi UC-11 giới hạn HR/Manager và không định nghĩa vai trò này. Quyền Manager theo phân công hiệu lực.
 - **FR-04.** UC-14 và FR-05/07 dùng cấp 1–5. HR sửa nhãn và mô tả cho mã loại, mã cấp hiện hữu. Lưu cấu hình và lịch sử trước/sau. Vòng đời loại mới và thay đổi thang đo cần đặc tả bổ sung.
 - **FR-09, NFR-06, C-09.** IREB và SRS đầy đủ đặt tối thiểu hai năm cho audit thay đổi kỹ năng hoặc kết quả đánh giá. Hiện có lịch sử quyết định và lần bổ sung minh chứng, metadata minh chứng, lịch sử tiến độ và snapshot Roadmap, nhật ký Admin, chu kỳ và lịch sử lỗi thông báo. Dự án có phiên bản hiện tại và mốc thời gian, chưa có bản sao toàn bộ phiên bản trước/sau. Chính sách thời hạn riêng cho tệp, dự án, chu kỳ và email chưa thống nhất. Các migration trong đợt này giữ dữ liệu và không thêm tác vụ xóa.
+
+
+## V3.2.1 Work Center, Staffing và thông báo
+
+- **FR-14, UC-11, C-03.** Bổ sung tìm họ tên và tên đăng nhập trong phân công theo tiêu chí V3.2.1. Scope Manager vẫn dựa trên quan hệ quản lý hiện hành. Lọc, đếm và phân trang tại MySQL.
+- **FR-07–09, UC-05–06, UC-17, AC-07.** Work Center dùng trạng thái xét duyệt và minh chứng nguồn. Tiếp tục áp dụng HR xác nhận chính thức theo AC-07 và luồng hiện hành.
+- **FR-16, NFR-05.** Thêm phát RabbitMQ, trạng thái theo kênh, thông báo trong ứng dụng và mẫu email HTML. Email nghiệp vụ có cờ bật riêng. Mini SRS dùng SHOULD/Could và tài liệu IREB nêu SLA 5 phút. QA local chỉ đo được số liệu trong môi trường thử.
+- **FR-02, FR-09, NFR-06.** Truy vết trạng thái và quyết định đề xuất giữ khóa Project → Account. HR lấy danh sách toàn doanh nghiệp, Manager lấy đề xuất do mình tạo còn thuộc scope. Các trạng thái đề xuất và chính sách migration được đặc tả riêng cho V3.2.1.
+
+
+## ADMIN Onboarding và Search UX
+
+FR-01/02, UC-15/16/18 và C-03 áp dụng cho bước tạo tài khoản, xếp phòng và thiết lập quản lý. Tiêu chí mở rộng V3.2.1 bổ sung bước tiếp tục sau tạo, tìm Employee theo tên/username và hàng đợi tiếp nhận của ADMIN. Đối chiếu với các khác biệt SRS/Mini SRS đã ghi ở mục quản trị. Quy tắc gán Manager vẫn yêu cầu cùng phòng hoạt động hoặc cả hai chưa xếp phòng. Bản SRS đầy đủ dạng tệp riêng không có trong worktree.
+
+
+## Full System Audit
+
+FR-05/07 và UC-03/05 có bước chuyển giao đề xuất chờ Manager khi ADMIN phân công. Employee có cảnh báo nếu chưa có Manager. FR-09 và UC-17 có lịch sử proposal tự đóng từ migration 28. FR-14 dùng tìm literal tên/username trong Directory, People Search, Skill Matrix và Candidate Matching. Xem [kiểm kê](FUNCTION_INVENTORY.md) và [gaps](FULL_SYSTEM_AUDIT.md). Bản SRS, Mini SRS và tiêu chí chấp nhận gốc không xuất hiện dưới dạng tệp riêng trong worktree.

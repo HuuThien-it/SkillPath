@@ -12,11 +12,14 @@
   <p *ngIf="error()" class="ap-message error" role="alert">{{ error() }}</p>
   <p *ngIf="notice()" class="ap-message success" role="status">{{ notice() }}</p>
     <div class="hr-card">
-      @if (filterError()) {
+      @if (focusId(); as id) {
+  <p>Đề xuất #{{ id }} <button type="button" class="sp-button" (click)="clearFocus()">Xem hàng chờ</button></p>
+}
+@if (filterError()) {
         <p class="hr-error" role="alert">{{ filterError() }} <button type="button" (click)="loadFilters()">Tải lại bộ lọc</button></p>
       }
       <form class="hr-filters" (ngSubmit)="applyFilters()">
-        <label>Tên nhân viên <input name="employee" [(ngModel)]="employee" maxlength="120" type="search"></label>
+        <label>Tên hoặc tên đăng nhập nhân viên <input name="employee" [(ngModel)]="employee" maxlength="120" type="search"></label>
         @if (!isManager) {
         <label>Phòng ban <select name="department" [(ngModel)]="departmentId">
           <option [ngValue]="null">Tất cả</option><option [ngValue]="0">Chưa có phòng ban</option>

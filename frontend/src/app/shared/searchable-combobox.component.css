@@ -1,0 +1,14 @@
+:host { display: block; min-width: 0; position: relative; }
+.picker-label { display: block; font-weight: 650; margin-block-end: .4rem; }
+.picker-field { display: flex; gap: .5rem; flex-wrap: wrap; }
+.picker-field input { flex: 1 1 13rem; min-width: 0; }
+.picker-panel { position: absolute; z-index: 15; inset-inline: 0; margin-block-start: .3rem;
+  padding: .4rem; border-radius: .7rem; border: 1px solid var(--sp-border);
+  background: var(--sp-surface, white); box-shadow: 0 12px 28px #2e10652b; }
+.picker-panel p { margin: .35rem; }
+ul { margin: 0; padding: 0; list-style: none; max-height: min(17rem, 43vh); overflow: auto; }
+li { display: flex; align-items: center; gap: .6rem; padding: .48rem; border-radius: .45rem; cursor: pointer; }
+li.focused, li:hover, li[aria-selected="true"] { background: var(--sp-primary-soft, #ede9fe); }
+small { display: block; overflow-wrap: anywhere; color: var(--sp-muted, #615576); }
+.picker-avatar { flex: 0 0 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 50%;
+  background: var(--sp-primary-soft, #ede9fe); color: var(--sp-primary, #5b21b6); font-weight: 700; }

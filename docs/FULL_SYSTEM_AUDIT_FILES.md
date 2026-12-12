@@ -1,0 +1,149 @@
+# Danh sách tệp trong worktree release SkillPath V3.2.1
+
+Snapshot ngày 13/12/2026 từ `git status --porcelain --untracked-files=all`. Gồm các thay đổi V3.2.1 và onboarding đã có trước stabilization, cùng phần release hiện tại. `M` là file đã theo dõi có thay đổi. `??` là file mới.
+
+- Nhánh: feature/skillpath-v3-work-notifications
+- HEAD: 067952d343d6c6cd88bcb3741a1145a4c48a8aa0
+- Tổng: 138 đường dẫn, gồm 61 file mới.
+- Diff stat file đã theo dõi: 77 files changed, 1766 insertions(+), 363 deletions(-).
+
+`	ext
+ M .env.example
+ M README.md
+ M backend/pom.xml
+ M backend/src/main/java/com/skilldevelopment/SkillDevelopmentApplication.java
+ M backend/src/main/java/com/skilldevelopment/admin/AdminActivityRecorder.java
+ M backend/src/main/java/com/skilldevelopment/admin/AdminAuditController.java
+ M backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java
+ M backend/src/main/java/com/skilldevelopment/approval/ApprovalModels.java
+ M backend/src/main/java/com/skilldevelopment/approval/ManagerAssignmentController.java
+ M backend/src/main/java/com/skilldevelopment/assessment/AssessmentController.java
+ M backend/src/main/java/com/skilldevelopment/assessment/AssessmentCycles.java
+ M backend/src/main/java/com/skilldevelopment/assessment/AssessmentReminders.java
+ M backend/src/main/java/com/skilldevelopment/auth/AccountStatusService.java
+ M backend/src/main/java/com/skilldevelopment/auth/AdminAccounts.java
+ M backend/src/main/java/com/skilldevelopment/auth/UserAccountRepository.java
+ M backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java
+ M backend/src/main/java/com/skilldevelopment/dashboard/ManagerReportsController.java
+ M backend/src/main/java/com/skilldevelopment/department/DepartmentController.java
+ M backend/src/main/java/com/skilldevelopment/matrix/MatrixController.java
+ M backend/src/main/java/com/skilldevelopment/matrix/MatrixModels.java
+ M backend/src/main/java/com/skilldevelopment/matrix/MatrixRepository.java
+ M backend/src/main/java/com/skilldevelopment/matrix/MatrixService.java
+ M backend/src/main/java/com/skilldevelopment/notification/NotificationDelivery.java
+ M backend/src/main/java/com/skilldevelopment/notification/NotificationOutbox.java
+ M backend/src/main/java/com/skilldevelopment/notification/NotificationWorker.java
+ M backend/src/main/java/com/skilldevelopment/people/EmployeeDirectory.java
+ M backend/src/main/java/com/skilldevelopment/people/PeopleSearchRepository.java
+ M backend/src/main/java/com/skilldevelopment/profile/MySkillController.java
+ M backend/src/main/java/com/skilldevelopment/profile/SkillUpdateRequestRepository.java
+ M backend/src/main/java/com/skilldevelopment/staffing/CandidateRepository.java
+ M backend/src/main/java/com/skilldevelopment/staffing/ProjectService.java
+ M backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java
+ M backend/src/main/java/com/skilldevelopment/staffing/StaffingModels.java
+ M backend/src/main/java/com/skilldevelopment/staffing/StaffingRepository.java
+ M backend/src/main/java/com/skilldevelopment/staffing/StaffingService.java
+ M backend/src/main/resources/application.properties
+ M backend/src/test/java/com/skilldevelopment/auth/AccountStatusIntegrationTest.java
+ M backend/src/test/java/com/skilldevelopment/notification/CycleReminderDeliveryTest.java
+ M docs/API_DOCUMENTATION.md
+ M docs/DESIGN_SYSTEM.md
+ M docs/PROJECT_STAFFING.md
+ M docs/REQUIREMENTS_TRACEABILITY.md
+ M docs/SKILL_MATRIX.md
+ M docs/SRS_TRACEABILITY.md
+ M docs/TEST_REPORT.md
+ M docs/V3_FOUNDATION.md
+ M frontend/public/icons/outline.svg
+ M frontend/src/app/app.routes.ts
+ M frontend/src/app/core/services/approval.service.ts
+ M frontend/src/app/core/services/my-skill.service.ts
+ M frontend/src/app/features/approvals/approvals.component.html
+ M frontend/src/app/features/approvals/approvals.component.ts
+ M frontend/src/app/features/assessment/assessment-cycles.component.ts
+ M frontend/src/app/features/auth/forgot-password/forgot-password.component.css
+ M frontend/src/app/features/auth/forgot-password/forgot-password.component.html
+ M frontend/src/app/features/my-skills/my-skills.component.html
+ M frontend/src/app/features/my-skills/my-skills.component.ts
+ M frontend/src/app/features/skill-matrix/matrix-api.service.ts
+ M frontend/src/app/features/skill-matrix/matrix-page.component.html
+ M frontend/src/app/features/skill-matrix/matrix-page.component.ts
+ M frontend/src/app/features/staffing/staffing-api.service.ts
+ M frontend/src/app/features/staffing/staffing-assignments.component.ts
+ M frontend/src/app/features/staffing/staffing-candidates.component.html
+ M frontend/src/app/features/staffing/staffing-dashboard.component.ts
+ M frontend/src/app/features/staffing/staffing.css
+ M frontend/src/app/features/staffing/staffing.models.ts
+ M frontend/src/app/features/users/admin-api.service.ts
+ M frontend/src/app/features/users/department-management.component.html
+ M frontend/src/app/features/users/department-management.component.ts
+ M frontend/src/app/features/users/manager-assignment.component.html
+ M frontend/src/app/features/users/manager-assignment.component.ts
+ M frontend/src/app/features/users/user-management.component.html
+ M frontend/src/app/features/users/user-management.component.ts
+ M frontend/src/app/layout/app-shell.component.css
+ M frontend/src/app/layout/app-shell.component.html
+ M frontend/src/app/layout/app-shell.component.ts
+ M frontend/src/app/shared/metric.component.ts
+?? backend/src/main/java/com/skilldevelopment/admin/AdminDirectory.java
+?? backend/src/main/java/com/skilldevelopment/notification/ChannelDeliveries.java
+?? backend/src/main/java/com/skilldevelopment/notification/NotificationCenterController.java
+?? backend/src/main/java/com/skilldevelopment/notification/NotificationConsumers.java
+?? backend/src/main/java/com/skilldevelopment/notification/NotificationPublisher.java
+?? backend/src/main/java/com/skilldevelopment/notification/NotificationRecipients.java
+?? backend/src/main/java/com/skilldevelopment/notification/RabbitNotificationTopology.java
+?? backend/src/main/java/com/skilldevelopment/notification/WorkCenterController.java
+?? backend/src/main/java/com/skilldevelopment/notification/WorkflowEmail.java
+?? backend/src/main/java/com/skilldevelopment/notification/WorkflowEmailAddressPolicy.java
+?? backend/src/main/java/com/skilldevelopment/people/PersonSearch.java
+?? backend/src/main/java/com/skilldevelopment/staffing/EmployeeSearch.java
+?? backend/src/main/java/com/skilldevelopment/staffing/ProposalRepository.java
+?? backend/src/test/java/com/skilldevelopment/notification/ChannelDeliveryMySqlTest.java
+?? backend/src/test/java/com/skilldevelopment/notification/NotificationPublisherTest.java
+?? backend/src/test/java/com/skilldevelopment/notification/RabbitTransportQaTest.java
+?? backend/src/test/java/com/skilldevelopment/staffing/AssignmentSearchMySqlTest.java
+?? db/25_staffing_proposal_workflow.sql
+?? db/26_notification_channels.sql
+?? db/27_staffing_proposal_scope.sql
+?? db/28_staffing_proposal_closure_history.sql
+?? docs/ADMIN_ONBOARDING.md
+?? docs/BUSINESS_WORKFLOWS.md
+?? docs/EMAIL_TEMPLATES.md
+?? docs/FULL_SYSTEM_AUDIT.md
+?? docs/FULL_SYSTEM_AUDIT_FILES.md
+?? docs/FUNCTION_INVENTORY.md
+?? docs/NOTIFICATION_CENTER.md
+?? docs/NOTIFICATION_EVENT_MATRIX.md
+?? docs/RABBITMQ_MESSAGING.md
+?? docs/ROLE_PERMISSION_MATRIX.md
+?? docs/STAFFING_PROPOSALS.md
+?? docs/UAT_GUIDE.md
+?? docs/V3_2_1_RELEASE_REVIEW.md
+?? docs/WORK_CENTER.md
+?? frontend/src/app/features/assessment/my-assessment-cycles.component.ts
+?? frontend/src/app/features/staffing/staffing-proposals.component.html
+?? frontend/src/app/features/staffing/staffing-proposals.component.ts
+?? frontend/src/app/layout/navigation-groups.ts
+?? frontend/src/app/shared/notification-bell.component.css
+?? frontend/src/app/shared/notification-bell.component.ts
+?? frontend/src/app/shared/notification-center.component.ts
+?? frontend/src/app/shared/notifications.service.ts
+?? frontend/src/app/shared/searchable-combobox.component.css
+?? frontend/src/app/shared/searchable-combobox.component.html
+?? frontend/src/app/shared/searchable-combobox.component.ts
+?? frontend/src/app/shared/work-center.component.ts
+?? scripts/benchmark-full-system-qa.mjs
+?? scripts/full-system-qa-http.mjs
+?? scripts/generate-system-inventory.mjs
+?? scripts/run-system-api-regression-qa.mjs
+?? scripts/test-admin-onboarding-browser-qa.mjs
+?? scripts/test-admin-onboarding-qa.mjs
+?? scripts/test-full-system-browser-qa.mjs
+?? scripts/test-full-system-lifecycle-qa.mjs
+?? scripts/test-migration-28-release-qa.ps1
+?? scripts/test-rabbit-recovery-qa.ps1
+?? scripts/test-release-browser-qa.mjs
+?? scripts/test-release-stabilization-qa.mjs
+?? scripts/test-work-notification-browser-qa.mjs
+?? scripts/test-work-notification-qa.mjs
+```

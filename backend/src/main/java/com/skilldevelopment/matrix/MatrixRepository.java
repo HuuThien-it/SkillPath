@@ -1,5 +1,7 @@
 package com.skilldevelopment.matrix;
 
+import com.skilldevelopment.people.PersonSearch;
+
 import static com.skilldevelopment.matrix.MatrixModels.*;
 
 import com.skilldevelopment.profile.OfficialSkillLevels;
@@ -21,7 +23,8 @@ class MatrixRepository {
               AND (:role IN ('ADMIN','HR') OR EXISTS (
                   SELECT 1 FROM manager_employee_scope scope
                   WHERE scope.employee_id = e.id AND scope.manager_id = :actor))
-              AND (:employee = '' OR LOCATE(:employee, e.full_name) > 0)
+              AND
+              """ + PersonSearch.PREDICATE + """
               AND (:department = '' OR LOCATE(:department, d.name) > 0)
               AND (:position = '' OR LOCATE(:position, p.name) > 0)
               AND (:holders IS NULL OR (EXISTS (
@@ -67,6 +70,14 @@ class MatrixRepository {
     boolean activeSkill(long id) {
         return db.sql("SELECT EXISTS (SELECT 1 FROM skills WHERE id = :id AND active)")
                 .param("id", id).query(Boolean.class).single();
+    }
+
+    Options options(Scope scope) {
+        var departments = query(scope, "SELECT DISTINCT department FROM scoped WHERE department IS NOT NULL ORDER BY department")
+                .query(String.class).list();
+        var positions = query(scope, "SELECT DISTINCT position FROM scoped WHERE position IS NOT NULL ORDER BY position")
+                .query(String.class).list();
+        return new Options(departments, positions);
     }
 
     long headcount(Scope scope) {
@@ -153,7 +164,7 @@ class MatrixRepository {
         Filter f = scope.filter();
         return db.sql("WITH scoped AS (" + SCOPE + ") " + suffix)
                 .param("actor", scope.actor()).param("role", scope.role())
-                .param("employee", f.employee()).param("department", f.department())
+                .param("person", PersonSearch.pattern(f.employee())).param("department", f.department())
                 .param("position", f.position()).param("holders", f.holdersOf()).param("threshold", f.threshold())
                 .param("belowTarget", f.belowTarget());
     }

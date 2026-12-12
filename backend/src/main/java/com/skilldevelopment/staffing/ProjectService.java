@@ -25,15 +25,17 @@ class ProjectService {
     private final StaffingAccess access;
     private final StaffingService staffing;
     private final StaffingWrites writes;
+    private final ProposalRepository proposals;
     private final JdbcTemplate jdbc;
 
     ProjectService(ProjectRepository projects, StaffingRepository assignments, StaffingAccess access,
-                   StaffingService staffing, StaffingWrites writes, JdbcTemplate jdbc) {
+                   StaffingService staffing, StaffingWrites writes, ProposalRepository proposals, JdbcTemplate jdbc) {
         this.projects = projects;
         this.assignments = assignments;
         this.access = access;
         this.staffing = staffing;
         this.writes = writes;
+        this.proposals = proposals;
         this.jdbc = jdbc;
     }
 
@@ -91,6 +93,7 @@ class ProjectService {
                                published=?,version=version+1 WHERE id=?
                         """, code, input.name().strip(), text(input.description()), input.startsOn(),
                         input.endsOn(), input.departmentId(), input.published(), id);
+                if (!input.published()) proposals.closeProject(id);
             }
             return projects.project(id, false);
         } catch (DuplicateKeyException e) {
@@ -109,6 +112,7 @@ class ProjectService {
         if (!project.status().canTransitionTo(input.status())) throw conflict("Chuyển trạng thái dự án không hợp lệ");
         if (input.status().terminal()) {
             staffing.closeProject(token, project, input, assignments.activeAssignments(id));
+            proposals.closeProject(id);
         } else {
             access.lock(token);
         }
@@ -157,6 +161,8 @@ class ProjectService {
                                template_position_id=?,version=version+1 WHERE id=?
                         """, input.name().strip(), text(input.description()), input.seats(), input.startsOn(),
                         input.endsOn(), input.recruiting(), template, roleId);
+                if (!input.recruiting()) proposals.closeRole(roleId, "ROLE_NOT_RECRUITING");
+                else if (old.filled() >= input.seats()) proposals.closeRole(roleId, "ROLE_FULL");
                 jdbc.update("DELETE FROM staffing_requirements WHERE role_id=?", roleId);
             }
             final long savedId = roleId;

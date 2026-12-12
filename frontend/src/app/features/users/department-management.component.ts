@@ -2,12 +2,13 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Observable, finalize, forkJoin } from 'rxjs';
-import { AdminApi, AdminUser, Department, DepartmentDetails, adminError } from './admin-api.service';
+import { Observable, finalize } from 'rxjs';
+import { SearchableComboboxComponent, SearchOption } from '../../shared/searchable-combobox.component';
+import { AdminApi, Department, DepartmentDetails, adminError } from './admin-api.service';
 
 @Component({
   selector: 'app-department-management',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, SearchableComboboxComponent],
   templateUrl: './department-management.component.html',
   styleUrl: './user-management.component.css'
 })
@@ -15,8 +16,6 @@ export class DepartmentManagementComponent implements OnInit {
   private readonly api = inject(AdminApi);
   private readonly destroyRef = inject(DestroyRef);
   readonly departments = signal<Department[]>([]);
-  readonly directory = signal<Department[]>([]);
-  readonly accounts = signal<AdminUser[]>([]);
   readonly detail = signal<DepartmentDetails | null>(null);
   readonly loading = signal(false);
   readonly loadingDetail = signal(false);
@@ -31,7 +30,8 @@ export class DepartmentManagementComponent implements OnInit {
   newName = '';
   name = '';
   active = true;
-  accountId: number | null = null;
+  readonly account = signal<SearchOption | null>(null);
+  readonly searchAccounts = (q: string, page: number) => this.api.people(q, page, this.detail()?.department.id);
   private filters = { query: '', active: '' };
 
   ngOnInit(): void {
@@ -46,16 +46,8 @@ export class DepartmentManagementComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.loadError.set('');
-    forkJoin({
-      departments: this.api.departments(this.filters.query, this.filters.active),
-      directory: this.api.departments(),
-      accounts: this.api.users()
-    }).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false))).subscribe({
-      next: ({ departments, directory, accounts }) => {
-        this.departments.set(departments);
-        this.directory.set(directory);
-        this.accounts.set(accounts);
-      },
+    this.api.departments(this.filters.query, this.filters.active).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false))).subscribe({
+      next: departments => this.departments.set(departments),
       error: error => this.loadError.set(adminError(error, 'Không tải được dữ liệu phòng ban.'))
     });
   }
@@ -64,7 +56,7 @@ export class DepartmentManagementComponent implements OnInit {
     this.error.set('');
     this.creating.set(false);
     this.detail.set(null);
-    this.accountId = null;
+    this.account.set(null);
     this.loadingDetail.set(true);
     this.api.department(id).pipe(
       takeUntilDestroyed(this.destroyRef), finalize(() => this.loadingDetail.set(false))
@@ -100,19 +92,11 @@ export class DepartmentManagementComponent implements OnInit {
   }
 
   move(department: Department): void {
-    if (this.accountId === null) return;
-    this.save(this.api.moveMember(this.accountId, department.id), 'Đã cập nhật phòng ban của thành viên.', () => {
+    const account = this.account();
+    if (!account) return;
+    this.save(this.api.moveMember(account.id, department.id), 'Đã cập nhật phòng ban của thành viên.', () => {
       this.open(department.id);
     });
-  }
-
-  candidates(department: Department): AdminUser[] {
-    return this.accounts().filter(user => user.departmentId !== department.id &&
-      (user.role === 'EMPLOYEE' || user.role === 'MANAGER' || user.departmentId !== null));
-  }
-
-  location(user: AdminUser): string {
-    return this.directory().find(dept => dept.id === user.departmentId)?.code ?? 'Chưa xếp phòng';
   }
 
   private save<T>(request: Observable<T>, message: string, onSuccess: (value: T) => void): void {

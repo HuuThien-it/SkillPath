@@ -87,3 +87,15 @@ People Search và Chu kỳ đánh giá dùng `sp-page-header`, `sp-card`, `sp-fo
 Staffing dùng sidebar chung, KPI số qua `MetricComponent`, thanh đáp ứng qua `CoverageBarComponent`, taxonomy qua `SkillLevelGuideComponent`, dialog qua `ModalDirective` và xác nhận hủy qua `ConfirmDialogComponent`. Màn hình nhỏ dùng các thẻ một cột. Nhật ký có vùng cuộn riêng để giữ kích thước nội dung chính. Trạng thái dùng `sp-status`, danh mục dùng select có nhãn thuộc form Royal Violet. Cột cấp của chi tiết ứng viên phân biệt chưa xác nhận và dưới yêu cầu bằng chữ.
 
 Ghi nhận backlog UI riêng của V3.1 từ đặc tả bàn giao. Bộ lọc phòng ban/vị trí sẽ chuyển sang dropdown phù hợp. KPI rủi ro sẽ tách typography trạng thái khỏi typography số.
+
+
+## Work Center, thông báo và phân bổ nhân sự V3.2.1
+
+Sidebar nhóm liên kết theo quyền và mở nhóm theo URL hiện hành. Duy trì thứ tự tab tự nhiên với nút thu gọn và liên kết có `aria-current` khi được chọn. Chuông ở header dùng nút disclosure của trình duyệt, có nhãn đọc được, đóng khi nhấn Escape trong vùng chuông và khi nhấp bên ngoài. Hàng thông báo hiển thị trạng thái chưa đọc bằng chữ.
+
+Các trang phân bổ nhân sự dùng form, nút, thẻ, phân trang và hộp thoại Royal Violet. KPI rủi ro dùng chữ cỡ thông thường cho trạng thái và cỡ số lớn cho số liệu. Phòng ban và vị trí của Skill Matrix gợi ý tên theo quyền và chấp nhận truy vấn một phần tên.
+
+
+## Combobox tài khoản
+
+`sp-searchable-combobox` nhận hàm tải trang kết quả và phát đối tượng đã chọn theo ID. Danh sách hiển thị tên, username, phòng ban và chữ viết tắt. Phím mũi tên di chuyển trong kết quả, Enter chọn mục đang được trỏ đến, Escape đóng và trả focus về input. Đi đến cuối danh sách bằng phím mũi tên hoặc dùng nút tải thêm để xem trang sau. Tên trùng được phân biệt bằng username và yêu cầu người dùng chọn một mục.

@@ -6,6 +6,8 @@ import static com.skilldevelopment.staffing.StaffingModels.*;
 import static java.util.stream.Collectors.groupingBy;
 
 import com.skilldevelopment.profile.OfficialSkillLevels;
+import com.skilldevelopment.notification.NotificationOutbox;
+import com.skilldevelopment.notification.NotificationOutbox.Kind;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
@@ -29,12 +31,15 @@ class StaffingService {
     private final OfficialSkillLevels official;
     private final CandidateMatchingCalculator matching;
     private final StaffingWrites writes;
+    private final ProposalRepository proposals;
+    private final NotificationOutbox notifications;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
 
     StaffingService(StaffingAccess access, ProjectRepository projects, StaffingRepository staffing,
                     CandidateRepository candidates, OfficialSkillLevels official, CandidateMatchingCalculator matching,
-                    StaffingWrites writes, JdbcTemplate jdbc, ObjectMapper json) {
+                    StaffingWrites writes, ProposalRepository proposals, NotificationOutbox notifications,
+                    JdbcTemplate jdbc, ObjectMapper json) {
         this.access = access;
         this.projects = projects;
         this.staffing = staffing;
@@ -42,6 +47,8 @@ class StaffingService {
         this.official = official;
         this.matching = matching;
         this.writes = writes;
+        this.proposals = proposals;
+        this.notifications = notifications;
         this.jdbc = jdbc;
         this.json = json;
     }
@@ -77,7 +84,15 @@ class StaffingService {
     }
 
     public Page<Assignment> assignments(Jwt token, Long project, Paging paging) {
-        return staffing.assignments(access.actor(token), project, paging);
+        return assignments(token, project, paging, AssignmentFilters.EMPTY);
+    }
+
+    public Page<Assignment> assignments(Jwt token, Long project, Paging paging, AssignmentFilters filters) {
+        return staffing.assignments(access.actor(token), project, paging, filters);
+    }
+
+    public AssignmentFilterOptions assignmentFilterOptions(Jwt token) {
+        return staffing.assignmentFilterOptions(access.actor(token));
     }
 
     public Page<AssignmentEvent> history(Jwt token, long project, Paging paging) {
@@ -100,10 +115,72 @@ class StaffingService {
             if (!shortlisted(roleId, employee)) {
                 jdbc.update("INSERT INTO staffing_shortlist(role_id,employee_id,added_by) VALUES (?,?,?)",
                         roleId, employee, actor.id());
+                for (var owner : proposals.currentOwners(roleId, employee)) {
+                    notifications.workflow(Kind.STAFF_SHORTLIST, Long.toString(owner.id()), employee, owner.id(), owner.managerId());
+                }
             }
         } else {
             jdbc.update("DELETE FROM staffing_shortlist WHERE role_id=? AND employee_id=?", roleId, employee);
         }
+    }
+
+    public Page<ProposalDetails> proposals(Jwt token, String search, ProposalStatus status, Long proposalId, Paging paging) {
+        var page = proposals.page(access.actor(token), search, status, proposalId, paging);
+        return paging.of(page.items().stream().map(proposal -> {
+            var allocations = staffing.workload(List.of(proposal.employeeId()), proposal.startsOn(), proposal.endsOn(), 0);
+            return new ProposalDetails(proposal, match(proposal.employeeId(), proposal.roleId()).score(),
+                    Workload.peak(allocations, proposal.startsOn(), proposal.endsOn()));
+        }).toList(), page.total());
+    }
+
+    public List<ProposalEvent> proposalHistory(Jwt token, long id) {
+        return proposals.history(access.actor(token), id);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Proposal decideProposal(Jwt token, long id, ProposalDecision input) {
+        var target = target(proposals.role(id), true);
+        var before = proposals.get(access.actor(token), id);
+        var actor = access.lock(token, before.employeeId());
+        requireHr(actor);
+        var proposal = proposals.get(actor, id);
+        validateProposal(proposal, input.version());
+        accepting(target);
+        if (input.status() != ProposalStatus.UNDER_REVIEW && input.status() != ProposalStatus.NOT_SELECTED) {
+            throw bad("Chọn đang cân nhắc hoặc không lựa chọn");
+        }
+        if (proposal.status() == input.status()) return proposal;
+        String reason = text(input.reason());
+        if (input.status() == ProposalStatus.NOT_SELECTED && reason.isEmpty()) {
+            throw bad("Cần nhập lý do không lựa chọn");
+        }
+        proposals.decide(actor, proposal, input.status(), reason.isEmpty() ? null : reason);
+        var result = proposals.get(actor, id);
+        notifyProposal(result.id(), result.version(), result.employeeId(), result.managerId());
+        return result;
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Assignment assignProposal(Jwt token, long id, ProposalAssignment input) {
+        var target = target(proposals.role(id), true);
+        var before = proposals.get(access.actor(token), id);
+        var actor = access.lock(token, before.employeeId());
+        requireHr(actor);
+        var proposal = proposals.get(actor, id);
+        validateProposal(proposal, input.proposalVersion());
+        return assign(target, actor, proposal.employeeId(), input.assignment());
+    }
+
+    private static void validateProposal(Proposal proposal, long expectedVersion) {
+        version(expectedVersion, proposal.version());
+        if (proposal.status() != ProposalStatus.PENDING && proposal.status() != ProposalStatus.UNDER_REVIEW) {
+            throw conflict("Đề xuất đã kết thúc");
+        }
+    }
+
+    private static void requireHr(Actor actor) {
+        if (actor.role() != PortalRole.HR) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -116,14 +193,21 @@ class StaffingService {
         if (proposed(roleId, employee, actor.id())) return;
         if (target.role().filled() >= target.role().seats()) throw conflict("Vai trò đã đủ người");
         if (staffing.hasDuplicate(roleId, employee)) throw conflict("Nhân viên đã được phân công vào vai trò này");
-        jdbc.update("INSERT INTO staffing_proposals(role_id,employee_id,manager_id) VALUES (?,?,?)",
-                    roleId, employee, actor.id());
+        long id = writes.insert("INSERT INTO staffing_proposals(role_id,employee_id,manager_id) VALUES (?,?,?)",
+                roleId, employee, actor.id());
+        notifications.workflow(Kind.STAFF_PROPOSAL_CREATED, Long.toString(id), employee, id, null);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Assignment assign(Jwt token, long roleId, long employee, AssignmentInput input) {
         var target = target(roleId, true);
         var actor = access.lock(token, employee);
+        requireHr(actor);
+        return assign(target, actor, employee, input);
+    }
+
+    private Assignment assign(Target target, Actor actor, long employee, AssignmentInput input) {
+        long roleId = target.role().id();
         accepting(target);
         access.employee(actor, employee);
         if (staffing.hasDuplicate(roleId, employee)) throw conflict("Nhân viên đã được phân công vào vai trò này");
@@ -139,6 +223,11 @@ class StaffingService {
                     """, roleId, employee, input.startsOn(), input.endsOn(), input.allocation(), actor.id());
             Assignment created = staffing.assignment(id);
             event(actor, HistoryAction.ASSIGNED, reason, null, created, current);
+            for (var owner : proposals.assigned(actor, created)) {
+                var proposal = proposals.get(actor, owner.id());
+                notifyProposal(owner.id(), proposal.version(), employee, owner.managerId());
+            }
+            if (target.role().filled() + 1 >= target.role().seats()) proposals.closeRole(roleId, "ROLE_FULL");
             return created;
         } catch (DuplicateKeyException e) {
             throw conflict("Nhân viên đã được phân công vào vai trò này");
@@ -259,12 +348,23 @@ class StaffingService {
                 """, Boolean.class, role, employee, manager);
     }
 
+    private void notifyProposal(long id, long version, long employee, long manager) {
+        notifications.workflow(Kind.STAFF_PROPOSAL_RESULT, id + ":" + version, employee, id, manager);
+    }
+
     private void event(Actor actor, HistoryAction action, String reason, Assignment before, Assignment after, Match match) {
         jdbc.update("""
                 INSERT INTO staffing_assignment_events(assignment_id,actor_id,action,reason,before_state,after_state,matching)
                 VALUES (?,?,?,?,?,?,?)
                 """, after.id(), actor.id(), action.name(), text(reason), before == null ? null : json.writeValueAsString(before),
                 json.writeValueAsString(after), match == null ? null : json.writeValueAsString(match));
+        Kind kind = switch (action) {
+            case ASSIGNED -> Kind.STAFF_ASSIGN_CREATED;
+            case UPDATED -> Kind.STAFF_ASSIGN_UPDATED;
+            case CANCELLED -> Kind.STAFF_ASSIGN_CANCELLED;
+            case COMPLETED -> Kind.STAFF_ASSIGN_COMPLETED;
+        };
+        notifications.workflow(kind, after.id() + ":" + after.version(), after.employeeId(), after.id(), null);
     }
 
     private void active(Target target, Assignment assignment) {

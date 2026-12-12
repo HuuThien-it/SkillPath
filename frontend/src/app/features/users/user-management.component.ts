@@ -1,5 +1,6 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
 import { AppUser, CreateUserPayload, UserRole } from '../../core/models/auth.model';
@@ -8,7 +9,7 @@ import { AdminApi, AdminUser, UserPage, adminError } from './admin-api.service';
 
 @Component({
   selector: 'app-user-management',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.css'
 })
@@ -24,6 +25,7 @@ export class UserManagementComponent implements OnInit {
   readonly loadError = signal('');
   readonly notice = signal('');
   readonly creating = signal(false);
+  readonly createdEmployee = signal<AppUser | null>(null);
   readonly editing = signal<AdminUser | null>(null);
   draft = this.emptyDraft();
   fullName = '';
@@ -98,7 +100,10 @@ export class UserManagementComponent implements OnInit {
       this.error.set('Mật khẩu vượt quá 72 byte UTF-8.');
       return;
     }
-    this.save(this.api.createUser(payload), 'Đã tạo tài khoản.', () => this.closeForm());
+    this.save(this.api.createUser(payload), 'Đã tạo tài khoản.', user => {
+      this.closeForm();
+      if (user.role === 'EMPLOYEE') this.createdEmployee.set(user);
+    });
   }
 
   rename(user: AdminUser): void {
@@ -140,6 +145,7 @@ export class UserManagementComponent implements OnInit {
   }
 
   private clearFeedback(): void {
+    this.createdEmployee.set(null);
     this.error.set('');
     this.notice.set('');
   }

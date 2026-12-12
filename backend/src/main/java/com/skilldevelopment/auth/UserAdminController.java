@@ -13,13 +13,14 @@ import jakarta.validation.constraints.Size;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
+import com.skilldevelopment.people.PersonSearch;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -60,17 +61,7 @@ public class UserAdminController {
                            @RequestParam(required = false) Boolean active,
                            @RequestParam(defaultValue = "0") @Min(0) @Max(1_000_000) int page,
                            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        String term = q.strip().toLowerCase(Locale.ROOT);
-        Specification<UserAccount> filters = Specification.unrestricted();
-        if (!term.isEmpty()) {
-            filters = filters.and((user, query, cb) -> cb.or(
-                    cb.gt(cb.locate(cb.lower(user.get("username")), term), 0),
-                    cb.gt(cb.locate(cb.lower(user.get("fullName")), term), 0)));
-        }
-        if (role != null) filters = filters.and((user, query, cb) -> cb.equal(user.get("role"), role));
-        if (active != null) filters = filters.and((user, query, cb) -> cb.equal(user.get("active"), active));
-
-        var results = repository.findAll(filters, PageRequest.of(page, size, Sort.by("id")));
+        var results = repository.search(PersonSearch.pattern(q), role, active, PageRequest.of(page, size, Sort.by("id")));
         return new UserPage(results.map(AdminUserDto::from).getContent(), page, size,
                 results.getTotalElements(), results.getTotalPages());
     }
@@ -117,17 +108,21 @@ public class UserAdminController {
     }
 
     @PutMapping("/{id}/role")
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public AdminUserDto updateRole(@PathVariable long id, @Valid @RequestBody UpdateUserRole change,
                                    @AuthenticationPrincipal Jwt token) {
-        var locked = adminAccounts.lock(token, id);
+        var locked = adminAccounts.lockForScopeChange(token, id);
         UserAccount target = locked.require(id);
         UserRole previous = target.getRole();
         if (locked.actor().getId().equals(target.getId()) && previous != change.role()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Không thể tự thay đổi vai trò Admin");
         }
         // A role or status change on another Admin must leave the locked actor active as Admin.
-        if (target.changeRole(change.role())) {
+        if (previous != change.role()) {
+            var before = activity.currentScope(id);
+            target.changeRole(change.role());
+            repository.flush();
+            activity.notifyRestoredScope(id, before);
             jdbc.update("""
                     INSERT INTO account_role_audit (actor_id, account_id, previous_role, new_role, changed_at)
                     VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP(6))

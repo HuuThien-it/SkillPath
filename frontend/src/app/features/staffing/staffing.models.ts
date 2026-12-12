@@ -36,6 +36,63 @@ export interface Candidate {
   peakAllocation: number;
   experience: { projectName: string; roleName: string; startedOn: string; endedOn: string | null; source: 'SELF_REPORTED' | 'STAFFING' }[];
 }
+export type ProposalStatus = 'PENDING' | 'UNDER_REVIEW' | 'NOT_SELECTED' | 'ASSIGNED' | 'CLOSED';
+
+export interface Proposal {
+  id: number;
+  projectId: number;
+  projectName: string;
+  roleId: number;
+  roleName: string;
+  employeeId: number;
+  employeeName: string;
+  username: string;
+  managerName: string;
+  proposedAt: string;
+  status: ProposalStatus;
+  closureReason: string | null;
+  version: number;
+  shortlisted: boolean;
+  startsOn: string;
+  endsOn: string;
+}
+
+export interface ProposalDetails {
+  proposal: Proposal;
+  score: number | null;
+  peakAllocation: number;
+}
+
+export interface ProposalEvent {
+  id: number;
+  status: ProposalStatus;
+  actorId: number | null;
+  reason: string | null;
+  recordedAt: string;
+}
+
+export interface AssignmentFilters {
+  employee?: string;
+  assignmentId?: number;
+  projectId?: number | null;
+  roleId?: number | null;
+  departmentId?: number | null;
+  status?: AssignmentStatus | '';
+  from?: string;
+  to?: string;
+  minAllocation?: number | null;
+  maxAllocation?: number | null;
+  workloadOn?: string;
+  minWorkload?: number | null;
+  maxWorkload?: number | null;
+}
+
+export interface AssignmentFilterOptions {
+  projects: {id: number; name: string}[];
+  departments: {id: number; name: string}[];
+  roles: {id: number; name: string; projectId: number}[];
+}
+
 export interface AssignmentInput { startsOn: string; endsOn: string; allocation: number; reason: string; version?: number }
 export interface Assignment extends Omit<AssignmentInput, 'reason'> {
   id: number; roleId: number; employeeId: number; employeeName: string; projectId: number; projectName: string;

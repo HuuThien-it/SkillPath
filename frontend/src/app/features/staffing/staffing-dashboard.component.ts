@@ -15,7 +15,7 @@ registerLocaleData(localeVi);
   styleUrl: './staffing.css',
   template: `
     <header class="sp-page-header">
-      <div><h1>Tổng quan staffing</h1>
+      <div><h1>Tổng quan phân bổ nhân sự</h1>
         <p>Nhu cầu và tiến độ phân công trong các dự án đang mở hoặc đang thực hiện.</p></div>
       @if (hr) { <a class="sp-button sp-button--primary" routerLink="/staffing/projects">Quản lý dự án</a> }
     </header>

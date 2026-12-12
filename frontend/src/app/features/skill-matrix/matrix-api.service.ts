@@ -13,6 +13,10 @@ export class MatrixApiService {
     });
   }
 
+  options() {
+    return this.http.get<{departments: string[]; positions: string[]}>(this.url + '/filter-options');
+  }
+
   export(filter: MatrixFilter) {
     return this.http.get(this.url + '/export.csv', {params: this.params(filter), responseType: 'blob'});
   }

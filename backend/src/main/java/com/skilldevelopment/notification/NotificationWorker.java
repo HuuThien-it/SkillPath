@@ -3,27 +3,28 @@ package com.skilldevelopment.notification;
 import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
-@EnableScheduling
-@ConditionalOnProperty(name = "app.notifications.enabled", havingValue = "true")
+@ConditionalOnExpression("${app.notifications.enabled:false} and not ${app.messaging.enabled:false}")
 class NotificationWorker {
     private static final int MAX_ATTEMPTS = 4;
     private final NotificationDelivery delivery;
     private final JavaMailSender sender;
     private final String from;
+    private final WorkflowEmailAddressPolicy addresses;
 
-    NotificationWorker(NotificationDelivery delivery, JavaMailSender sender, @Value("${MAIL_USERNAME:}") String from) {
+    NotificationWorker(NotificationDelivery delivery, JavaMailSender sender, @Value("${MAIL_USERNAME:}") String from,
+                       WorkflowEmailAddressPolicy addresses) {
         this.delivery = delivery;
         this.sender = sender;
         this.from = from.strip();
+        this.addresses = addresses;
     }
 
     @Scheduled(fixedDelay = 5000)
@@ -39,8 +40,12 @@ class NotificationWorker {
 
     private void send(NotificationDelivery.Job job) {
         String address = delivery.address(job);
-        if (address == null) {
+        if (address == null || WorkflowEmail.isDemo(address)) {
             delivery.finish(job, "SKIPPED", "NO_ELIGIBLE_ADDRESS", 0);
+            return;
+        }
+        if (!addresses.permits(address)) {
+            delivery.finish(job, "SKIPPED", "OUTSIDE_WORKFLOW_ALLOWLIST", 0);
             return;
         }
         try {
@@ -59,10 +64,12 @@ class NotificationWorker {
                 + "Vui lòng đăng nhập SkillPath để xem chi tiết.");
         try {
             sender.send(mail);
-        } catch (MailException ignored) {
-            boolean retry = job.attempt() < MAX_ATTEMPTS;
-            delivery.finish(job, retry ? "PENDING" : "FAILED", "SMTP_ERROR",
-                    retry ? 15 << (job.attempt() - 1) : 0);
+        } catch (MailException failure) {
+            var outcome = WorkflowEmail.classify(failure);
+            boolean transientFailure = "PENDING".equals(outcome.state());
+            boolean retry = transientFailure && job.attempt() < MAX_ATTEMPTS;
+            String state = transientFailure && !retry ? "FAILED" : outcome.state();
+            delivery.finish(job, state, outcome.code(), retry ? 15 << (job.attempt() - 1) : 0);
             return;
         }
         delivery.finish(job, "SENT", null, 0);

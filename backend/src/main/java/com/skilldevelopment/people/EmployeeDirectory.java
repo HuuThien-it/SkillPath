@@ -69,7 +69,8 @@ public class EmployeeDirectory {
                      Long skillId, Integer minLevel, String certificate, String project, int page, int size) {
         String scope = EMPLOYEES + """
                 AND (:manager IS NULL OR (scope.manager_id IS NOT NULL AND m.username=:manager))
-                AND (:q='' OR LOCATE(:q,e.full_name)>0)
+                AND
+                """ + PersonSearch.PREDICATE + """
                 AND (:departmentId IS NULL OR COALESCE(d.id,0)=:departmentId)
                 AND (:positionId IS NULL OR p.id=:positionId)
                 AND (:active IS NULL OR e.active=:active)
@@ -136,7 +137,7 @@ public class EmployeeDirectory {
 
     private JdbcClient.StatementSpec filter(String sql, String manager, String q, Long departmentId, Long positionId,
                                             Boolean active, Long skillId, Integer minLevel, String certificate, String project) {
-        return db.sql(sql).param("manager", manager).param("q", q.strip()).param("departmentId", departmentId)
+        return db.sql(sql).param("manager", manager).param("person", PersonSearch.pattern(q)).param("departmentId", departmentId)
                 .param("positionId", positionId).param("active", active).param("skillId", skillId)
                 .param("minLevel", minLevel).param("certificate", certificate.strip()).param("project", project.strip());
     }

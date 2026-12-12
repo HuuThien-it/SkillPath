@@ -1,72 +1,77 @@
 <section class="admin-panel" aria-labelledby="admin-assignment-title">
-  <header class="sp-page-header">
-    <div>
-      <h1 id="admin-assignment-title">Phân công Manager</h1>
-      <p>Chọn nhân viên, kiểm tra phòng ban và phân công hiện tại. Sau đó chọn Manager đủ điều kiện và lưu.</p>
-    </div>
-  </header>
-
+  <header class="sp-page-header"><div><h1 id="admin-assignment-title">Phân công Manager</h1></div></header>
   @if (notice()) { <p class="admin-success" role="status">{{ notice() }}</p> }
   @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
-  @if (loading()) {
-    <p class="admin-state" role="status">Đang tải phân công…</p>
-  } @else if (loadError()) {
+  <section class="sp-card" aria-label="Chọn nhân viên">
+    <sp-searchable-combobox label="Nhân viên" [search]="searchEmployees" [selected]="selected()"
+      (selectedChange)="select($event)" [disabled]="busy()" />
+  </section>
+  @if (loading()) { <p class="admin-state" role="status">Đang tải hồ sơ phân công…</p> }
+  @else if (loadError()) {
     <p class="admin-error" role="alert">{{ loadError() }}</p>
-    <button type="button" (click)="load()">Thử lại</button>
-  } @else {
-    <section class="sp-card" aria-labelledby="assignment-employee">
-    <h2 id="assignment-employee">1. Chọn nhân viên</h2>
-    <div class="sp-filters">
-      <label>Tìm Employee theo tên hoặc tên đăng nhập
-        <input type="search" placeholder="Nhập tên hoặc tên đăng nhập"
-          [ngModel]="query()" (ngModelChange)="setQuery($event)" [disabled]="busy()">
-      </label>
-      <label>Employee
-        <select [ngModel]="employeeId()" (ngModelChange)="selectEmployee($event)" [disabled]="busy() || !employees().length">
-          <option [ngValue]="null">Chọn Employee</option>
-          @for (option of employees(); track option.id) {
-            <option [ngValue]="option.id">{{ option.fullName }} ({{ option.username }}) · {{ location(option) }}</option>
-          }
-        </select>
-      </label>
-    </div>
-    @if (!employees().length) { <p class="sp-empty">Không tìm thấy nhân viên đang hoạt động.</p> }
+    <button class="sp-button" type="button" (click)="refresh()">Thử lại</button>
+  } @else if (details(); as context) {
+    <section class="sp-card" aria-labelledby="profile-heading">
+      <h2 id="profile-heading">{{ context.employee.fullName }}</h2>
+      <dl class="sp-form-layout">
+        <div><dt>Tên đăng nhập</dt><dd>{{ context.employee.username }}</dd></div>
+        <div><dt>Phòng ban hiện tại</dt><dd>{{ context.employee.departmentName || 'Chưa xếp phòng' }}</dd></div>
+        <div><dt>Manager hiện tại</dt><dd>{{ context.assignment?.managerName || 'Chưa phân công' }}</dd></div>
+        <div><dt>Trạng thái phân công</dt><dd>
+          <span class="sp-status">{{ context.assignmentActive ? 'Có hiệu lực' :
+            context.assignment ? 'Tạm mất hiệu lực' : 'Chưa hoàn tất phân công quản lý' }}</span>
+          @if (context.assignment; as current) { <small> · {{ current.assignedAt | date:'dd/MM/yyyy HH:mm' }}</small> }
+        </dd></div>
+      </dl>
+      <a class="sp-text-link" routerLink="/admin/audit" [queryParams]="{q: context.employee.username, targetType: 'ACCOUNT'}">
+        Xem nhật ký của nhân viên
+      </a>
     </section>
-    @if (employee(); as selected) {
-      <form class="sp-card" (ngSubmit)="assign(selected)">
-        <h2>2. Chọn Manager trực tiếp</h2>
-        <p><strong>{{ selected.fullName }}</strong> · {{ location(selected) }}</p>
-        @if (assignment(); as current) {
-          <p>Manager hiện tại <strong>{{ current.managerName }}</strong> · Phân công lúc {{ current.assignedAt | date:'dd/MM/yyyy HH:mm' }}
-            @if (!assignmentActive()) { <span class="admin-badge admin-inactive">Tạm mất hiệu lực</span> }
-          </p>
-        } @else { <p>Employee chưa có Manager trực tiếp.</p> }
-        @if (managers().length) {
-          <div class="sp-filters">
-            <label>Manager trực tiếp
-              <select name="manager" [ngModel]="managerId()" (ngModelChange)="managerId.set($event)" [disabled]="busy()">
-                <option [ngValue]="null">Chọn Manager</option>
-                @for (option of managers(); track option.id) {
-                  <option [ngValue]="option.id">{{ option.fullName }} ({{ option.username }})</option>
-                }
-              </select>
-            </label>
-            <button class="sp-button sp-button--primary" type="submit"
-              [attr.aria-busy]="busy()" [disabled]="busy() || managerId() === null || assignment()?.managerId === managerId()">
-              Lưu phân công
-            </button>
-          </div>
-        } @else { <p class="admin-state">Chưa có Manager hoạt động cùng phòng ban hoặc cùng nhóm chưa xếp phòng.</p> }
-        <p><a class="sp-text-link" routerLink="/admin/audit" [queryParams]="{q: selected.username, targetType: 'ACCOUNT'}">
-          Xem nhật ký của nhân viên
-        </a></p>
+    @if (context.employee.departmentId === null) {
+      <form class="sp-card" (ngSubmit)="move(context)">
+        <h2>Xếp phòng ban</h2>
+        <p>Nhân viên chưa xếp phòng. Hiện chỉ Manager hoạt động cùng nhóm chưa xếp phòng mới đủ điều kiện.</p>
+        @if (departmentError()) {
+          <p role="alert">{{ departmentError() }}</p>
+          <button class="sp-button" type="button" (click)="loadDepartments()">Tải lại phòng ban</button>
+        }
+        <div class="sp-filters">
+          <label class="sp-form-group">Phòng ban
+            <select name="department" aria-label="Phòng ban" [(ngModel)]="departmentId" [disabled]="busy()">
+              <option [ngValue]="null">Chọn phòng ban</option>
+              @for (department of departments(); track department.id) {
+                <option [ngValue]="department.id">{{ department.name }}</option>
+              }
+            </select>
+          </label>
+          <button class="sp-button sp-button--primary" type="submit" [disabled]="busy() || departmentId === null">Xếp phòng</button>
+        </div>
       </form>
-    } @else if (employees().length) {
-      <section class="sp-card" aria-labelledby="assignment-empty">
-        <span class="sp-metric-icon"><sp-icon name="network" /></span>
-        <h2 id="assignment-empty">2. Chọn Manager trực tiếp</h2>
-        <p class="sp-empty">Chọn một nhân viên để xem Manager hiện tại và danh sách Manager có thể phân công.</p>
-      </section>
     }
+    <form class="sp-card" (ngSubmit)="assign(context)">
+      <h2>Manager đủ điều kiện</h2>
+      @if (context.managers.length) {
+        <div class="sp-filters">
+          <label class="sp-form-group">Manager trực tiếp
+            <select name="manager" aria-label="Manager trực tiếp" [(ngModel)]="managerId" [disabled]="busy()">
+              <option [ngValue]="null">Chọn Manager</option>
+              @for (manager of context.managers; track manager.id) {
+                <option [ngValue]="manager.id">{{ manager.fullName }} ({{ manager.username }})</option>
+              }
+            </select>
+          </label>
+          <button class="sp-button sp-button--primary" type="submit"
+            [disabled]="busy() || managerId === null || context.assignment?.managerId === managerId">Lưu phân công</button>
+        </div>
+      } @else {
+        <p class="admin-state">{{ context.employee.departmentId === null
+          ? 'Chưa có Manager hoạt động trong nhóm chưa xếp phòng.' : 'Phòng ban này chưa có Manager hoạt động.' }}</p>
+        <p>Kiểm tra trạng thái tài khoản Manager và phòng ban của họ.</p>
+        <div class="sp-actions">
+          <a class="sp-button" routerLink="/admin/departments">Quản lý phòng ban</a>
+          <a class="sp-button" routerLink="/admin/users">Quản lý tài khoản</a>
+        </div>
+      }
+    </form>
   }
 </section>
