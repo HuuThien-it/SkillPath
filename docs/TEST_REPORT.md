@@ -660,3 +660,28 @@ node.exe scripts/test-full-system-browser-qa.mjs --release
 Kết quả cuối gồm **57/57 Maven**, Angular production, API release và hai suite replay, 8 ca MySQL trigger và rollback, 15/15 Edge, RabbitMQ live và SMTP capture. Luồng Gmail thật và process-kill đúng ranh giới publish/ACK chưa chạy. Npm Registry audit bị chặn.
 
 SMTP capture chạy cùng `scripts/test-work-notification-qa.mjs`, `SKILLPATH_WORK_QA_ORIGIN=http://127.0.0.1:18095`, `SKILLPATH_QA_SMTP_PORT=11026` và địa chỉ synthetic khớp allowlist của app. Fixture dùng email có unique trong schema. Khi chạy lại trên cùng schema, dùng địa chỉ synthetic mới đã cấu hình tương ứng hoặc schema QA mới. Evidence ở `backend/target/release-qa`.
+
+## PR #17 — targeted source review
+
+Checkpoint `6ed5ad592b7aff0b38b5a0c865f906e7318125d9`. Schema MySQL `skillpath_pr17_qa_20261213`, broker QA loopback 5675 và vhost `skillpath_pr17_qa`. Chỉ dùng tài khoản tổng hợp. [Findings và thay đổi nguồn](V3_2_1_RELEASE_REVIEW.md#pr-17--targeted-source-review).
+
+| Kiểm tra | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| REV-01 trước sửa | PASS tái hiện | API trả 409 khi HR giảm allocation của assignment ACTIVE. Edge 1440 vẫn hiển thị “Sửa phân bổ” với max 100%. |
+| REV-01 API/MySQL | PASS | Cho giảm tỷ lệ và thu hẹp ngày, trả 409 cho tăng tỷ lệ, mở rộng một đầu ngày, tạo mới khi khóa và version cũ. Hoàn thành và hủy chạy khi khóa. Sửa mở rộng hợp lệ sau mở khóa. Race gồm khóa tài khoản và hai sửa cùng version chỉ có một sửa thành công. MySQL đối chiếu số dòng UPDATED và version. |
+| REV-01 Edge production | PASS 3/3 | 1440, 768, 360 px. Nút HR, mô tả gắn với input, giới hạn ngày và tỷ lệ, mở dialog bằng Enter, submit bị khóa ở giá trị vượt giới hạn. Lưu giảm tỷ lệ thành công ở 1440. |
+| REV-02 RabbitMQ/MySQL | PASS | Đề xuất đã NOT_SELECTED trước lúc giao bị SKIPPED / INELIGIBLE_RECIPIENT ở INAPP và EMAIL. Đề xuất UNDER_REVIEW nhận INAPP và vẫn xuất hiện trong lịch sử sau khi HR xử lý. Thông báo kết quả Staffing, tạo assignment và xác nhận kỹ năng đều đến đúng người nhận QA. |
+| Legacy email | PASS | Ca JUnit giữ MANAGER_APPROVED đến sau khi HR xác nhận. Worker chuyển SKIPPED và SMTP mock không nhận lời gọi. |
+| Maven verify | PASS 58/58 | 0 fail, 0 error, 0 skip, có test tích hợp MySQL và RabbitMQ loopback. |
+| Angular production build | PASS | Initial bundle 378,74 kB. |
+| Gmail thật | NOT RUN | Hai kênh chạy trong QA. Fixture email không có người nhận SMTP đủ điều kiện. |
+
+Chạy API QA tại 18097 với messaging bật và tạm tắt hai kênh in-app/email. Đặt `SKILLPATH_FULL_AUDIT_QA_API=http://127.0.0.1:18097/api`, `SKILLPATH_PR17_MYSQL` trỏ đến MySQL client, cùng thông tin đăng nhập QA qua biến môi trường. Chạy pha chuẩn bị trước, rồi mở instance dùng cùng schema/vhost và bật hai kênh để consumer nhận message đã giữ. Pha giao hoàn tất proposal đối chứng sau khi kiểm tra notification.
+
+```text
+node scripts/test-pr17-targeted-qa.mjs
+node scripts/test-pr17-targeted-qa.mjs --delivery
+node scripts/test-full-system-browser-qa.mjs --pr17
+```
+
+Evidence lưu ở `backend/target/pr17-qa`, gồm JSON browser trước/sau, ảnh và trạng thái delivery ngoài Git. Migration 01–28 giữ nguyên.

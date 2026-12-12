@@ -241,7 +241,10 @@ class StaffingService {
         var actor = access.lock(token, before.employeeId());
         version(input.version(), before.version());
         active(target, before);
-        access.employee(actor, before.employeeId());
+        if (!access.employeeActive(before.employeeId()) && (input.allocation() > before.allocation()
+                || !within(input.startsOn(), input.endsOn(), before.startsOn(), before.endsOn()))) {
+            throw conflict("Tài khoản Employee đang bị khóa. Chỉ có thể giảm tỷ lệ hoặc thu hẹp khoảng ngày phân công.");
+        }
         validateAllocation(target.role(), before.employeeId(), input, id);
         jdbc.update("""
                 UPDATE staffing_assignments SET starts_on=?,ends_on=?,allocation=?,version=version+1 WHERE id=?

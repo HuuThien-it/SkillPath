@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 const origin=process.env.SKILLPATH_FULL_AUDIT_QA_API ?? 'http://127.0.0.1:18092/api';
-assert.ok(['http://127.0.0.1:18092/api','http://127.0.0.1:18095/api'].includes(origin));
+assert.ok(['http://127.0.0.1:18092/api','http://127.0.0.1:18095/api','http://127.0.0.1:18097/api'].includes(origin));
 export async function request(path,token,method='GET',value) {
   const headers=token?{authorization:'Bearer '+token}:{};
   const multipart=value instanceof FormData;

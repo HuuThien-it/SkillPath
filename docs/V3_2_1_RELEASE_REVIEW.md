@@ -93,3 +93,16 @@ Snapshot có **138 đường dẫn**, gồm 77 file đã theo dõi và 61 file m
 ## Readiness
 
 Bản thay đổi dành cho source review và UAT theo evidence ở trên. Áp dụng lên localhost chính cần xác nhận migration 25–27 và chạy hướng dẫn nâng cấp. Các điều kiện release còn có npm audit hiện tại, UAT chủ dự án và nghiệm thu Gmail nếu bật email nghiệp vụ thật. Chi tiết thao tác đã chạy giới hạn ở các test ghi trong báo cáo.
+
+## PR #17 — targeted source review
+
+Review tại checkpoint `6ed5ad592b7aff0b38b5a0c865f906e7318125d9` của [PR #17](https://github.com/HuuThien-it/SkillPath/pull/17). Phạm vi gồm hai finding. Bản chạy GitHub xanh là checkpoint trước các chỉnh sửa review, còn xác minh ở đây chạy cục bộ trên QA.
+
+| Finding | Nguyên nhân | Chỉnh sửa |
+| --- | --- | --- |
+| REV-01 — Locked Employee Assignment | `StaffingService.update()` dùng cùng kiểm tra Employee hoạt động như thao tác tạo mới. Angular chỉ dựa trên trạng thái ACTIVE và hiển thị form chỉnh sửa không giới hạn theo tài khoản. | HR có thể giảm allocation hoặc thu hẹp ngày, với version, workload và audit giữ trong transaction hiện hành. Trạng thái Employee được đọc sau khóa tài khoản hiện có. HR vẫn được hoàn thành hoặc hủy. Assignment mới và yêu cầu tăng cam kết khi tài khoản bị khóa bị từ chối. Angular hiển thị thao tác giảm/thu hẹp và các giới hạn tương ứng. [StaffingService](../backend/src/main/java/com/skilldevelopment/staffing/StaffingService.java) · [Assignment UI](../frontend/src/app/features/staffing/staffing-assignments.component.ts). |
+| REV-02 — Stale Staffing Proposal Notification | Broker chỉ kiểm tra vai trò HR khi giao `STAFF_PROPOSAL_CREATED`. Worker legacy có khoảng trống tương tự với trạng thái yêu cầu hành động của đề xuất kỹ năng. | Khi giao, yêu cầu `PENDING` hoặc `UNDER_REVIEW` và cùng điều kiện hiệu lực với hàng chờ Staffing gồm dự án, vai trò, Employee, scope và suất. Lượt stale kết thúc `SKIPPED / INELIGIBLE_RECIPIENT`. Lịch sử thông báo đã giao giữ nguyên. Legacy kiểm tra trạng thái bước kỹ năng bằng cùng predicate với broker. [Proposal eligibility](../backend/src/main/java/com/skilldevelopment/staffing/StaffingProposalEligibility.java) · [Recipients](../backend/src/main/java/com/skilldevelopment/notification/NotificationRecipients.java) · [Legacy delivery](../backend/src/main/java/com/skilldevelopment/notification/NotificationDelivery.java). |
+
+[Hợp đồng Staffing](PROJECT_STAFFING.md) yêu cầu Employee đang hoạt động khi tạo phân công mới, đồng thời quy định kiểm tra workload khi sửa và cho phép chốt phân công riêng. Giới hạn giảm cam kết khi khóa tương thích các điều kiện này. Scope Manager, điều kiện tạo mới và contract hoàn thành/hủy giữ nguyên.
+
+[Ma trận kiểm thử và cách chạy lại](TEST_REPORT.md#pr-17--targeted-source-review). Evidence lưu trong `backend/target/pr17-qa`. Phần review chưa commit, push hoặc merge. Database chính và migration 01–28 giữ nguyên.

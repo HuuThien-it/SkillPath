@@ -2,6 +2,7 @@ package com.skilldevelopment.staffing;
 
 import static com.skilldevelopment.staffing.StaffingAccess.*;
 import static com.skilldevelopment.staffing.StaffingModels.*;
+import static com.skilldevelopment.staffing.StaffingProposalEligibility.*;
 
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -9,22 +10,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 class ProposalRepository {
-    private static final String LIVE = "sp.status IN ('PENDING','UNDER_REVIEW')";
-    private static final String ACTIVE = """
-            CASE WHEN p.status NOT IN ('OPEN','IN_PROGRESS') OR NOT p.published THEN 'PROJECT_INACTIVE'
-                 WHEN NOT r.recruiting THEN 'ROLE_NOT_RECRUITING'
-                 WHEN NOT e.active OR e.role<>'EMPLOYEE' THEN 'EMPLOYEE_INACTIVE'
-                 WHEN ms.manager_id IS NULL THEN 'MANAGER_SCOPE_REVOKED'
-                 WHEN (SELECT COUNT(*) FROM staffing_assignments a
-                       WHERE a.role_id=r.id AND a.status<>'CANCELLED')>=r.seats THEN 'ROLE_FULL'
-            END
-            """;
-    private static final String SOURCE = """
-            FROM staffing_proposals sp JOIN staffing_roles r ON r.id=sp.role_id
-            JOIN staffing_projects p ON p.id=r.project_id
-            JOIN user_accounts e ON e.id=sp.employee_id JOIN user_accounts m ON m.id=sp.manager_id
-            LEFT JOIN manager_employee_scope ms ON ms.employee_id=sp.employee_id AND ms.manager_id=sp.manager_id
-            """;
     private static final String SCOPED = """
             WITH scoped AS (
               SELECT sp.id, p.id AS project_id, p.name AS project_name, sp.role_id, r.name AS role_name,

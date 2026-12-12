@@ -41,10 +41,15 @@ class StaffingAccess {
                 """).param("employee", employee).param("actor", actor.id()).query(Boolean.class).single()) {
             throw missing();
         }
-        if (!db.sql("SELECT EXISTS(SELECT 1 FROM user_accounts WHERE id=:id AND role='EMPLOYEE' AND active)")
-                .param("id", employee).query(Boolean.class).single()) {
+        if (!employeeActive(employee)) {
             throw conflict("Tài khoản Employee không còn hoạt động");
         }
+    }
+
+    boolean employeeActive(long employee) {
+        return db.sql("SELECT active FROM user_accounts WHERE id=:id AND role='EMPLOYEE'")
+                .param("id", employee).query(Boolean.class).optional()
+                .orElseThrow(() -> conflict("Tài khoản Employee không còn hoạt động"));
     }
 
     void visible(Actor actor, Project project) {

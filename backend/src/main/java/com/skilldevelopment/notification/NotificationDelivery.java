@@ -57,6 +57,8 @@ class NotificationDelivery {
                       LEFT JOIN employee_skills es ON es.employee_id=n.employee_id AND es.skill_id=r.skill_id
                       WHERE p2.id=n.subject_id AND p2.active GROUP BY p2.id
                       HAVING 100 * SUM(CASE WHEN es.level>=r.required_level THEN 1 ELSE 0 END)>=:threshold * COUNT(*)))
+                  AND
+                """ + NotificationRecipients.actionableSkillRequest() + """
                   AND (:role <> 'MANAGER' OR EXISTS (
                       SELECT 1 FROM manager_employee_scope a WHERE a.manager_id=u.id AND a.employee_id=n.employee_id))
                 """).param("role", job.kind().role).param("id", job.id()).param("attempt", job.attempt())

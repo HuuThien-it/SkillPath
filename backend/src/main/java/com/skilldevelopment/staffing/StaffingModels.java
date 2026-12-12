@@ -102,7 +102,7 @@ public final class StaffingModels {
     public record AssignmentDecision(@NotNull AssignmentStatus status, @NotNull @PositiveOrZero Long version,
                                      @PastOrPresent LocalDate actualStart,
                                      @PastOrPresent LocalDate actualEnd, @Size(max = 600) String reason) {}
-    public record Assignment(long id, long roleId, long employeeId, String employeeName, long projectId,
+    public record Assignment(long id, long roleId, long employeeId, String employeeName, boolean employeeActive, long projectId,
                              String projectName, String roleName, LocalDate startsOn, LocalDate endsOn,
                              int allocation, AssignmentStatus status, LocalDate actualStart, LocalDate actualEnd,
                              long assignedBy, LocalDateTime assignedAt, long version) {}

@@ -6,14 +6,17 @@ import {createRequire} from 'node:module';
 import {extname,join,resolve,sep} from 'node:path';
 import {routes} from './generate-system-inventory.mjs';
 import {verifyReleaseBrowser} from './test-release-browser-qa.mjs';
+import {verifyPr17Browser} from './test-pr17-browser-qa.mjs';
 
 const release=process.argv.includes('--release');
-const qaPath=resolve(release?'backend/target/release-qa':'backend/target/full-system-audit');
-const apiPort=release?18095:18092;
-const webPort=release?14215:14212;
+const pr17=process.argv.includes('--pr17');
+const pr17Before=process.argv.includes('--pr17-before');
+const qaPath=resolve(pr17||pr17Before?'backend/target/pr17-qa':release?'backend/target/release-qa':'backend/target/full-system-audit');
+const apiPort=pr17?18097:pr17Before||release?18095:18092;
+const webPort=pr17||pr17Before?14217:release?14215:14212;
 const base='http://127.0.0.1:'+webPort;
 const web=resolve('frontend/dist/skill-development-web/browser');
-const fixture=JSON.parse(await readFile(join(qaPath,'fixture.json'),'utf8'));
+const fixture=JSON.parse(await readFile(join(pr17Before?resolve('backend/target/release-qa'):qaPath,'fixture.json'),'utf8'));
 const password=process.env.SKILLPATH_QA_ADMIN_PASSWORD;
 assert.ok(password);
 const playwright=process.env.SKILLPATH_QA_PLAYWRIGHT ?? resolve('backend/target/browser-tools/node_modules/playwright-core');
@@ -80,7 +83,8 @@ async function inspect(page,role,width,path,expectedTitle) {
 }
 
 try {
-  if (release) await verifyReleaseBrowser(browser,base,password,fixture,output,results);
+  if (pr17||pr17Before) await verifyPr17Browser(browser,base,password,fixture,output,results,pr17Before);
+  else if (release) await verifyReleaseBrowser(browser,base,password,fixture,output,results);
   else for (const width of [1440,768,360]) {
     const guest=await browser.newPage({viewport:{width,height:900},locale:'vi-VN'});
     for (const route of routes().filter(it=>it.title&&it.allowed.includes('GUEST'))) {
@@ -111,9 +115,9 @@ try {
   await browser.close();
   server.closeAllConnections();
   await new Promise(done=>server.close(done));
-  await writeFile(join(qaPath,'browser-results.json'),JSON.stringify(results,null,2));
+  await writeFile(join(qaPath,pr17Before?'browser-before.json':'browser-results.json'),JSON.stringify(results,null,2));
 }
 const passed=results.filter(row=>row.state==='PASS').length;
 const failed=results.filter(row=>row.state==='FAIL');
-console.log(JSON.stringify({passed,failed,screenshots:release?passed:passed-12},null,2));
+console.log(JSON.stringify({passed,failed,screenshots:release||pr17||pr17Before?passed:passed-12},null,2));
 if (failed.length) process.exitCode=1;

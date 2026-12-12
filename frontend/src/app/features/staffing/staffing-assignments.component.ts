@@ -124,8 +124,13 @@ import { StaffingPager } from './staffing-widgets';
                 @if (entry.actualEnd) { <div><dt>Tham gia thực tế</dt><dd>{{ entry.actualStart | date:'dd/MM/yyyy' }} – {{ entry.actualEnd | date:'dd/MM/yyyy' }}</dd></div> }
               </dl>
               @if (hr && entry.status === 'ACTIVE') {
+                @if (!entry.employeeActive) {
+                  <p>Tài khoản Employee đang bị khóa. HR có thể giảm tỷ lệ, thu hẹp khoảng ngày, hoàn thành hoặc hủy phân công.</p>
+                }
                 <div class="staffing-actions">
-                  <button type="button" class="sp-button" (click)="edit(entry, 'edit')">Sửa phân bổ</button>
+                  @if (entry.employeeActive || entry.allocation > 1 || entry.startsOn < entry.endsOn) {
+                    <button type="button" class="sp-button" (click)="edit(entry, 'edit')">{{ entry.employeeActive ? 'Sửa phân bổ' : 'Giảm phân bổ hoặc thu hẹp ngày' }}</button>
+                  }
                   <button type="button" class="sp-button" (click)="edit(entry, 'complete')">Hoàn thành</button>
                   <button type="button" class="sp-button sp-button--danger" (click)="cancel(entry)">Hủy phân công</button>
                 </div>
@@ -140,26 +145,34 @@ import { StaffingPager } from './staffing-widgets';
           (dismissed)="!saving() && editing.set(null)">
           <header><h2 id="assignment-edit-title">{{ mode === 'edit' ? 'Sửa phân bổ' : 'Hoàn thành phân công' }}</h2></header>
           <p>{{ record.employeeName }} · {{ record.roleName }}</p>
+          @if (mode === 'edit' && !record.employeeActive) {
+            <p id="locked-assignment-limit">Tài khoản Employee đang bị khóa. Tỷ lệ tối đa là {{ record.allocation }}%. Ngày mới phải nằm trong khoảng phân công hiện tại.</p>
+          }
           @if (mutationError()) { <p role="alert">{{ mutationError() }}</p> }
           <form #form="ngForm" (ngSubmit)="save(record)">
             <fieldset class="sp-form-layout" [disabled]="saving()">
               <label class="sp-form-group">{{ mode === 'edit' ? 'Ngày bắt đầu' : 'Ngày tham gia thực tế' }}
-                <input type="date" name="start" [(ngModel)]="draft.startsOn" [max]="mode === 'complete' ? today : ''" required>
+                <input type="date" name="start" [(ngModel)]="draft.startsOn"
+                  [min]="mode === 'edit' && !record.employeeActive ? record.startsOn : ''"
+                  [max]="mode === 'complete' ? today : !record.employeeActive ? record.endsOn : ''"
+                  [attr.aria-describedby]="mode === 'edit' && !record.employeeActive ? 'locked-assignment-limit' : null" required>
               </label>
               <label class="sp-form-group">{{ mode === 'edit' ? 'Ngày kết thúc' : 'Ngày kết thúc thực tế' }}
                 <input type="date" name="end" [(ngModel)]="draft.endsOn" [min]="draft.startsOn"
-                  [max]="mode === 'complete' ? today : ''" required>
+                  [max]="mode === 'complete' ? today : !record.employeeActive ? record.endsOn : ''"
+                  [attr.aria-describedby]="mode === 'edit' && !record.employeeActive ? 'locked-assignment-limit' : null" required>
               </label>
               @if (mode === 'edit') {
                 <label class="sp-form-group">Phân bổ (%)
-                  <input type="number" name="allocation" [(ngModel)]="draft.allocation" min="1" max="100" step="1" required>
+                  <input type="number" name="allocation" [(ngModel)]="draft.allocation" min="1" [max]="record.employeeActive ? 100 : record.allocation" step="1"
+                    [attr.aria-describedby]="!record.employeeActive ? 'locked-assignment-limit' : null" required>
                 </label>
               }
               <label class="sp-form-group">Ghi chú <textarea name="reason" [(ngModel)]="draft.reason" maxlength="600"></textarea></label>
             </fieldset>
             <footer>
               <button type="button" class="sp-button" [disabled]="saving()" (click)="editing.set(null)">Đóng</button>
-              <button type="submit" class="sp-button sp-button--primary" [disabled]="saving() || form.invalid">
+              <button type="submit" class="sp-button sp-button--primary" [disabled]="saving() || form.invalid || exceedsLockedAssignment(record)">
                 {{ mode === 'edit' ? 'Lưu phân công' : 'Xác nhận hoàn thành' }}
               </button>
             </footer>
@@ -317,7 +330,14 @@ export class StaffingAssignmentsComponent {
     });
   }
 
+  exceedsLockedAssignment(record: Assignment): boolean {
+    return this.mode === 'edit' && !record.employeeActive && (this.draft.allocation > record.allocation
+      || this.draft.startsOn < record.startsOn || this.draft.endsOn > record.endsOn
+      || this.draft.endsOn < this.draft.startsOn);
+  }
+
   save(record: Assignment) {
+    if (this.exceedsLockedAssignment(record)) return;
     this.startMutation();
     const action = this.mode === 'edit' ? this.api.updateAssignment(record.id, this.draft)
       : this.api.finishAssignment(record.id, 'COMPLETED', record.version, this.draft.startsOn, this.draft.endsOn, this.draft.reason);

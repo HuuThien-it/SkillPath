@@ -95,6 +95,7 @@ export interface AssignmentFilterOptions {
 
 export interface AssignmentInput { startsOn: string; endsOn: string; allocation: number; reason: string; version?: number }
 export interface Assignment extends Omit<AssignmentInput, 'reason'> {
+  employeeActive: boolean;
   id: number; roleId: number; employeeId: number; employeeName: string; projectId: number; projectName: string;
   roleName: string; status: AssignmentStatus; actualStart: string | null; actualEnd: string | null; version: number;
 }

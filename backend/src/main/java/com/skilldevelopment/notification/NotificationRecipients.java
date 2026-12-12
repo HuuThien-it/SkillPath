@@ -2,6 +2,7 @@ package com.skilldevelopment.notification;
 
 import static com.skilldevelopment.assessment.AssessmentCycles.today;
 
+import com.skilldevelopment.staffing.StaffingProposalEligibility;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -23,8 +24,24 @@ class NotificationRecipients {
                 JOIN user_accounts u ON u.id=n.recipient_id AND u.active
                 LEFT JOIN user_profiles pr ON pr.user_id=u.id
                 WHERE n.id=:id AND
-                """ + eligibility() + """
+                """ + eligibility() + " AND " + actionableSkillRequest() + """
                 AND CASE n.kind
+                    WHEN 'STAFF_PROPOSAL_CREATED' THEN
+                """ + StaffingProposalEligibility.ACTIONABLE_FOR_NOTIFICATION + """
+                    WHEN 'STAFF_SHORTLIST' THEN EXISTS (
+                        SELECT 1 FROM staffing_proposals sp JOIN staffing_shortlist sl
+                          ON sl.role_id=sp.role_id AND sl.employee_id=sp.employee_id
+                        WHERE sp.id=n.subject_id AND sp.manager_id=n.recipient_id)
+                    ELSE TRUE
+                END
+                """).param("id", notification).param("day", today())
+                .param("threshold", com.skilldevelopment.position.PositionService.RECOMMENDATION_THRESHOLD_PERCENT)
+                .query(Recipient.class).optional().orElse(null);
+    }
+
+    static String actionableSkillRequest() {
+        return """
+                CASE n.kind
                     WHEN 'SUBMITTED' THEN EXISTS (SELECT 1 FROM skill_update_requests req
                         WHERE req.id=n.subject_id AND req.employee_id=n.employee_id AND req.status='PENDING_MANAGER')
                     WHEN 'RESUBMITTED_MANAGER' THEN EXISTS (SELECT 1 FROM skill_update_requests req
@@ -35,15 +52,9 @@ class NotificationRecipients {
                         WHERE req.id=n.subject_id AND req.employee_id=n.employee_id AND req.status='APPROVED_MANAGER')
                     WHEN 'EVIDENCE_REQUESTED' THEN EXISTS (SELECT 1 FROM skill_update_requests req
                         WHERE req.id=n.subject_id AND req.employee_id=n.employee_id AND req.status IN ('EVIDENCE_MANAGER','EVIDENCE_HR'))
-                    WHEN 'STAFF_SHORTLIST' THEN EXISTS (
-                        SELECT 1 FROM staffing_proposals sp JOIN staffing_shortlist sl
-                          ON sl.role_id=sp.role_id AND sl.employee_id=sp.employee_id
-                        WHERE sp.id=n.subject_id AND sp.manager_id=n.recipient_id)
                     ELSE TRUE
                 END
-                """).param("id", notification).param("day", today())
-                .param("threshold", com.skilldevelopment.position.PositionService.RECOMMENDATION_THRESHOLD_PERCENT)
-                .query(Recipient.class).optional().orElse(null);
+                """;
     }
 
     // Shared with Notification Center reads so queued content cannot outlive its scope.

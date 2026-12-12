@@ -52,6 +52,7 @@ class CycleReminderDeliveryTest {
                 CREATE TABLE position_skill_requirements (position_id BIGINT, skill_id BIGINT, required_level INT)
                 """).update();
         db.sql("CREATE TABLE employee_skills (employee_id BIGINT, skill_id BIGINT, level INT)").update();
+        db.sql("CREATE TABLE skill_update_requests (id BIGINT PRIMARY KEY, employee_id BIGINT, status VARCHAR(32))").update();
         db.sql("CREATE TABLE manager_employee_scope (manager_id BIGINT, employee_id BIGINT)").update();
         db.sql("INSERT INTO user_accounts VALUES (1, TRUE, 'EMPLOYEE', 'qa_employee')").update();
         db.sql("INSERT INTO user_profiles VALUES (1, 'employee@skillpath.qa')").update();
@@ -63,6 +64,18 @@ class CycleReminderDeliveryTest {
     @AfterEach
     void closeDatabase() {
         database.shutdown();
+    }
+
+    @Test
+    void skipsAQueuedManagerApprovalEmailAfterHrFinalizesTheRequest() {
+        db.sql("UPDATE user_accounts SET role='HR' WHERE id=1").update();
+        db.sql("INSERT INTO skill_update_requests VALUES (10,2,'CONFIRMED_HR')").update();
+        db.sql("""
+                INSERT INTO notification_outbox (id,kind,recipient_id,employee_id,subject_id,status,attempts,available_at)
+                VALUES (100,'MANAGER_APPROVED',1,2,10,'PENDING',0,CURRENT_TIMESTAMP(6))
+                """).update();
+
+        assertSkipped();
     }
 
     @Test

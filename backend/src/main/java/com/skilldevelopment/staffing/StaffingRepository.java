@@ -14,7 +14,7 @@ class StaffingRepository {
             JOIN staffing_roles r ON r.id=a.role_id JOIN staffing_projects p ON p.id=r.project_id
             """;
     private static final String ASSIGNMENTS = """
-            SELECT a.*,e.full_name AS employee_name,r.project_id,p.name AS project_name,r.name AS role_name,h.started_on AS actual_start
+            SELECT a.*,e.full_name AS employee_name,e.active AS employee_active,r.project_id,p.name AS project_name,r.name AS role_name,h.started_on AS actual_start
             """ + ASSIGNMENT_SOURCE + " LEFT JOIN staffing_project_history h ON h.assignment_id=a.id ";
     private static final String ASSIGNMENT_SCOPE = """
             (:portal='HR' OR
