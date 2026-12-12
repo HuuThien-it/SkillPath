@@ -1,6 +1,7 @@
 package com.skilldevelopment.approval;
 
 import java.time.LocalDateTime;
+import jakarta.validation.Valid;
 import java.util.List;
 import jakarta.validation.constraints.*;
 import com.skilldevelopment.profile.SkillRequestStatus;
@@ -9,7 +10,9 @@ import com.skilldevelopment.profile.SkillUpdateRequest;
 public final class ApprovalModels {
     private ApprovalModels() { }
 
-    public record AssignManagerRequest(@NotNull Long managerId) { }
+    public record AssignmentSnapshot(Long departmentId, LocalDateTime assignedAt) { }
+
+    public record AssignManagerRequest(@NotNull @Positive Long managerId, @Valid AssignmentSnapshot snapshot) { }
 
     public record AssignmentDto(Long employeeId, Long managerId, String managerName, LocalDateTime assignedAt) {
         public static AssignmentDto from(EmployeeManagerAssignment assignment) {

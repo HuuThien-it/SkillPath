@@ -20,3 +20,8 @@ Module đọc trực tiếp cấp chính thức và phân công hiện hành. AP
 ## Project Staffing V3.2
 
 Staffing đọc cấp chính thức theo lô qua `OfficialSkillLevels`, áp dụng view Manager hiện hành và lưu snapshot yêu cầu theo vai trò dự án. Migration 24 bổ sung dự án, nhu cầu, shortlist, đề xuất, phân công và nhật ký. Lịch sử hoàn thành nằm trên hồ sơ nhân viên theo nguồn hệ thống. Xem [kiến trúc, nghiệp vụ và điểm mở rộng V3.3](PROJECT_STAFFING.md).
+
+
+## V3.2.1
+
+Outbox giao dịch dùng bảng hiện có với hàng giao độc lập theo kênh và RabbitMQ AMQP 0.9.1. Notification Center kiểm tra lại quyền khi đọc. Work Center tổng hợp trạng thái hiện hành trực tiếp từ từng module. Staffing bổ sung lịch sử quyết định, danh sách đề xuất và bộ lọc phân công. Quan hệ với FR-02, FR-07–09, FR-14, FR-16, UC-11 và các khác biệt so với SRS được ghi trong [ma trận truy vết](SRS_TRACEABILITY.md).

@@ -91,6 +91,30 @@ html body .shell .sidebar .nav-link {
   .sp-account-name { display: none; }
   .shell:has(.sidebar.is-open) { height: 100dvh; overflow: hidden; }
 }
+.shell .sp-nav-group-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  padding: .55rem .65rem;
+  background: transparent;
+  color: #ede9fe;
+  border: 0;
+  border-radius: .5rem;
+  font: inherit;
+  font-size: .79rem;
+  font-weight: 650;
+  text-align: start;
+  cursor: pointer;
+}
+.shell .sp-nav-group-trigger:hover { background: var(--sp-sidebar-hover); }
+.shell .sp-nav-group-trigger:focus-visible { outline: 2px solid #ddd6fe; outline-offset: -2px; }
+.shell .sp-nav-group-trigger sp-icon { transform: rotate(-90deg); }
+.shell .sp-nav-group-trigger[aria-expanded="true"] sp-icon { transform: none; }
+.shell .sp-nav-group-links { padding-inline-start: .35rem; }
+.shell .sp-nav-group-links[hidden] { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   html body .shell .sidebar { transition: none; }
 }

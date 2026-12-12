@@ -77,10 +77,25 @@ public class AssessmentCycles {
                 SELECT :id,id FROM user_accounts WHERE active AND role='EMPLOYEE' AND department_id IN (:ids)
                 """).param("id", id).param("ids", input.departmentIds()).update();
         if (members == 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phạm vi chưa có nhân viên đang hoạt động.");
+        notifications.queueCycleMembers(id);
         return id;
     }
 
-    public List<Cycle> list(String manager, int page, int size) {
+    public record MyCycle(long id, String name, LocalDate startsOn, LocalDate endsOn, boolean completed) {}
+
+    public List<MyCycle> mine(String username, Long cycleId) {
+        return db.sql("""
+                SELECT c.id,c.name,c.starts_on,c.ends_on,EXISTS (
+                    SELECT 1 FROM assessment_cycle_reviews r WHERE r.cycle_id=c.id AND r.employee_id=m.employee_id
+                ) AS completed
+                FROM assessment_cycle_members m JOIN assessment_cycles c ON c.id=m.cycle_id
+                JOIN user_accounts e ON e.id=m.employee_id AND e.active AND e.role='EMPLOYEE'
+                WHERE e.username=:username AND (:cycleId IS NULL OR c.id=:cycleId)
+                ORDER BY c.starts_on DESC,c.id DESC LIMIT 50
+                """).param("username", username).param("cycleId", cycleId).query(MyCycle.class).list();
+    }
+
+    public List<Cycle> list(String manager, Long cycleId, int page, int size) {
         return db.sql("""
                 SELECT c.id,c.name,c.starts_on,c.ends_on,c.created_at,
                        CASE WHEN :today<c.starts_on THEN 'UPCOMING' WHEN :today>c.ends_on THEN 'CLOSED' ELSE 'OPEN' END AS status,
@@ -89,10 +104,11 @@ public class AssessmentCycles {
                        THEN 1 ELSE 0 END),0) AS completed
                 FROM assessment_cycles c LEFT JOIN assessment_cycle_members m ON m.cycle_id=c.id AND
                 """ + MEMBER_ACCESS + """
+                WHERE (:cycleId IS NULL OR c.id=:cycleId)
                 GROUP BY c.id
                 HAVING :manager IS NULL OR COUNT(m.employee_id)>0
                 ORDER BY c.starts_on DESC,c.id DESC LIMIT :size OFFSET :offset
-                """).param("manager", manager).param("today", today()).param("size", size)
+                """).param("manager", manager).param("cycleId", cycleId).param("today", today()).param("size", size)
                 .param("offset", (long) page * size)
                 .query((r, i) -> new Cycle(r.getLong("id"), r.getString("name"), r.getObject("starts_on", LocalDate.class),
                         r.getObject("ends_on", LocalDate.class), r.getString("status"), r.getLong("employees"),

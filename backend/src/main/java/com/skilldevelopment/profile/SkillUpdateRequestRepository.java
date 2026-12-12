@@ -1,5 +1,6 @@
 package com.skilldevelopment.profile;
 
+import com.skilldevelopment.people.PersonSearch;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -21,14 +22,15 @@ public interface SkillUpdateRequestRepository extends JpaRepository<SkillUpdateR
     List<SkillUpdateRequest> findByStatusAndEmployee_IdInOrderBySubmittedAtAsc(SkillRequestStatus status, List<Long> employeeIds);
     @EntityGraph(attributePaths = {"employee", "skill"})
     @Query("""
-            select r from SkillUpdateRequest r
+            select r from SkillUpdateRequest r join r.employee e
             where (:status is null or r.status = :status)
+              and (:requestId is null or r.id = :requestId)
               and (:departmentId is null or coalesce(r.employee.departmentId, 0) = :departmentId)
               and (:skillId is null or r.skill.id = :skillId)
-              and (:employee = '' or locate(lower(:employee), lower(r.employee.fullName)) > 0)
-            """)
+              and
+            """ + PersonSearch.HQL_PREDICATE)
     Page<SkillUpdateRequest> findForHr(SkillRequestStatus status, Long departmentId, Long skillId,
-                                      String employee, Pageable page);
+                                      String person, Long requestId, Pageable page);
 
     @Query("""
             select s from Skill s where exists (select 1 from SkillUpdateRequest r where r.skill = s)
@@ -38,14 +40,15 @@ public interface SkillUpdateRequestRepository extends JpaRepository<SkillUpdateR
 
     @EntityGraph(attributePaths = {"employee", "skill"})
     @Query("""
-            select r from SkillUpdateRequest r
+            select r from SkillUpdateRequest r join r.employee e
             where r.employee.id in :employeeIds
+              and (:requestId is null or r.id = :requestId)
               and (:status is null or r.status = :status)
               and (:skillId is null or r.skill.id = :skillId)
-              and (:employee = '' or locate(lower(:employee), lower(r.employee.fullName)) > 0)
-            """)
+              and
+            """ + PersonSearch.HQL_PREDICATE)
     Page<SkillUpdateRequest> findForManager(List<Long> employeeIds, SkillRequestStatus status, Long skillId,
-                                           String employee, Pageable page);
+                                           String person, Long requestId, Pageable page);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select request from SkillUpdateRequest request where request.id = :id")

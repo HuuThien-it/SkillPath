@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Skill } from '../../core/models/skill.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -35,6 +35,7 @@ export class AssessmentCyclesComponent {
   private readonly http = inject(HttpClient);
   private readonly hrApi = inject(HrApi);
   private readonly api = '/api/assessment-cycles';
+  private readonly route = inject(ActivatedRoute);
   readonly manager = inject(AuthService).user()?.role === 'MANAGER';
   readonly cycles = signal<Cycle[]>([]);
   readonly departments = signal<Department[]>([]);
@@ -71,6 +72,11 @@ export class AssessmentCyclesComponent {
         this.departments.set(options.filter(department => department.active));
       }
       await this.loadCycles(0);
+      const id = Number(this.route.snapshot.queryParamMap.get('cycleId'));
+      if (Number.isSafeInteger(id) && id > 0) {
+        const match = await firstValueFrom(this.http.get<Cycle[]>(this.api, {params: hrParams({cycleId: id})}));
+        if (match[0]) await this.loadMembers(match[0], false, 0);
+      }
     });
   }
 

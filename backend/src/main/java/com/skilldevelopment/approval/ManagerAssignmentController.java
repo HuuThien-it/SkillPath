@@ -1,6 +1,8 @@
 package com.skilldevelopment.approval;
 
 import com.skilldevelopment.admin.AdminActivityRecorder;
+import com.skilldevelopment.admin.AdminDirectory;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import java.util.List;
 import java.util.Objects;
 import com.skilldevelopment.auth.*;
@@ -22,12 +24,17 @@ public class ManagerAssignmentController {
     private final AdminAccounts adminAccounts;
 
     private final AdminActivityRecorder activity;
+    private final JdbcClient db;
+
+    public record Details(AdminDirectory.Person employee, AssignmentDto assignment, boolean assignmentActive,
+                          List<AdminDirectory.Person> managers) { }
 
     public ManagerAssignmentController(EmployeeManagerAssignmentRepository assignments, AdminAccounts adminAccounts,
-                                       AdminActivityRecorder activity) {
+                                       AdminActivityRecorder activity, JdbcClient db) {
         this.assignments = assignments;
         this.adminAccounts = adminAccounts;
         this.activity = activity;
+        this.db = db;
     }
 
     @GetMapping
@@ -36,8 +43,25 @@ public class ManagerAssignmentController {
         return assignments.findAllByOrderByEmployeeIdAsc().stream().map(AssignmentDto::from).toList();
     }
 
+    @GetMapping("/{employeeId}")
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Details details(@PathVariable @jakarta.validation.constraints.Positive long employeeId) {
+        var employee = db.sql("SELECT " + AdminDirectory.COLUMNS + AdminDirectory.SOURCE
+                + " WHERE e.id=:id AND e.role='EMPLOYEE' AND e.active")
+                .param("id", employeeId).query(AdminDirectory.Person.class).optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy nhân viên đang hoạt động"));
+        var assignment = assignments.findById(employeeId).map(AssignmentDto::from).orElse(null);
+        var managers = db.sql("SELECT " + AdminDirectory.COLUMNS + AdminDirectory.SOURCE + """
+                WHERE e.role='MANAGER' AND e.active
+                    AND (e.department_id <=> :departmentId) AND (d.active OR e.department_id IS NULL)
+                ORDER BY e.full_name,e.id
+                """).param("departmentId", employee.departmentId()).query(AdminDirectory.Person.class).list();
+        return new Details(employee, assignment, assignment != null &&
+                managers.stream().anyMatch(manager -> manager.id() == assignment.managerId()), managers);
+    }
+
     @PutMapping("/{employeeId}")
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public AssignmentDto assign(@PathVariable Long employeeId, @Valid @RequestBody AssignManagerRequest request,
                                 @AuthenticationPrincipal Jwt jwt) {
         var locked = adminAccounts.lock(jwt, employeeId, request.managerId());
@@ -56,6 +80,10 @@ public class ManagerAssignmentController {
         var existing = assignments.findLockedByEmployeeId(employee.getId());
         Long previous = existing.map(assignment -> assignment.getManager().getId()).orElse(null);
         if (manager.getId().equals(previous)) return AssignmentDto.from(existing.orElseThrow());
+        if (request.snapshot() != null && (!Objects.equals(request.snapshot().departmentId(), employee.getDepartmentId())
+                || !Objects.equals(request.snapshot().assignedAt(), existing.map(EmployeeManagerAssignment::getAssignedAt).orElse(null)))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phòng ban hoặc phân công đã thay đổi. Hãy tải lại hồ sơ.");
+        }
 
         EmployeeManagerAssignment assignment = existing.orElseGet(() -> new EmployeeManagerAssignment(employee, manager, admin));
         if (existing.isPresent()) assignment.update(manager, admin);

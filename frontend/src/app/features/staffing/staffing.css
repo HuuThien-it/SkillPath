@@ -39,5 +39,9 @@
 .staffing-dialog .staffing-requirement .sp-form-group { display:grid; gap:var(--sp-space-2); }
 
 .sp-filters > .sp-check { display:flex; flex:0 1 auto; }
+.sp-filters > .staffing-employee-search { flex: 1 1 18rem; }
+.sp-filters > .staffing-assignment-filters { flex: 1 0 100%; min-width: 0; }
+.staffing-assignment-filters summary { cursor: pointer; }
+.staffing-assignment-filters .sp-form-layout { margin-block: 0.75rem; }
 .staffing-grid--candidates { align-items:start; }
 .staffing-grid--candidates .staffing-meta { grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr)); }

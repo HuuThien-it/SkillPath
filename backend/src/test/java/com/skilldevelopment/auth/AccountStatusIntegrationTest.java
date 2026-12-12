@@ -65,6 +65,14 @@ class AccountStatusIntegrationTest {
                     previous_value VARCHAR(180), new_value VARCHAR(180) NOT NULL, changed_at TIMESTAMP NOT NULL
                 )
                 """);
+        jdbc.execute("""
+                CREATE VIEW IF NOT EXISTS manager_employee_scope AS
+                SELECT a.employee_id,a.manager_id FROM employee_manager_assignments a
+                JOIN user_accounts e ON e.id=a.employee_id AND e.active AND e.role='EMPLOYEE'
+                JOIN user_accounts m ON m.id=a.manager_id AND m.active AND m.role='MANAGER'
+                LEFT JOIN departments d ON d.id=e.department_id AND d.active
+                WHERE (e.department_id IS NULL AND m.department_id IS NULL) OR d.id=m.department_id
+                """);
         jdbc.update("DELETE FROM admin_account_activity");
         jdbc.update("DELETE FROM account_status_audit");
         jdbc.update("DELETE FROM account_role_audit");

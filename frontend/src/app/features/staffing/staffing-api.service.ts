@@ -1,8 +1,9 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
-  Assignment, AssignmentEvent, AssignmentInput, AssignmentStatus, Candidate, Catalog, Dashboard,
-  Match, Page, Project, ProjectDetails, ProjectInput, ProjectStatus, RoleDetails, RoleInput
+  Assignment, AssignmentEvent, AssignmentFilterOptions, AssignmentFilters, AssignmentInput, AssignmentStatus, Candidate, Catalog, Dashboard,
+  Match, Page, Project, ProjectDetails, ProjectInput, ProjectStatus, Proposal, ProposalDetails,
+  ProposalEvent, ProposalStatus, RoleDetails, RoleInput
 } from './staffing.models';
 
 @Injectable({providedIn: 'root'})
@@ -62,9 +63,36 @@ export class StaffingApi {
       {status, version, actualStart, actualEnd, reason});
   }
 
-  assignments(page: number, self: boolean, project?: number) {
+  proposals(page: number, manager: boolean, search: string, status: ProposalStatus | '', proposalId?: number) {
+    const path = manager ? '/my-proposals' : '/proposals';
+    return this.http.get<Page<ProposalDetails>>(this.root + path, {params: {page, search, ...(status ? {status} : {}), ...(proposalId ? {proposalId} : {})}});
+  }
+
+  proposalHistory(id: number) {
+    return this.http.get<ProposalEvent[]>(this.root + '/proposals/' + id + '/history');
+  }
+
+  decideProposal(proposal: Proposal, status: 'UNDER_REVIEW' | 'NOT_SELECTED', reason: string) {
+    return this.http.put<Proposal>(this.root + '/proposals/' + proposal.id + '/decision',
+      {status, version: proposal.version, reason});
+  }
+
+  assignProposal(proposal: Proposal, assignment: AssignmentInput) {
+    return this.http.post<Assignment>(this.root + '/proposals/' + proposal.id + '/assignment',
+      {proposalVersion: proposal.version, assignment});
+  }
+
+  assignmentFilterOptions() {
+    return this.http.get<AssignmentFilterOptions>(this.root + '/assignments/filter-options');
+  }
+
+  assignments(page: number, self: boolean, project?: number, filters: AssignmentFilters = {}) {
     const path = self ? '/me' : project ? '/projects/' + project + '/assignments' : '/assignments';
-    return this.http.get<Page<Assignment>>(this.root + path, {params: {page}});
+    const params: Record<string, string | number> = {page};
+    for (const [key, value] of Object.entries(filters)) {
+      if (value != null && value !== '') params[key] = value;
+    }
+    return this.http.get<Page<Assignment>>(this.root + path, {params});
   }
 
   history(project: number, page: number) {
@@ -82,5 +110,5 @@ export function staffingError(error: unknown): string {
     if (error.status === 403 || error.status === 404) return 'Không tìm thấy dữ liệu trong phạm vi truy cập hiện tại.';
     if (error.status === 409) return 'Dữ liệu đã thay đổi hoặc vi phạm quy tắc phân công. Hãy tải lại và kiểm tra.';
   }
-  return 'Không thể kết nối với Project Staffing. Vui lòng thử lại.';
+  return 'Không thể kết nối với phân bổ nhân sự. Vui lòng thử lại.';
 }

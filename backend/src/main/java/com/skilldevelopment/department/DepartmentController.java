@@ -1,5 +1,7 @@
 package com.skilldevelopment.department;
 
+import com.skilldevelopment.admin.AdminActivityRecorder;
+
 import com.skilldevelopment.auth.AdminAccounts;
 import com.skilldevelopment.auth.AuthModels.AdminUserDto;
 import com.skilldevelopment.auth.UserAccount;
@@ -58,13 +60,18 @@ public class DepartmentController {
     private final UserAccountRepository accounts;
     private final AdminAccounts adminAccounts;
     private final JdbcTemplate jdbc;
+    private final AdminActivityRecorder activity;
+    private final com.skilldevelopment.notification.NotificationOutbox notifications;
 
     public DepartmentController(DepartmentRepository departments, UserAccountRepository accounts,
-                                AdminAccounts adminAccounts, JdbcTemplate jdbc) {
+                                AdminAccounts adminAccounts, JdbcTemplate jdbc, AdminActivityRecorder activity,
+                                com.skilldevelopment.notification.NotificationOutbox notifications) {
         this.departments = departments;
         this.accounts = accounts;
         this.adminAccounts = adminAccounts;
         this.jdbc = jdbc;
+        this.activity = activity;
+        this.notifications = notifications;
     }
 
     @GetMapping
@@ -139,10 +146,10 @@ public class DepartmentController {
     }
 
     @PutMapping("/members/{accountId}")
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public AdminUserDto move(@PathVariable long accountId, @Valid @RequestBody MoveMember change,
                              @AuthenticationPrincipal Jwt jwt) {
-        var locked = adminAccounts.lock(jwt, accountId);
+        var locked = adminAccounts.lockForScopeChange(jwt, accountId);
         UserAccount member = locked.require(accountId);
         if (member.getDepartmentId() == null && member.getRole() != UserRole.EMPLOYEE
                 && member.getRole() != UserRole.MANAGER) {
@@ -154,12 +161,17 @@ public class DepartmentController {
         }
         Long previous = member.getDepartmentId();
         if (!Objects.equals(previous, department.id)) {
+            var before = activity.currentScope(accountId);
             member.moveToDepartment(department.id);
+            accounts.flush();
+            activity.notifyRestoredScope(accountId, before);
             jdbc.update("""
                     INSERT INTO department_membership_audit
                         (actor_id, account_id, previous_department_id, new_department_id, changed_at)
                     VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP(6))
                     """, locked.actor().getId(), accountId, previous, department.id);
+            notifications.accountEvent(com.skilldevelopment.notification.NotificationOutbox.Kind.ORG_DEPARTMENT_CHANGED,
+                    accountId, java.util.UUID.randomUUID().toString());
         }
         return AdminUserDto.from(member);
     }

@@ -14,6 +14,20 @@ export interface UserPage {
   totalPages: number;
 }
 
+export interface AdminPerson {
+  id: number;
+  fullName: string;
+  username: string;
+  departmentId: number | null;
+  departmentName: string | null;
+}
+export interface AdminPersonPage { items: AdminPerson[]; more: boolean; }
+export interface AssignmentDetails {
+  employee: AdminPerson;
+  assignment: import('../../core/models/approval.model').ManagerAssignment | null;
+  assignmentActive: boolean;
+  managers: AdminPerson[];
+}
 export interface Department {
   id: number;
   code: string;
@@ -58,6 +72,15 @@ export class AdminApi {
     if (role) params = params.set('role', role);
     if (active) params = params.set('active', active);
     return this.http.get<UserPage>('/api/users/search', { params });
+  }
+
+  people(q: string, page: number, targetDepartment?: number) {
+    const params = {q, page, ...(targetDepartment == null ? {} : {targetDepartment})};
+    return this.http.get<AdminPersonPage>('/api/users/picker', {params});
+  }
+
+  assignmentDetails(id: number) {
+    return this.http.get<AssignmentDetails>(`/api/manager-assignments/${id}`);
   }
 
   createUser(payload: CreateUserPayload) {

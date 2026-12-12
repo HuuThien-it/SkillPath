@@ -1,0 +1,116 @@
+<header class="sp-page-header">
+  <div><h1>{{ manager ? 'Đề xuất của tôi' : 'Đề xuất nhân sự' }}</h1></div>
+</header>
+<section class="staffing-stack">
+  <form class="sp-card sp-filters" (ngSubmit)="apply()">
+    <label class="sp-form-group">Tìm đề xuất
+      <input type="search" name="search" [(ngModel)]="search" maxlength="150"
+        placeholder="Nhân viên, quản lý, dự án hoặc vai trò">
+    </label>
+    <label class="sp-form-group">Trạng thái
+      <select name="status" [(ngModel)]="status">
+        <option value="">Tất cả trạng thái</option>
+        @for (choice of choices; track choice) { <option [value]="choice">{{ statuses[choice] }}</option> }
+      </select>
+    </label>
+    <button type="submit" class="sp-button sp-button--primary">Tìm kiếm</button>
+    <button type="button" class="sp-button" (click)="search = ''; status = ''; apply()">Đặt lại</button>
+  </form>
+  @if (!manager) {
+    <p class="staffing-muted">Danh sách cân nhắc không chiếm suất, không thay đổi mức phân bổ công việc và không xác nhận phân công.</p>
+  }
+  @if (focusId(); as id) {
+    <p>Đề xuất #{{ id }} <button type="button" class="sp-button" (click)="clearFocus()">Xem tất cả</button></p>
+  }
+  @if (feedback()) { <p role="status">{{ feedback() }}</p> }
+  @if (!editing() && mutationError()) { <p role="alert">{{ mutationError() }}</p> }
+  @if (busy()) { <p role="status">Đang tải đề xuất…</p> }
+  @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button type="button" class="sp-button" (click)="load(0)">Thử lại</button>
+  } @else if (data(); as results) {
+    <p role="status">{{ results.total }} kết quả</p>
+    <div class="staffing-grid">
+      @for (row of results.items; track row.proposal.id) {
+        @let item = row.proposal;
+        <article class="sp-card staffing-card">
+          <div class="staffing-heading"><h2>{{ item.employeeName }}</h2>
+            <span class="sp-status">{{ statuses[item.status] }}</span></div>
+          <p>{{ item.username }} · {{ item.managerName }}</p>
+          <p>
+            @if (!manager || item.status === 'PENDING' || item.status === 'UNDER_REVIEW') {
+              <a [routerLink]="['/staffing/projects', item.projectId]">{{ item.projectName }}</a>
+            } @else { {{ item.projectName }} }
+            · {{ item.roleName }}
+          </p>
+          <dl class="staffing-meta">
+            <div><dt>Ngày đề xuất</dt><dd>{{ item.proposedAt | date:'dd/MM/yyyy' }}</dd></div>
+            <div><dt>Mức độ phù hợp</dt><dd>{{ row.score === null ? 'Chưa có yêu cầu' : row.score + '%' }}</dd></div>
+            <div><dt>Mức phân bổ cao nhất trong thời gian vai trò</dt><dd>{{ row.peakAllocation }}%</dd></div>
+          </dl>
+          @if (item.shortlisted && !manager) { <p class="sp-status">Trong danh sách cân nhắc</p> }
+          @if (item.closureReason; as reason) { <p>{{ closureReasons[reason] }}</p> }
+          <div class="staffing-actions">
+            <button type="button" class="sp-button" [disabled]="saving()" (click)="open(item, 'history')">Lịch sử</button>
+            @if (!manager && (item.status === 'PENDING' || item.status === 'UNDER_REVIEW')) {
+              @if (item.status === 'PENDING') {
+                <button type="button" class="sp-button" [disabled]="saving()" (click)="review(item)">Chuyển sang đang cân nhắc</button>
+              }
+              <button type="button" class="sp-button" [disabled]="saving()" (click)="shortlist(item)">
+                {{ item.shortlisted ? 'Bỏ khỏi danh sách cân nhắc' : 'Thêm vào danh sách cân nhắc' }}
+              </button>
+              <button type="button" class="sp-button" [disabled]="saving()" (click)="open(item, 'reject')">Không lựa chọn</button>
+              <button type="button" class="sp-button sp-button--primary" [disabled]="saving()" (click)="open(item, 'assign')">Phân công</button>
+            }
+          </div>
+        </article>
+      } @empty { <p class="sp-empty sp-card">Không tìm thấy đề xuất phù hợp.</p> }
+    </div>
+    <sp-staffing-pager [total]="results.total" [size]="results.size" [page]="results.page" (change)="load($event)" />
+  }
+
+  @if (editing(); as edit) {
+    <dialog spModal class="sp-dialog staffing-dialog" aria-labelledby="proposal-title" (dismissed)="!saving() && editing.set(null)">
+      <header><h2 id="proposal-title">{{ edit.action === 'assign' ? 'Phân công' : edit.action === 'reject' ? 'Không lựa chọn' : 'Lịch sử đề xuất' }}</h2></header>
+      <p>{{ edit.proposal.employeeName }} · {{ edit.proposal.roleName }}</p>
+      @if (mutationError()) { <p role="alert">{{ mutationError() }}</p> }
+      @if (edit.action === 'history') {
+        @if (history(); as events) {
+          <ol>
+            @for (event of events; track event.id) {
+              <li>{{ event.recordedAt | date:'dd/MM/yyyy HH:mm' }} · {{ statuses[event.status] }} @if (event.actorId === null) { · Hệ thống } @if (event.reason; as reason) { · {{ event.status === 'CLOSED' ? (closureReasons[reason] || reason) : reason }} }</li>
+            } @empty { <li>Chưa có quyết định được ghi trong lịch sử.</li> }
+          </ol>
+        } @else if (!mutationError()) { <p role="status">Đang tải lịch sử…</p> }
+        <button type="button" class="sp-button" (click)="editing.set(null)">Đóng</button>
+      } @else {
+        <form #decision="ngForm" (ngSubmit)="submit(edit.proposal, edit.action === 'assign')">
+          <fieldset class="sp-form-layout" [disabled]="saving()">
+            @if (edit.action === 'assign') {
+              <label class="sp-form-group">Ngày bắt đầu
+                <input type="date" name="startsOn" [(ngModel)]="draft.startsOn" [min]="edit.proposal.startsOn" [max]="draft.endsOn" required>
+              </label>
+              <label class="sp-form-group">Ngày kết thúc
+                <input type="date" name="endsOn" [(ngModel)]="draft.endsOn" [min]="draft.startsOn" [max]="edit.proposal.endsOn" required>
+              </label>
+              <label class="sp-form-group">Tỷ lệ phân bổ (%)
+                <input type="number" name="allocation" [(ngModel)]="draft.allocation" min="1" max="100" step="1" required>
+              </label>
+              <label class="sp-form-group">Lý do ngoại lệ nếu thiếu kỹ năng
+                <textarea name="assignmentReason" [(ngModel)]="draft.reason" maxlength="600"></textarea>
+              </label>
+            } @else {
+              <label class="sp-form-group">Lý do không lựa chọn
+                <textarea name="reason" [(ngModel)]="reason" maxlength="600" required></textarea>
+              </label>
+            }
+          </fieldset>
+          <footer>
+            <button type="button" class="sp-button" [disabled]="saving()" (click)="editing.set(null)">Đóng</button>
+            <button type="submit" class="sp-button sp-button--primary" [disabled]="saving() || decision.invalid">Xác nhận</button>
+          </footer>
+        </form>
+      }
+    </dialog>
+  }
+</section>

@@ -25,6 +25,19 @@ public final class StaffingModels {
         }
     }
 
+    public enum ProposalStatus { PENDING, UNDER_REVIEW, NOT_SELECTED, ASSIGNED, CLOSED }
+
+    public record Proposal(long id, long projectId, String projectName, long roleId, String roleName, long employeeId,
+                           String employeeName, String username, long managerId, String managerName,
+                           LocalDateTime proposedAt, ProposalStatus status, String closureReason, long version,
+                           Long assignmentId, boolean shortlisted, LocalDate startsOn, LocalDate endsOn) {}
+    public record ProposalDetails(Proposal proposal, BigDecimal score, int peakAllocation) {}
+    public record ProposalEvent(long id, ProposalStatus status, Long actorId, String reason, LocalDateTime recordedAt) {}
+    public record ProposalDecision(@NotNull ProposalStatus status, @NotNull @PositiveOrZero Long version,
+                                   @Size(max = 600) String reason) {}
+    public record ProposalAssignment(@NotNull @PositiveOrZero Long proposalVersion,
+                                     @NotNull @Valid AssignmentInput assignment) {}
+
     public enum AssignmentStatus { ACTIVE, COMPLETED, CANCELLED }
     public enum HistoryAction { ASSIGNED, UPDATED, COMPLETED, CANCELLED }
     public enum PortalRole { HR, MANAGER, EMPLOYEE, ADMIN }
@@ -64,13 +77,32 @@ public final class StaffingModels {
     public record Candidate(CandidateRow employee, Match match, int peakAllocation, List<Experience> experience) {}
     public record Experience(long employeeId, String projectName, String roleName, LocalDate startedOn,
                              LocalDate endedOn, String source) {}
+    public record AssignmentFilters(@Size(max = 150) String employee, @Positive Long assignmentId, @Positive Long projectId,
+                                    @Positive Long departmentId, @Positive Long roleId, AssignmentStatus status,
+                                    LocalDate from, LocalDate to, @Min(1) @Max(100) Integer minAllocation,
+                                    @Min(1) @Max(100) Integer maxAllocation, LocalDate workloadOn,
+                                    @Min(0) @Max(100) Integer minWorkload, @Min(0) @Max(100) Integer maxWorkload) {
+        static final AssignmentFilters EMPTY = new AssignmentFilters(null, null, null, null, null, null, null, null,
+                null, null, null, null, null);
+
+        @AssertTrue(message = "Khoảng lọc không hợp lệ hoặc thiếu ngày tham chiếu mức phân bổ.")
+        public boolean isRangeValid() {
+            return (from == null || to == null || !from.isAfter(to))
+                    && (minAllocation == null || maxAllocation == null || minAllocation <= maxAllocation)
+                    && (minWorkload == null || maxWorkload == null || minWorkload <= maxWorkload)
+                    && ((minWorkload == null && maxWorkload == null) || workloadOn != null);
+        }
+    }
+    public record AssignmentFilterOptions(List<Option> projects, List<Option> departments,
+                                          List<AssignmentRoleOption> roles) {}
+    public record AssignmentRoleOption(long id, long projectId, String name) {}
     public record AssignmentInput(@NotNull LocalDate startsOn, @NotNull LocalDate endsOn,
                                   @Min(1) @Max(100) int allocation, @Size(max = 600) String reason,
                                   @PositiveOrZero Long version) {}
     public record AssignmentDecision(@NotNull AssignmentStatus status, @NotNull @PositiveOrZero Long version,
                                      @PastOrPresent LocalDate actualStart,
                                      @PastOrPresent LocalDate actualEnd, @Size(max = 600) String reason) {}
-    public record Assignment(long id, long roleId, long employeeId, String employeeName, long projectId,
+    public record Assignment(long id, long roleId, long employeeId, String employeeName, boolean employeeActive, long projectId,
                              String projectName, String roleName, LocalDate startsOn, LocalDate endsOn,
                              int allocation, AssignmentStatus status, LocalDate actualStart, LocalDate actualEnd,
                              long assignedBy, LocalDateTime assignedAt, long version) {}

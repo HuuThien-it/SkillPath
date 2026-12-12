@@ -426,3 +426,262 @@ Ngày 12/12/2026, worktree `F:\SkillPath_V3_PROJECT_STAFFING`, nhánh `feature/s
 46 tệp gồm backend Staffing, truy vấn cấp chính thức dùng chung với Skill Matrix, tích hợp Employee Directory/People Search/Project History, Angular Staffing và điều hướng, migration, kiểm thử và tài liệu. Danh sách đường dẫn nằm tại `backups/staffing-qa/changed-files.txt`. Migration 01–23 giữ nguyên. Chi tiết API và route xem [Project Staffing](PROJECT_STAFFING.md) và [tài liệu API](API_DOCUMENTATION.md#project-staffing-v32).
 
 48 ảnh Edge tại `backups/staffing-qa/screenshots/`. Các nhóm gồm dashboard ADMIN và HR, dự án/danh sách, vai trò và yêu cầu, form, ứng viên, phân công và lịch sử HR, ứng viên/phân công Manager, mức phù hợp, phân công và lịch sử Employee. Mỗi nhóm có hậu tố `-1440.png`, `-768.png`, `-360.png`. Ảnh và số liệu QA nằm ngoài phạm vi theo dõi của Git.
+
+
+## SkillPath V3.2.1 — QA ngày 12/12/2026
+
+Nhánh `feature/skillpath-v3-work-notifications`, baseline `067952d343d6c6cd88bcb3741a1145a4c48a8aa0`. Tổng cộng **86 tệp thay đổi** trong worktree. Database chính và localhost hiện hữu không nằm trong môi trường thử. Worktree chưa commit, push hay merge.
+
+### Phạm vi triển khai
+
+- Migration 25 lưu trạng thái, version và lịch sử đề xuất. Migration 26 giữ bảng outbox cũ và bổ sung trạng thái theo kênh. Migration 27 ghi đóng đề xuất cùng giao dịch nguồn khi mất phạm vi. Migration 01–24 giữ nguyên.
+- RabbitMQ 4.3.6 native và Erlang 28.5.0.7. QA dùng node riêng trên loopback 5675. Docker CLI không hiện diện và WSL chưa cài. Dịch vụ RabbitMQ native hiện hữu vẫn chạy.
+- Exchange `skillpath.events`, định tuyến bằng `inapp.<kind>` và `email.<kind>`. Hai queue quorum durable `skillpath.notification.inapp`, `skillpath.notification.email`. Exchange `skillpath.notification.dead` định tuyến về hai DLQ cùng tên hậu tố `.dlq`. Retry nghiệp vụ lưu trong MySQL theo từng kênh.
+- Tính năng và endpoint mới ở [Work Center](WORK_CENTER.md), [Notification Center](NOTIFICATION_CENTER.md), [Staffing Proposals](STAFFING_PROPOSALS.md) và [tài liệu API](API_DOCUMENTATION.md). Routes gồm `/work-center`, `/notifications`, `/staffing/proposals`, `/staffing/my-proposals`, `/assessment-cycles/mine`, tìm kiếm/bộ lọc trên `/staffing/assignments` và danh mục lọc trên `/skill-matrix`.
+- Đối chiếu SRS qua tài liệu truy vết trong worktree. Bản SRS đầy đủ dạng tệp riêng không có trong worktree này.
+
+### Kết quả
+
+| Kiểm tra | Trạng thái | Bằng chứng |
+| --- | --- | --- |
+| Maven verify | PASS | 55 bài kiểm thử thành công, 0 lỗi, 0 bỏ qua. Hồi quy OTP, kiểm thử MySQL QA, NACK, confirm timeout và AMQP live đều chạy. |
+| Angular production build | PASS | Build production Angular 21. |
+| MySQL fresh và nâng cấp | PASS | Fresh 01–27. Upgrade từ 24 có fixture kiểm tra trạng thái ASSIGNED, CLOSED và PENDING. Backfill tạo 0 quyết định giả. |
+| Tìm kiếm và scope | PASS | MySQL 8.0.46 với Q, Quyên, quyen, QUYÊN, Nguyen, Đặng/dang, username, %, _, dấu nháy, trang sau và phối hợp bộ lọc. Manager ngoài scope nhận tập rỗng. |
+| RabbitMQ thật | PASS | Giao thông báo in-app và email qua broker QA, khởi động lại app trên node QA và phục hồi lượt giao đã commit. Mandatory return và message lỗi vào DLQ đã được kiểm chứng trên RabbitMQ thật. NACK và confirm timeout được kiểm thử bằng mô phỏng ở mức publisher. |
+| SMTP capture và HTML preview | PASS | Một MIME gửi cho một lần phân công, có HTML và plain text, dữ liệu tên được escape trong HTML. Thử QA qua localhost. |
+| Notification Center, Work Center và RBAC | PASS | Đếm, đánh dấu một/tất cả, từ chối cập nhật mục của tài khoản khác, giữ task khi đã đọc, phản ánh phân công đã xử lý và thu hồi scope. |
+| Đề xuất cạnh tranh | PASS | Hai HR phân công cùng version nhận 201 và 409. Kiểm tra hồi quy Staffing V3.2 về giữ suất, tải trùng, phạm vi và Project History đều qua. |
+| Browser QA | PASS | Microsoft Edge 158. 72 ảnh ở 1440, 768 và 360 px cho bốn vai trò, có tìm kiếm, lọc, Escape/focus, deep link phân công, chu kỳ Employee và email preview. |
+| Cưỡng bức kill tiến trình ngay giữa publish/ACK | NOT RUN | Kiểm thử MySQL đã xác minh fencing lease và idempotency. Chưa kill tiến trình thật đúng thời điểm. |
+| Gmail nghiệp vụ thật | NOT RUN | Email nghiệp vụ mặc định tắt. Google Login và Gmail OTP PASS theo kiểm thử trước của chủ dự án. Hồi quy hợp đồng OTP tự động chạy trong Maven. |
+| npm audit hiện hành | BLOCKED | Kiểm tra phê duyệt tự động từ chối gửi tên và phiên bản dependency đến npm Registry khi chưa có chấp thuận riêng. Frontend lockfile giữ theo baseline. |
+| SLA và tải production | NOT RUN | Số đo dưới đây là mẫu QA cục bộ. |
+
+### Mẫu thời gian QA
+
+- Hai yêu cầu quyết định song song kết thúc trong **113 ms** ở lần chạy có SMTP capture.
+- Từ lúc gửi yêu cầu phân công đến khi polling phát hiện in-app khoảng **1.803 ms**. Phát hiện email capture khoảng **2.062 ms**.
+- Bài dừng broker QA quan sát lỗi kết nối sau **1.522 ms** và lượt giao hoàn thành sau **14.326 ms** kể từ lúc lệnh khởi động broker hoàn tất.
+- Mẫu hồi quy Candidate API tuần tự 8 lần từ **18 ms** đến **43 ms**.
+- Test trực tiếp xác minh tách người nhận thông báo, phạm vi Manager, quyền API ADMIN, xử lý ký tự tìm kiếm dạng literal và HTML escape. Chế độ mới không gửi business email mặc định.
+
+Ảnh Edge và preview HTML nằm trong `backend/target/work-v321-evidence/`. Tệp capture QA ở `backend/target/work-qa-email.eml`. Thư mục build đã được Git bỏ qua.
+
+### Tệp thay đổi
+
+```text
+.env.example
+README.md
+backend/pom.xml
+backend/src/main/java/com/skilldevelopment/SkillDevelopmentApplication.java
+backend/src/main/java/com/skilldevelopment/admin/AdminActivityRecorder.java
+backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java
+backend/src/main/java/com/skilldevelopment/assessment/AssessmentController.java
+backend/src/main/java/com/skilldevelopment/assessment/AssessmentCycles.java
+backend/src/main/java/com/skilldevelopment/assessment/AssessmentReminders.java
+backend/src/main/java/com/skilldevelopment/department/DepartmentController.java
+backend/src/main/java/com/skilldevelopment/matrix/MatrixController.java
+backend/src/main/java/com/skilldevelopment/matrix/MatrixModels.java
+backend/src/main/java/com/skilldevelopment/matrix/MatrixRepository.java
+backend/src/main/java/com/skilldevelopment/matrix/MatrixService.java
+backend/src/main/java/com/skilldevelopment/notification/ChannelDeliveries.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationCenterController.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationConsumers.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationDelivery.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationOutbox.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationPublisher.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationRecipients.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationWorker.java
+backend/src/main/java/com/skilldevelopment/notification/RabbitNotificationTopology.java
+backend/src/main/java/com/skilldevelopment/notification/WorkCenterController.java
+backend/src/main/java/com/skilldevelopment/notification/WorkflowEmail.java
+backend/src/main/java/com/skilldevelopment/profile/SkillUpdateRequestRepository.java
+backend/src/main/java/com/skilldevelopment/staffing/EmployeeSearch.java
+backend/src/main/java/com/skilldevelopment/staffing/ProjectService.java
+backend/src/main/java/com/skilldevelopment/staffing/ProposalRepository.java
+backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java
+backend/src/main/java/com/skilldevelopment/staffing/StaffingModels.java
+backend/src/main/java/com/skilldevelopment/staffing/StaffingRepository.java
+backend/src/main/java/com/skilldevelopment/staffing/StaffingService.java
+backend/src/main/resources/application.properties
+backend/src/test/java/com/skilldevelopment/notification/ChannelDeliveryMySqlTest.java
+backend/src/test/java/com/skilldevelopment/notification/CycleReminderDeliveryTest.java
+backend/src/test/java/com/skilldevelopment/notification/NotificationPublisherTest.java
+backend/src/test/java/com/skilldevelopment/notification/RabbitTransportQaTest.java
+backend/src/test/java/com/skilldevelopment/staffing/AssignmentSearchMySqlTest.java
+db/25_staffing_proposal_workflow.sql
+db/26_notification_channels.sql
+db/27_staffing_proposal_scope.sql
+docs/API_DOCUMENTATION.md
+docs/DESIGN_SYSTEM.md
+docs/EMAIL_TEMPLATES.md
+docs/NOTIFICATION_CENTER.md
+docs/PROJECT_STAFFING.md
+docs/RABBITMQ_MESSAGING.md
+docs/SKILL_MATRIX.md
+docs/SRS_TRACEABILITY.md
+docs/STAFFING_PROPOSALS.md
+docs/TEST_REPORT.md
+docs/V3_FOUNDATION.md
+docs/WORK_CENTER.md
+frontend/public/icons/outline.svg
+frontend/src/app/app.routes.ts
+frontend/src/app/features/approvals/approvals.component.html
+frontend/src/app/features/approvals/approvals.component.ts
+frontend/src/app/features/assessment/assessment-cycles.component.ts
+frontend/src/app/features/assessment/my-assessment-cycles.component.ts
+frontend/src/app/features/my-skills/my-skills.component.html
+frontend/src/app/features/my-skills/my-skills.component.ts
+frontend/src/app/features/skill-matrix/matrix-api.service.ts
+frontend/src/app/features/skill-matrix/matrix-page.component.html
+frontend/src/app/features/skill-matrix/matrix-page.component.ts
+frontend/src/app/features/staffing/staffing-api.service.ts
+frontend/src/app/features/staffing/staffing-assignments.component.ts
+frontend/src/app/features/staffing/staffing-candidates.component.html
+frontend/src/app/features/staffing/staffing-dashboard.component.ts
+frontend/src/app/features/staffing/staffing-proposals.component.html
+frontend/src/app/features/staffing/staffing-proposals.component.ts
+frontend/src/app/features/staffing/staffing.css
+frontend/src/app/features/staffing/staffing.models.ts
+frontend/src/app/layout/app-shell.component.css
+frontend/src/app/layout/app-shell.component.html
+frontend/src/app/layout/app-shell.component.ts
+frontend/src/app/layout/navigation-groups.ts
+frontend/src/app/shared/metric.component.ts
+frontend/src/app/shared/notification-bell.component.css
+frontend/src/app/shared/notification-bell.component.ts
+frontend/src/app/shared/notification-center.component.ts
+frontend/src/app/shared/notifications.service.ts
+frontend/src/app/shared/work-center.component.ts
+scripts/test-rabbit-recovery-qa.ps1
+scripts/test-work-notification-browser-qa.mjs
+scripts/test-work-notification-qa.mjs
+```
+
+
+## ADMIN Onboarding và Search UX — 13/12/2026
+
+Worktree `F:/SkillPath_V3_WORK_NOTIFICATIONS`, nhánh `feature/skillpath-v3-work-notifications`, baseline `067952d`. Đợt bổ sung thay đổi 32 tệp trên implementation V3.2.1 hiện tại. Không thêm migration.
+
+| Kiểm tra | Trạng thái | Kết quả |
+| --- | --- | --- |
+| Maven verify | PASS | 55 test, 0 lỗi, 0 bỏ qua. Có MySQL và RabbitMQ QA. |
+| Angular production build | PASS | Build thành công. |
+| Combobox và phân trang MySQL | PASS | Q, Tân/Tan/TÂN, username chứa tanvlog, Quyên/quyen, hai Employee trùng tên, ký tự wildcard được xem là literal. Fixture 21 dòng có 20 mục trang đầu và 1 mục riêng ở trang hai. |
+| Phân công Manager và Work Center | PASS | Hàng đợi chỉ đếm một lần khi Employee thiếu cả phòng và Manager. Hồ sơ mới nằm trong hàng đợi. Phân công hợp lệ đưa mục ra khỏi hàng đợi. Khóa Manager làm mục xuất hiện và mở khóa khôi phục hiệu lực khi còn cùng phòng. |
+| Quyền, snapshot, scope và migration 27 | PASS | Manager nhận 403 khi gọi picker ADMIN. Snapshot cũ trả 409. Đổi Manager và chuyển Employee sang phòng khác đóng các đề xuất PENDING tương ứng. Chuyển về phòng cũ giữ lịch sử CLOSED. |
+| Thông báo | PASS | Employee, Manager cũ và Manager mới nhận thông báo in-app qua RabbitMQ QA. Gửi lại cùng Manager không sinh thêm thông báo. |
+| Edge 1440, 768 và 360 px | PASS | Kiểm tra kết quả trùng tên và hành vi không tự chọn, mũi tên, Enter, Escape và focus, click ngoài, xóa lựa chọn, tìm trên Work Center, deep link sau tạo, xác nhận xếp phòng, trạng thái thiếu Manager và picker trong Quản lý phòng ban. |
+| Email thật | NOT RUN | Cờ email nghiệp vụ tắt trên backend QA. |
+
+MySQL dùng schema QA `skillpath_v321_search_qa_20261212`. Angular QA chạy trên `127.0.0.1:14211`, backend trên `127.0.0.1:18091`, broker riêng trên 5675. Tài khoản kiểm thử có username gắn mã fixture. Hồ sơ Nguyễn Duy Tân và cơ sở dữ liệu chính không tham gia kiểm thử. 15 ảnh lưu trong `backend/target/admin-onboarding-evidence/`. Chưa commit, push hoặc merge.
+
+### Tệp thay đổi trong đợt này
+
+```text
+README.md
+docs/ADMIN_ONBOARDING.md
+docs/API_DOCUMENTATION.md
+docs/DESIGN_SYSTEM.md
+docs/NOTIFICATION_CENTER.md
+docs/SRS_TRACEABILITY.md
+docs/TEST_REPORT.md
+docs/WORK_CENTER.md
+backend/src/main/java/com/skilldevelopment/admin/AdminActivityRecorder.java
+backend/src/main/java/com/skilldevelopment/admin/AdminDirectory.java
+backend/src/main/java/com/skilldevelopment/approval/ApprovalModels.java
+backend/src/main/java/com/skilldevelopment/approval/ManagerAssignmentController.java
+backend/src/main/java/com/skilldevelopment/notification/ChannelDeliveries.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationCenterController.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationOutbox.java
+backend/src/main/java/com/skilldevelopment/notification/NotificationRecipients.java
+backend/src/main/java/com/skilldevelopment/notification/WorkCenterController.java
+frontend/src/app/core/services/approval.service.ts
+frontend/src/app/features/users/admin-api.service.ts
+frontend/src/app/features/users/department-management.component.html
+frontend/src/app/features/users/department-management.component.ts
+frontend/src/app/features/users/manager-assignment.component.html
+frontend/src/app/features/users/manager-assignment.component.ts
+frontend/src/app/features/users/user-management.component.html
+frontend/src/app/features/users/user-management.component.ts
+frontend/src/app/shared/notifications.service.ts
+frontend/src/app/shared/searchable-combobox.component.css
+frontend/src/app/shared/searchable-combobox.component.html
+frontend/src/app/shared/searchable-combobox.component.ts
+frontend/src/app/shared/work-center.component.ts
+scripts/test-admin-onboarding-browser-qa.mjs
+scripts/test-admin-onboarding-qa.mjs
+```
+
+## Audit toàn hệ thống — 13/12/2026
+
+Maven verify 55/55. Angular production build thành công. API E2E 10/10 suite sau khi tách fixture cần schema sạch. Business lifecycle, SMTP capture và RabbitMQ live đều qua. RabbitMQ QA phục hồi delivery sau 13.002 ms kể từ khi bật lại. Edge có 204/204 lượt kiểm tra ở 1440/768/360, kèm 192 ảnh. ADMIN Onboarding API và Edge tương tác qua ở ba viewport, thêm 15 ảnh. Đọc [báo cáo audit](FULL_SYSTEM_AUDIT.md) để xem khoảng trống coverage và tiêu chí release.
+
+### Chạy lại trên QA cô lập
+
+Đặt `SKILLPATH_QA_ADMIN_PASSWORD` qua biến môi trường và tạo `qa_admin` QA. Dùng API loopback 18092 với schema riêng có 01–28, RabbitMQ QA 5675 với vhost riêng, SMTP capture loopback 11025. Tạo API QA 18093 và 18094 trên hai schema sạch cùng migration và không có dữ liệu người dùng ngoài admin QA cho hai suite phụ thuộc catalogue mặc định.
+
+```powershell
+mvn.cmd -f backend/pom.xml verify
+npm.cmd --prefix frontend run build -- --configuration production
+node.exe scripts/run-system-api-regression-qa.mjs test-roadmap-qa.mjs test-competency-mvp-qa.mjs test-evidence-qa.mjs test-hr-v2-qa.mjs test-manager-v2-qa.mjs test-project-staffing-qa.mjs test-skill-matrix-qa.mjs test-srs-completion-qa.mjs
+$env:SKILLPATH_FULL_AUDIT_QA_PORT = '18093'
+node.exe scripts/run-system-api-regression-qa.mjs test-employee-v2-qa.mjs
+$env:SKILLPATH_FULL_AUDIT_QA_PORT = '18094'
+node.exe scripts/run-system-api-regression-qa.mjs test-position-framework-qa.mjs
+node.exe scripts/test-full-system-lifecycle-qa.mjs
+node.exe scripts/test-full-system-browser-qa.mjs
+node.exe scripts/benchmark-full-system-qa.mjs
+node.exe scripts/generate-system-inventory.mjs --write
+```
+
+Maven bật phần tích hợp bằng `SKILLPATH_SEARCH_QA_SCHEMA`, `SKILLPATH_MESSAGING_QA_SCHEMA` và `SKILLPATH_RABBIT_LOOPBACK_QA=true`. Edge dùng Playwright Core từ `SKILLPATH_QA_PLAYWRIGHT` hoặc `backend/target/browser-tools/node_modules/playwright-core`. Benchmark đọc fixture từ lifecycle. Để tái tạo số đo cùng quy mô, seed 1.000 account tổng hợp QA có ít nhất một kỹ năng đã xác nhận trước benchmark.
+
+Dùng `scripts/test-work-notification-qa.mjs` với `SKILLPATH_WORK_QA_ORIGIN=http://127.0.0.1:18092`, `SKILLPATH_QA_ADMIN_USERNAME=qa_admin` và đường dẫn kết quả `SKILLPATH_WORK_QA_FIXTURE` / `SKILLPATH_WORK_QA_EMAIL` nằm trong `backend/target/full-system-audit`. Dùng fixture đầu ra đó với `scripts/test-rabbit-recovery-qa.ps1` và các tham số `-QaSchema skillpath_full_audit_qa_20261213 -QaPort 18092`, cùng đường dẫn `-RabbitCtl` và `-Mysql`. Script restart node QA đã được giới hạn tên. Chạy recovery riêng với các suite khác sử dụng broker này.
+
+Để chạy onboarding trên cùng schema, đặt `SKILLPATH_ONBOARDING_QA_API=http://127.0.0.1:18092/api` và chạy `node.exe scripts/test-admin-onboarding-qa.mjs`. Sau đó phục vụ Angular ở cổng `14213` với proxy API 18092, đặt `SKILLPATH_ONBOARDING_QA_WEB=http://127.0.0.1:14213` và chạy `node.exe scripts/test-admin-onboarding-browser-qa.mjs`.
+
+Evidence được Git ignore trong `backend/target/full-system-audit`. Ảnh Edge ở thư mục con `edge` và `admin-onboarding-evidence`. Kết quả SQL đối chiếu Dashboard và Work Center ở `data-reconciliation.json`. Xem [danh sách tệp thực tế](FULL_SYSTEM_AUDIT_FILES.md).
+
+## Release stabilization V3.2.1 — 13/12/2026
+
+Xem [checkpoint release](V3_2_1_RELEASE_REVIEW.md) để đối chiếu số test, backlog, migration 28 nguyên văn và UAT rút gọn. Dùng API QA 18095, schema `skillpath_release_qa_20261213`, vhost `skillpath_release_qa`, SMTP capture 11026 và Angular production browser harness 14215. Cấu hình `SKILLPATH_QA_ADMIN_PASSWORD` từ biến môi trường trước khi chạy.
+
+```powershell
+$env:SKILLPATH_FULL_AUDIT_QA_API = 'http://127.0.0.1:18095/api'
+node.exe scripts/test-release-stabilization-qa.mjs
+$env:SKILLPATH_FULL_AUDIT_QA_PORT = '18095'
+node.exe scripts/run-system-api-regression-qa.mjs test-srs-completion-qa.mjs test-project-staffing-qa.mjs
+node.exe scripts/test-full-system-browser-qa.mjs --release
+& scripts/test-migration-28-release-qa.ps1 -Mysql 'C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe'
+```
+
+Kết quả cuối gồm **57/57 Maven**, Angular production, API release và hai suite replay, 8 ca MySQL trigger và rollback, 15/15 Edge, RabbitMQ live và SMTP capture. Luồng Gmail thật và process-kill đúng ranh giới publish/ACK chưa chạy. Npm Registry audit bị chặn.
+
+SMTP capture chạy cùng `scripts/test-work-notification-qa.mjs`, `SKILLPATH_WORK_QA_ORIGIN=http://127.0.0.1:18095`, `SKILLPATH_QA_SMTP_PORT=11026` và địa chỉ synthetic khớp allowlist của app. Fixture dùng email có unique trong schema. Khi chạy lại trên cùng schema, dùng địa chỉ synthetic mới đã cấu hình tương ứng hoặc schema QA mới. Evidence ở `backend/target/release-qa`.
+
+## PR #17 — targeted source review
+
+Checkpoint `6ed5ad592b7aff0b38b5a0c865f906e7318125d9`. Schema MySQL `skillpath_pr17_qa_20261213`, broker QA loopback 5675 và vhost `skillpath_pr17_qa`. Chỉ dùng tài khoản tổng hợp. [Findings và thay đổi nguồn](V3_2_1_RELEASE_REVIEW.md#pr-17--targeted-source-review).
+
+| Kiểm tra | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| REV-01 trước sửa | PASS tái hiện | API trả 409 khi HR giảm allocation của assignment ACTIVE. Edge 1440 vẫn hiển thị “Sửa phân bổ” với max 100%. |
+| REV-01 API/MySQL | PASS | Cho giảm tỷ lệ và thu hẹp ngày, trả 409 cho tăng tỷ lệ, mở rộng một đầu ngày, tạo mới khi khóa và version cũ. Hoàn thành và hủy chạy khi khóa. Sửa mở rộng hợp lệ sau mở khóa. Race gồm khóa tài khoản và hai sửa cùng version chỉ có một sửa thành công. MySQL đối chiếu số dòng UPDATED và version. |
+| REV-01 Edge production | PASS 3/3 | 1440, 768, 360 px. Nút HR, mô tả gắn với input, giới hạn ngày và tỷ lệ, mở dialog bằng Enter, submit bị khóa ở giá trị vượt giới hạn. Lưu giảm tỷ lệ thành công ở 1440. |
+| REV-02 RabbitMQ/MySQL | PASS | Đề xuất đã NOT_SELECTED trước lúc giao bị SKIPPED / INELIGIBLE_RECIPIENT ở INAPP và EMAIL. Đề xuất UNDER_REVIEW nhận INAPP và vẫn xuất hiện trong lịch sử sau khi HR xử lý. Thông báo kết quả Staffing, tạo assignment và xác nhận kỹ năng đều đến đúng người nhận QA. |
+| Legacy email | PASS | Ca JUnit giữ MANAGER_APPROVED đến sau khi HR xác nhận. Worker chuyển SKIPPED và SMTP mock không nhận lời gọi. |
+| Maven verify | PASS 58/58 | 0 fail, 0 error, 0 skip, có test tích hợp MySQL và RabbitMQ loopback. |
+| Angular production build | PASS | Initial bundle 378,74 kB. |
+| Gmail thật | NOT RUN | Hai kênh chạy trong QA. Fixture email không có người nhận SMTP đủ điều kiện. |
+
+Chạy API QA tại 18097 với messaging bật và tạm tắt hai kênh in-app/email. Đặt `SKILLPATH_FULL_AUDIT_QA_API=http://127.0.0.1:18097/api`, `SKILLPATH_PR17_MYSQL` trỏ đến MySQL client, cùng thông tin đăng nhập QA qua biến môi trường. Chạy pha chuẩn bị trước, rồi mở instance dùng cùng schema/vhost và bật hai kênh để consumer nhận message đã giữ. Pha giao hoàn tất proposal đối chứng sau khi kiểm tra notification.
+
+```text
+node scripts/test-pr17-targeted-qa.mjs
+node scripts/test-pr17-targeted-qa.mjs --delivery
+node scripts/test-full-system-browser-qa.mjs --pr17
+```
+
+Evidence lưu ở `backend/target/pr17-qa`, gồm JSON browser trước/sau, ảnh và trạng thái delivery ngoài Git. Migration 01–28 giữ nguyên.

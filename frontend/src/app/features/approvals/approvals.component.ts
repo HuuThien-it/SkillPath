@@ -4,6 +4,7 @@ import { EvidenceComponent } from '../evidence/evidence.component';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApprovalRequest } from '../../core/models/approval.model';
 import { ApprovalService, ReviewEntry } from '../../core/services/approval.service';
@@ -22,6 +23,7 @@ import { SkillTaxonomyComponent } from '../skills/skill-taxonomy.component';
 })
 export class ApprovalsComponent implements OnInit {
   private readonly api = inject(ApprovalService);
+  private readonly route = inject(ActivatedRoute);
   readonly auth = inject(AuthService);
   private readonly hrApi = inject(HrApi);
   private readonly skillService = inject(SkillService);
@@ -43,6 +45,7 @@ export class ApprovalsComponent implements OnInit {
   status: string | null = this.isManager ? 'PENDING_MANAGER' : 'APPROVED_MANAGER';
   skillId: number | null = null;
   departmentId: number | null = null;
+  readonly focusId = signal<number | null>(null);
   private appliedFilters = hrParams({status: this.status});
   readonly pending = signal<ApprovalRequest[]>([]);
   readonly loading = signal(false);
@@ -59,7 +62,14 @@ export class ApprovalsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadFilters();
-    this.reload();
+    const id = Number(this.route.snapshot.queryParamMap.get('requestId'));
+    if (Number.isSafeInteger(id) && id > 0) {
+      this.focusId.set(id);
+      this.status = null;
+      this.applyFilters();
+    } else {
+      this.reload();
+    }
   }
 
   loadFilters(): void {
@@ -77,9 +87,15 @@ export class ApprovalsComponent implements OnInit {
     });
   }
 
+  clearFocus(): void {
+    this.focusId.set(null);
+    this.status = this.isManager ? 'PENDING_MANAGER' : 'APPROVED_MANAGER';
+    this.applyFilters();
+  }
+
   applyFilters(): void {
     this.appliedFilters = hrParams({
-      status: this.status, departmentId: this.departmentId, skillId: this.skillId, employee: this.employee.trim()
+      requestId: this.focusId(), status: this.status, departmentId: this.departmentId, skillId: this.skillId, employee: this.employee.trim()
     });
     this.reload(0);
   }

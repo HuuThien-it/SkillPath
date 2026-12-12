@@ -7,6 +7,10 @@ import { ConfirmedSkill, CreateMySkillRequest, MySkillRequest } from '../models/
 export class MySkillService {
   private readonly http = inject(HttpClient);
 
+  reviewReadiness() {
+    return this.http.get<{managerAssigned: boolean}>('/api/my/skill-review-readiness');
+  }
+
   getConfirmedSkills(): Observable<ConfirmedSkill[]> {
     return this.http.get<ConfirmedSkill[]>('/api/my/skills');
   }

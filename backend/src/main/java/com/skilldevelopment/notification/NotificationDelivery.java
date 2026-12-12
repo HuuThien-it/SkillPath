@@ -22,7 +22,7 @@ class NotificationDelivery {
     public Job claim() {
         var job = db.sql("""
                 SELECT id, kind, subject_id, attempts FROM notification_outbox
-                WHERE status='PENDING' AND available_at <= CURRENT_TIMESTAMP(6)
+                WHERE transport='LEGACY' AND status='PENDING' AND available_at <= CURRENT_TIMESTAMP(6)
                 ORDER BY available_at, id LIMIT 1 FOR UPDATE SKIP LOCKED
                 """).query((rs, row) -> new Job(rs.getLong("id"),
                 NotificationOutbox.Kind.valueOf(rs.getString("kind")), rs.getLong("subject_id"),
@@ -43,6 +43,7 @@ class NotificationDelivery {
                 JOIN user_profiles p ON p.user_id=u.id
                 WHERE n.id=:id AND n.attempts=:attempt AND n.status='PROCESSING'
                   AND n.lease_until > CURRENT_TIMESTAMP(6) AND NULLIF(TRIM(p.email), '') IS NOT NULL
+                  AND LEFT(LOWER(u.username),7)<>'spdemo_'
                   AND NOT EXISTS (SELECT 1 FROM user_profiles other WHERE other.user_id<>p.user_id
                       AND LOWER(TRIM(other.email))=LOWER(TRIM(p.email)))
                   AND (n.kind <> 'CYCLE_REMINDER' OR EXISTS (
@@ -56,6 +57,8 @@ class NotificationDelivery {
                       LEFT JOIN employee_skills es ON es.employee_id=n.employee_id AND es.skill_id=r.skill_id
                       WHERE p2.id=n.subject_id AND p2.active GROUP BY p2.id
                       HAVING 100 * SUM(CASE WHEN es.level>=r.required_level THEN 1 ELSE 0 END)>=:threshold * COUNT(*)))
+                  AND
+                """ + NotificationRecipients.actionableSkillRequest() + """
                   AND (:role <> 'MANAGER' OR EXISTS (
                       SELECT 1 FROM manager_employee_scope a WHERE a.manager_id=u.id AND a.employee_id=n.employee_id))
                 """).param("role", job.kind().role).param("id", job.id()).param("attempt", job.attempt())
@@ -66,12 +69,18 @@ class NotificationDelivery {
 
     @Transactional
     public void finish(Job job, String status, String error, int delaySeconds) {
+        finish(job, status, error, delaySeconds, false);
+    }
+
+    private void finish(Job job, String status, String error, int delaySeconds, boolean expired) {
         int rows = db.sql("""
                 UPDATE notification_outbox SET status=:status, lease_until=NULL,
                     available_at=TIMESTAMPADD(SECOND, :delay, CURRENT_TIMESTAMP(6)),
                     processed_at=CASE WHEN :status='PENDING' THEN NULL ELSE CURRENT_TIMESTAMP(6) END
                 WHERE id=:id AND status='PROCESSING' AND attempts=:attempt
-                """).param("status", status).param("delay", delaySeconds)
+                  AND ((:expired AND lease_until<=CURRENT_TIMESTAMP(6))
+                       OR (NOT :expired AND lease_until>CURRENT_TIMESTAMP(6)))
+                """).param("status", status).param("delay", delaySeconds).param("expired", expired)
                 .param("id", job.id()).param("attempt", job.attempt()).update();
         if (rows == 1 && error != null) recordError(job, error);
     }
@@ -80,10 +89,10 @@ class NotificationDelivery {
     public void expireLeases() {
         List<Job> expired = db.sql("""
                 SELECT id, attempts FROM notification_outbox
-                WHERE status='PROCESSING' AND lease_until <= CURRENT_TIMESTAMP(6)
+                WHERE transport='LEGACY' AND status='PROCESSING' AND lease_until <= CURRENT_TIMESTAMP(6)
                 ORDER BY lease_until LIMIT 50 FOR UPDATE SKIP LOCKED
                 """).query((rs, row) -> new Job(rs.getLong("id"), null, 0, rs.getInt("attempts"))).list();
-        for (Job job : expired) finish(job, "UNKNOWN", "LEASE_EXPIRED", 0);
+        for (Job job : expired) finish(job, "UNKNOWN", "LEASE_EXPIRED", 0, true);
     }
 
     private void recordError(Job job, String error) {

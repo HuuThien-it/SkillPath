@@ -9,11 +9,19 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 class StaffingRepository {
-    private static final String ASSIGNMENTS = """
-            SELECT a.*,e.full_name AS employee_name,r.project_id,p.name AS project_name,r.name AS role_name,h.started_on AS actual_start
+    private static final String ASSIGNMENT_SOURCE = """
             FROM staffing_assignments a JOIN user_accounts e ON e.id=a.employee_id
             JOIN staffing_roles r ON r.id=a.role_id JOIN staffing_projects p ON p.id=r.project_id
-            LEFT JOIN staffing_project_history h ON h.assignment_id=a.id
+            """;
+    private static final String ASSIGNMENTS = """
+            SELECT a.*,e.full_name AS employee_name,e.active AS employee_active,r.project_id,p.name AS project_name,r.name AS role_name,h.started_on AS actual_start
+            """ + ASSIGNMENT_SOURCE + " LEFT JOIN staffing_project_history h ON h.assignment_id=a.id ";
+    private static final String ASSIGNMENT_SCOPE = """
+            (:portal='HR' OR
+             (:portal='EMPLOYEE' AND a.employee_id=:actor) OR
+             (:portal='MANAGER' AND EXISTS (
+                SELECT 1 FROM manager_employee_scope s
+                WHERE s.employee_id=a.employee_id AND s.manager_id=:actor)))
             """;
     private static final String ACTIVE_PROJECTS = """
             WITH role_totals AS (
@@ -52,25 +60,74 @@ class StaffingRepository {
                 .param("except", except).query(Workload.Allocation.class).list();
     }
 
-    Page<Assignment> assignments(Actor actor, Long project, Paging paging) {
-        String where = """
-                WHERE (:project IS NULL OR r.project_id=:project)
-                    AND (:portal='HR' OR
-                         (:portal='EMPLOYEE' AND a.employee_id=:actor) OR
-                         (:portal='MANAGER' AND EXISTS (
-                            SELECT 1 FROM manager_employee_scope s
-                            WHERE s.employee_id=a.employee_id AND s.manager_id=:actor)))
+    Page<Assignment> assignments(Actor actor, Long project, Paging paging, AssignmentFilters filters) {
+        String where = " WHERE " + ASSIGNMENT_SCOPE + """
+                AND (:project IS NULL OR r.project_id=:project)
+                AND (:filterProject IS NULL OR r.project_id=:filterProject)
+                AND (:assignmentId IS NULL OR a.id=:assignmentId)
+                AND (:department IS NULL OR e.department_id=:department)
+                AND (:role IS NULL OR a.role_id=:role)
+                AND (:status IS NULL OR a.status=:status)
+                AND (:fromDate IS NULL OR a.ends_on>=:fromDate)
+                AND (:toDate IS NULL OR a.starts_on<=:toDate)
+                AND (:minAllocation IS NULL OR a.allocation>=:minAllocation)
+                AND (:maxAllocation IS NULL OR a.allocation<=:maxAllocation)
+                AND (:employee IS NULL
+                    OR REPLACE(LOWER(e.full_name) COLLATE utf8mb4_bin, 'đ', 'd')
+                        COLLATE utf8mb4_0900_ai_ci LIKE :employee ESCAPE '!'
+                    OR REPLACE(LOWER(e.username) COLLATE utf8mb4_bin, 'đ', 'd')
+                        COLLATE utf8mb4_0900_ai_ci LIKE :employee ESCAPE '!')
                 """;
-        var rows = pageAssignments(actor, project, ASSIGNMENTS + where + " ORDER BY a.id DESC LIMIT :size OFFSET :offset")
+        String workload = "";
+        if (filters.minWorkload() != null || filters.maxWorkload() != null) {
+            workload = """
+                     LEFT JOIN (
+                        SELECT employee_id,SUM(allocation) AS total FROM staffing_assignments
+                        WHERE status='ACTIVE' AND starts_on<=:workloadOn AND ends_on>=:workloadOn
+                        GROUP BY employee_id
+                     ) w ON w.employee_id=a.employee_id
+                    """;
+            where += """
+                    AND (:minWorkload IS NULL OR COALESCE(w.total,0)>=:minWorkload)
+                    AND (:maxWorkload IS NULL OR COALESCE(w.total,0)<=:maxWorkload)
+                    """;
+        }
+        var rows = pageAssignments(actor, project, filters,
+                ASSIGNMENTS + workload + where + " ORDER BY a.id DESC LIMIT :size OFFSET :offset")
                 .param("size", paging.limit()).param("offset", paging.offset()).query(Assignment.class).list();
-        long total = pageAssignments(actor, project,
-                "SELECT COUNT(*) FROM staffing_assignments a JOIN staffing_roles r ON r.id=a.role_id " + where)
+        long total = pageAssignments(actor, project, filters, "SELECT COUNT(*) " + ASSIGNMENT_SOURCE + workload + where)
                 .query(Long.class).single();
         return paging.of(rows, total);
     }
 
-    private JdbcClient.StatementSpec pageAssignments(Actor actor, Long project, String sql) {
-        return db.sql(sql).param("actor", actor.id()).param("portal", actor.role().name()).param("project", project);
+    AssignmentFilterOptions assignmentFilterOptions(Actor actor) {
+        String scoped = ASSIGNMENT_SOURCE + " WHERE " + ASSIGNMENT_SCOPE;
+        var projects = scoped(actor, "SELECT DISTINCT p.id,p.name " + scoped + " ORDER BY p.name,p.id")
+                .query(Option.class).list();
+        var departments = scoped(actor, "SELECT DISTINCT d.id,d.name " + ASSIGNMENT_SOURCE
+                + " JOIN departments d ON d.id=e.department_id WHERE " + ASSIGNMENT_SCOPE + " ORDER BY d.name,d.id")
+                .query(Option.class).list();
+        var roles = scoped(actor, "SELECT DISTINCT r.id,r.project_id,r.name " + scoped + " ORDER BY r.name,r.id")
+                .query(AssignmentRoleOption.class).list();
+        return new AssignmentFilterOptions(projects, departments, roles);
+    }
+
+    private JdbcClient.StatementSpec scoped(Actor actor, String sql) {
+        return db.sql(sql).param("actor", actor.id()).param("portal", actor.role().name());
+    }
+
+    private JdbcClient.StatementSpec pageAssignments(Actor actor, Long project, AssignmentFilters filters, String sql) {
+        var statement = scoped(actor, sql).param("project", project).param("filterProject", filters.projectId())
+                .param("assignmentId", filters.assignmentId()).param("department", filters.departmentId()).param("role", filters.roleId())
+                .param("status", filters.status() == null ? null : filters.status().name())
+                .param("fromDate", filters.from()).param("toDate", filters.to())
+                .param("minAllocation", filters.minAllocation()).param("maxAllocation", filters.maxAllocation())
+                .param("employee", EmployeeSearch.pattern(filters.employee()));
+        if (filters.minWorkload() != null || filters.maxWorkload() != null) {
+            statement.param("workloadOn", filters.workloadOn()).param("minWorkload", filters.minWorkload())
+                    .param("maxWorkload", filters.maxWorkload());
+        }
+        return statement;
     }
 
     Page<AssignmentEvent> history(long project, Paging paging) {

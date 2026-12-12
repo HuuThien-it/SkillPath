@@ -27,6 +27,11 @@ public class MatrixService {
     MatrixService(MatrixRepository repository) { this.repository = repository; }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Options options(String username, String role) {
+        return repository.options(scope(username, role, new Filter(null, null, null, null, null, null, null, null, null)));
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Object matrix(String username, String role, Filter filter, int page, int size, int skillPage,
                          boolean positionRows) {
         MatrixRepository.Scope scope = scope(username, role, filter);

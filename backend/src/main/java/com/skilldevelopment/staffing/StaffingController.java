@@ -71,6 +71,48 @@ public class StaffingController {
         staffing.propose(token, role, employee);
     }
 
+    @GetMapping("/proposals")
+    @PreAuthorize(HR)
+    public Page<ProposalDetails> proposals(@AuthenticationPrincipal Jwt token,
+                                           @RequestParam(defaultValue = "") @Size(max = 150) String search,
+                                           @RequestParam(required = false) ProposalStatus status,
+                                           @RequestParam(required = false) @Positive Long proposalId,
+                                           @Valid @ModelAttribute Paging paging) {
+        return staffing.proposals(token, search, status, proposalId, paging);
+    }
+
+    @GetMapping("/my-proposals")
+    @PreAuthorize("hasRole('MANAGER')")
+    public Page<ProposalDetails> myProposals(@AuthenticationPrincipal Jwt token,
+                                             @RequestParam(defaultValue = "") @Size(max = 150) String search,
+                                             @RequestParam(required = false) ProposalStatus status,
+                                           @RequestParam(required = false) @Positive Long proposalId,
+                                             @Valid @ModelAttribute Paging paging) {
+        return staffing.proposals(token, search, status, proposalId, paging);
+    }
+
+    @GetMapping("/proposals/{id}/history")
+    @PreAuthorize(TEAM)
+    public java.util.List<ProposalEvent> proposalHistory(@AuthenticationPrincipal Jwt token,
+                                                         @PathVariable @Positive long id) {
+        return staffing.proposalHistory(token, id);
+    }
+
+    @PutMapping("/proposals/{id}/decision")
+    @PreAuthorize(HR)
+    public Proposal decideProposal(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long id,
+                                    @Valid @RequestBody ProposalDecision input) {
+        return staffing.decideProposal(token, id, input);
+    }
+
+    @PostMapping("/proposals/{id}/assignment")
+    @PreAuthorize(HR)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Assignment assignProposal(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long id,
+                                      @Valid @RequestBody ProposalAssignment input) {
+        return staffing.assignProposal(token, id, input);
+    }
+
     @PostMapping("/roles/{role}/assignments/{employee}")
     @PreAuthorize(HR)
     @ResponseStatus(HttpStatus.CREATED)
@@ -102,14 +144,22 @@ public class StaffingController {
 
     @GetMapping("/assignments")
     @PreAuthorize(TEAM)
-    public Page<Assignment> teamAssignments(@AuthenticationPrincipal Jwt token, @Valid @ModelAttribute Paging paging) {
-        return staffing.assignments(token, null, paging);
+    public Page<Assignment> teamAssignments(@AuthenticationPrincipal Jwt token, @Valid @ModelAttribute Paging paging,
+                                            @Valid @ModelAttribute AssignmentFilters filters) {
+        return staffing.assignments(token, null, paging, filters);
+    }
+
+    @GetMapping("/assignments/filter-options")
+    @PreAuthorize(TEAM)
+    public AssignmentFilterOptions assignmentFilterOptions(@AuthenticationPrincipal Jwt token) {
+        return staffing.assignmentFilterOptions(token);
     }
 
     @GetMapping("/me")
     @PreAuthorize(EMPLOYEE)
-    public Page<Assignment> myAssignments(@AuthenticationPrincipal Jwt token, @Valid @ModelAttribute Paging paging) {
-        return staffing.assignments(token, null, paging);
+    public Page<Assignment> myAssignments(@AuthenticationPrincipal Jwt token, @Valid @ModelAttribute Paging paging,
+                                          @Valid @ModelAttribute AssignmentFilters filters) {
+        return staffing.assignments(token, null, paging, filters);
     }
 
     @GetMapping("/projects/{id}/history")

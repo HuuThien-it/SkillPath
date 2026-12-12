@@ -52,7 +52,7 @@ export class ApprovalService {
     return this.http.get<ManagerAssignment[]>('/api/manager-assignments');
   }
 
-  assignManager(employeeId: number, managerId: number): Observable<ManagerAssignment> {
-    return this.http.put<ManagerAssignment>(`/api/manager-assignments/${employeeId}`, { managerId });
+  assignManager(employeeId: number, managerId: number, snapshot?: {departmentId: number | null; assignedAt: string | null}): Observable<ManagerAssignment> {
+    return this.http.put<ManagerAssignment>(`/api/manager-assignments/${employeeId}`, { managerId, snapshot });
   }
 }

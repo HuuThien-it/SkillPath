@@ -13,6 +13,10 @@
   <div *ngIf="success()" class="my-message my-success" role="status">{{ success() }}</div>
   <div *ngIf="loading()" class="my-message">Đang tải hồ sơ...</div>
 
+  @if (managerAssigned() === false) {
+    <p class="my-message" role="status">Bạn chưa có Manager đủ điều kiện xét duyệt. Bạn vẫn có thể gửi đề xuất.
+      Các đề xuất ở bước này đang chờ người quản lý tiếp nhận. Hãy liên hệ quản trị viên để hoàn tất phân công quản lý.</p>
+  }
   <p><a routerLink="/evidence">Quản lý chứng chỉ và minh chứng</a></p>
   <div class="my-grid">
     <section class="my-card">
@@ -59,6 +63,9 @@
   <section class="my-card my-history">
     <h2>Lịch sử đề xuất của tôi</h2>
     <div *ngIf="!requests().length && !loading()" class="my-empty">Bạn chưa gửi đề xuất nào.</div>
+    @if (historyId) {
+      <p>Đề xuất #{{ historyId }} <button type="button" class="sp-button" (click)="historyId = 0">Xem tất cả</button></p>
+    }
     <label>Tìm đề xuất theo kỹ năng <input type="search" [(ngModel)]="historyQuery"></label>
     <label>Trạng thái <select [(ngModel)]="historyStatus">
       <option value="">Tất cả</option>

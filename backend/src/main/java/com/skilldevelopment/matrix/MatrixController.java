@@ -34,6 +34,11 @@ public class MatrixController {
                 service.matrix(jwt.getSubject(), jwt.getClaimAsString("role"), filter, page, size, skillPage, positionRows));
     }
 
+    @GetMapping("/filter-options")
+    public MatrixModels.Options options(@AuthenticationPrincipal Jwt jwt) {
+        return service.options(jwt.getSubject(), jwt.getClaimAsString("role"));
+    }
+
     @GetMapping("/export.csv")
     public ResponseEntity<String> export(@AuthenticationPrincipal Jwt jwt, @Valid @ModelAttribute Filter filter) {
         return ResponseEntity.ok().contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))

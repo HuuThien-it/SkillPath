@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { Skill } from '../../core/models/skill.model';
 import { ConfirmedSkill, MySkillRequest, SkillRequestStatus } from '../../core/models/my-skill.model';
 import { SkillService } from '../../core/services/skill.service';
@@ -27,6 +27,7 @@ export class MySkillsComponent implements OnInit {
   readonly skills = signal<Skill[]>([]);
   readonly confirmed = signal<ConfirmedSkill[]>([]);
   readonly requests = signal<MySkillRequest[]>([]);
+  readonly managerAssigned = signal<boolean | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
@@ -36,7 +37,9 @@ export class MySkillsComponent implements OnInit {
   confirmedQuery = '';
   category = '';
   historyQuery = '';
-  historyStatus = inject(ActivatedRoute).snapshot.queryParamMap.get('status') ?? '';
+  private readonly route = inject(ActivatedRoute);
+  historyStatus = this.route.snapshot.queryParamMap.get('status') ?? '';
+  historyId = Number(this.route.snapshot.queryParamMap.get('requestId')) || 0;
   skillId: number | null = null;
 
   confirmedMatches(): ConfirmedSkill[] {
@@ -47,7 +50,8 @@ export class MySkillsComponent implements OnInit {
 
   historyMatches(): MySkillRequest[] {
     const query = this.historyQuery.trim().toLocaleLowerCase('vi');
-    return this.requests().filter(request => (!this.historyStatus || request.status === this.historyStatus)
+    return this.requests().filter(request => (!this.historyId || request.id === this.historyId)
+      && (!this.historyStatus || request.status === this.historyStatus)
       && (request.skillName + ' ' + request.skillCode).toLocaleLowerCase('vi').includes(query));
   }
 
@@ -68,12 +72,14 @@ export class MySkillsComponent implements OnInit {
     forkJoin({
       skills: this.skillsApi.getSkills(),
       confirmed: this.mySkillApi.getConfirmedSkills(),
-      requests: this.mySkillApi.getRequests()
+      requests: this.mySkillApi.getRequests(),
+      readiness: this.mySkillApi.reviewReadiness().pipe(catchError(() => of(null)))
     }).subscribe({
       next: data => {
         this.skills.set(data.skills);
         this.confirmed.set(data.confirmed);
         this.requests.set(data.requests);
+        this.managerAssigned.set(data.readiness?.managerAssigned ?? null);
         this.loading.set(false);
       },
       error: () => {

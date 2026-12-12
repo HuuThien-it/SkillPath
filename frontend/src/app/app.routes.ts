@@ -39,6 +39,16 @@ export const routes: Routes = [
       .then(m => m.AppShellComponent),
     children: [
       {
+        path: 'work-center',
+        title: 'Trung tâm công việc | SkillPath',
+        loadComponent: () => import('./shared/work-center.component').then(m => m.WorkCenterComponent)
+      },
+      {
+        path: 'notifications',
+        title: 'Thông báo | SkillPath',
+        loadComponent: () => import('./shared/notification-center.component').then(m => m.NotificationCenterComponent)
+      },
+      {
         path: 'staffing/projects',
         title: 'Dự án nội bộ | SkillPath',
         canActivate: [staffingGuard('HR', 'MANAGER', 'EMPLOYEE')],
@@ -52,9 +62,21 @@ export const routes: Routes = [
       },
       {
         path: 'staffing/dashboard',
-        title: 'Tổng quan staffing | SkillPath',
+        title: 'Tổng quan phân bổ nhân sự | SkillPath',
         canActivate: [staffingGuard('ADMIN', 'HR')],
         loadComponent: () => import('./features/staffing/staffing-dashboard.component').then(m => m.StaffingDashboardComponent)
+      },
+      {
+        path: 'staffing/proposals',
+        title: 'Đề xuất nhân sự | SkillPath',
+        canActivate: [staffingGuard('HR')],
+        loadComponent: () => import('./features/staffing/staffing-proposals.component').then(m => m.StaffingProposalsComponent)
+      },
+      {
+        path: 'staffing/my-proposals',
+        title: 'Đề xuất của tôi | SkillPath',
+        canActivate: [staffingGuard('MANAGER')],
+        loadComponent: () => import('./features/staffing/staffing-proposals.component').then(m => m.StaffingProposalsComponent)
       },
       {
         path: 'staffing/assignments',
@@ -186,6 +208,12 @@ export const routes: Routes = [
         title: 'Tìm kiếm nhân sự | SkillPath',
         canActivate: [approvalGuard],
         loadComponent: () => import('./features/people-search/people-search.component').then(m => m.PeopleSearchComponent)
+      },
+      {
+        path: 'assessment-cycles/mine',
+        title: 'Chu kỳ đánh giá của tôi | SkillPath',
+        canActivate: [employeeGuard],
+        loadComponent: () => import('./features/assessment/my-assessment-cycles.component').then(m => m.MyAssessmentCyclesComponent)
       },
       {
         path: 'assessment-cycles',

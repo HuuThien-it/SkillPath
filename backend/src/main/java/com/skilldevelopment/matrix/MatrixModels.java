@@ -31,6 +31,7 @@ public final class MatrixModels {
         boolean explicitSkills() { return !skill.isEmpty() || !skillIds.isEmpty() || category != null; }
     }
 
+    public record Options(List<String> departments, List<String> positions) { }
     public record Employee(long id, String name, String department, String position) { }
     public record Level(long employeeId, long skillId, int level) { }
     public record Skill(long id, String code, String name, long confirmed, long met) { }

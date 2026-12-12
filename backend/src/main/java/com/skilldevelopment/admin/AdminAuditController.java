@@ -1,5 +1,7 @@
 package com.skilldevelopment.admin;
 
+import com.skilldevelopment.people.PersonSearch;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,8 +41,7 @@ public class AdminAuditController {
             LEFT JOIN departments department ON e.target_type = 'DEPARTMENT' AND department.id = e.target_id
             WHERE (:action = '' OR e.action = :action) AND (:targetType = '' OR e.target_type = :targetType)
               AND e.changed_at >= :first AND e.changed_at <= :last
-              AND (:q = '' OR LOCATE(:q, LOWER(actor.username)) > 0 OR LOCATE(:q, LOWER(actor.full_name)) > 0
-                   OR LOCATE(:q, LOWER(account.username)) > 0 OR LOCATE(:q, LOWER(account.full_name)) > 0
+              AND (""" + PersonSearch.forAlias("actor") + " OR " + PersonSearch.forAlias("account") + """
                    OR LOCATE(:q, LOWER(department.code)) > 0 OR LOCATE(:q, LOWER(department.name)) > 0
                    OR e.target_id = :targetId)
             """;
@@ -77,12 +78,12 @@ public class AdminAuditController {
                 "targetType", targetType == null ? "" : targetType.name(), "q", term, "targetId", targetId,
                 "first", first.atStartOfDay(), "last", last.atTime(23, 59, 59, 999_999_000));
 
-        long total = db.sql("SELECT COUNT(*) " + FILTERED_EVENTS).params(params).query(Long.class).single();
+        long total = db.sql("SELECT COUNT(*) " + FILTERED_EVENTS).params(params).param("person", PersonSearch.pattern(q)).query(Long.class).single();
         var rows = db.sql("""
                 SELECT e.*, actor.username AS actor_name, COALESCE(account.username, department.code) AS target_name
                 """ + FILTERED_EVENTS + """
                 ORDER BY e.changed_at DESC, e.source DESC, e.event_id DESC LIMIT :size OFFSET :offset
-                """).params(params).param("size", size).param("offset", (long) page * size)
+                """).params(params).param("person", PersonSearch.pattern(q)).param("size", size).param("offset", (long) page * size)
                 .query((row, index) -> new Entry(row.getString("source") + ":" + row.getLong("event_id"),
                         Action.valueOf(row.getString("action")), row.getLong("actor_id"), row.getString("actor_name"),
                         TargetType.valueOf(row.getString("target_type")), row.getLong("target_id"),

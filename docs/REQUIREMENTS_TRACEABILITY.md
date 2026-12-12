@@ -97,3 +97,18 @@ Xem `TEST_REPORT.md` để đối chiếu từng bước xác minh và `SRS_TRAC
 | C-01/02 | IMPLEMENTED | Phạm vi nghiệp vụ giai đoạn đầu và nền tảng web theo SRS. |
 | C-06 · BR-07 | PARTIAL | Chu kỳ thủ công theo phòng ban và nhắc hạn. Quy tắc tự tạo và tiêu chí hoàn tất đầy đủ cần chốt. |
 | C-08 | DEFERRED NFR | Chưa nghiệm thu độ trễ dưới tải cho People Search, Dashboard và Skill Gap. |
+
+
+## Đối chiếu Full System Audit
+
+| Yêu cầu | Trạng thái | Bằng chứng và điều kiện |
+| --- | --- | --- |
+| FR-05/07, UC-03/05 | IMPLEMENTED | Đề xuất chờ có thể chuyển giao. Scope đọc/ghi dùng quan hệ hiện hành. |
+| FR-09, UC-17, C-09 | PARTIAL | Migration 28 ghi lịch sử đóng proposal mới. Chưa xác nhận retention hai năm và toàn bộ audit trước/sau. |
+| FR-13, UC-10 | IMPLEMENTED | Giữ tỷ lệ yêu cầu đạt và ngưỡng 70% trước làm tròn. |
+| FR-14, UC-11 | PARTIAL | Tìm tên/username phía máy chủ trên các màn hình đã chuẩn hóa. Xét duyệt và tài khoản vẫn cần đối chiếu tìm kiếm không dấu nhất quán. |
+| FR-16, NFR-05 | PARTIAL | RabbitMQ và SMTP capture trong QA. Gmail nghiệp vụ và SLA vận hành cần nghiệm thu. |
+| Assessment | CONFLICTING | Quy tắc hiện tại dùng ít nhất một đánh giá. Cần xác định tiêu chí hoàn thành trước khi mở rộng. |
+| NFR-01/03 | PARTIAL | RBAC, schema QA và benchmark local có bằng chứng. Cần kiểm thử hạ tầng thật. |
+
+Xem [báo cáo kiểm thử](TEST_REPORT.md) và [phân loại khoảng trống](FULL_SYSTEM_AUDIT.md).

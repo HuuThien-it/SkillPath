@@ -28,9 +28,16 @@ public class AssessmentController {
 
     @GetMapping
     public List<Cycle> list(@AuthenticationPrincipal Jwt jwt,
+                           @RequestParam(required=false) @Positive Long cycleId,
                            @RequestParam(defaultValue="0") @Min(0) @Max(1000000) int page,
                            @RequestParam(defaultValue="20") @Min(1) @Max(50) int size) {
-        return cycles.list(manager(jwt), page, size);
+        return cycles.list(manager(jwt), cycleId, page, size);
+    }
+
+    @GetMapping("/mine")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public List<MyCycle> me(@AuthenticationPrincipal Jwt jwt, @RequestParam(required=false) @Positive Long cycleId) {
+        return cycles.mine(jwt.getSubject(), cycleId);
     }
 
     @GetMapping("/{id}/members")

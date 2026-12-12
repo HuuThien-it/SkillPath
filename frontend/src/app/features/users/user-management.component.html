@@ -7,6 +7,13 @@
   @if (notice()) { <p class="admin-success" role="status">{{ notice() }}</p> }
   @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
 
+  @if (createdEmployee(); as employee) {
+    <section class="sp-card" aria-label="Bước tiếp theo cho nhân viên mới">
+      <p><strong>{{ employee.fullName }}</strong> · Chưa hoàn tất phân công quản lý</p>
+      <a class="sp-button sp-button--primary" routerLink="/admin/manager-assignments"
+        [queryParams]="{employeeId: employee.id}">Tiếp tục xếp phòng và phân công</a>
+    </section>
+  }
   @if (creating()) {
     <form class="admin-editor" #createForm="ngForm" (ngSubmit)="createForm.valid && create()">
       <h2>Tài khoản mới</h2>

@@ -1,5 +1,7 @@
 package com.skilldevelopment.dashboard;
 
+import com.skilldevelopment.people.PersonSearch;
+
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
@@ -40,7 +42,8 @@ public class ManagerReportsController {
                 LEFT JOIN departments d ON d.id=e.department_id
                 LEFT JOIN employee_current_positions cp ON cp.employee_id=e.id
                 LEFT JOIN job_positions p ON p.id=cp.position_id
-                WHERE m.username=:manager AND (:q='' OR LOCATE(:q,e.full_name)>0)
+                WHERE m.username=:manager AND
+            """ + PersonSearch.PREDICATE + """
                   AND (:positionId IS NULL OR p.id=:positionId OR EXISTS (
                       SELECT 1 FROM career_roadmaps r WHERE r.employee_id=e.id AND r.position_id=:positionId
                   ))
@@ -188,6 +191,6 @@ public class ManagerReportsController {
     }
 
     private JdbcClient.StatementSpec bind(String sql, Jwt jwt, String q, Long positionId) {
-        return db.sql(sql).param("manager", jwt.getSubject()).param("q", q.strip()).param("positionId", positionId);
+        return db.sql(sql).param("manager", jwt.getSubject()).param("person", PersonSearch.pattern(q)).param("positionId", positionId);
     }
 }

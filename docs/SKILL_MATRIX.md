@@ -37,3 +37,6 @@ CSV có BOM UTF-8, header tiếng Việt, ngắt dòng CRLF và escape trường
 ## Điểm tích hợp
 
 Project Staffing V3.2 có thể dùng cùng tập ứng viên còn hiệu lực và truy xuất cấp chính thức theo lô, sau đó kết hợp với lịch sử dự án và tín hiệu khả dụng của module mới. Talent Analytics V3.5 có thể dùng các tử số và mẫu số hiện hành làm chỉ số đọc và xác định riêng quy tắc lưu snapshot khi có yêu cầu.
+
+
+V3.2.1 bổ sung gợi ý phòng ban và vị trí từ `GET /api/skill-matrix/filter-options` theo phạm vi đang có. KPI rủi ro trình bày trạng thái dài bằng cỡ chữ nội dung.

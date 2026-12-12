@@ -1,15 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { afterNextRender, Component, ElementRef, HostListener, Injector, OnDestroy, ViewChild, ViewEncapsulation, inject, signal } from '@angular/core';
+import { afterNextRender, Component, ElementRef, HostListener, Injector, OnDestroy, ViewChild, ViewEncapsulation, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
+import { NotificationBellComponent } from '../shared/notification-bell.component';
 import { IconComponent } from '../shared/icon.component';
+import { NAVIGATION_GROUPS } from './navigation-groups';
 import { ConfirmDialogComponent, ConfirmDialogService } from '../shared/confirm-dialog.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ConfirmDialogComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ConfirmDialogComponent, NotificationBellComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css',
   // Reuse existing dashboard/skills stylesheet during the routing migration.
@@ -23,6 +25,45 @@ export class AppShellComponent implements OnDestroy {
   readonly navigationOpen = signal(false);
   readonly pageTitle = signal(this.titleFor(this.router.url));
   private readonly navigationSubscription: Subscription;
+  private readonly groupState = signal<Record<string, boolean>>({});
+  readonly navigationGroups = computed(() => {
+    const role = this.auth.user()?.role;
+    return NAVIGATION_GROUPS.map(group => ({...group,
+      links: group.links.filter(link => role && link.roles.includes(role))
+    })).filter(group => group.links.length);
+  });
+
+  expanded(groupId: string): boolean {
+    return this.groupState()[groupId] ?? (groupId === 'overview' || groupId === 'work');
+  }
+
+  toggleGroup(groupId: string): void {
+    this.groupState.update(state => ({...state, [groupId]: !this.expanded(groupId)}));
+    this.saveGroups();
+  }
+
+  private restoreGroups(): void {
+    try {
+      const stored = localStorage.getItem(this.groupStorageKey());
+      if (stored) this.groupState.set(JSON.parse(stored));
+    } catch { /* Navigation is still available when storage is disabled. */ }
+  }
+
+  private saveGroups(): void {
+    try { localStorage.setItem(this.groupStorageKey(), JSON.stringify(this.groupState())); }
+    catch { /* Navigation state is optional. */ }
+  }
+
+  private groupStorageKey(): string {
+    return 'skillpath.navigation.' + this.auth.user()?.username;
+  }
+
+  private openCurrentGroup(url: string): void {
+    const path = url.split(/[?#]/, 1)[0];
+    const group = this.navigationGroups().find(candidate =>
+      candidate.links.some(link => path === link.path || path.startsWith(link.path + '/')));
+    if (group) this.groupState.update(state => ({...state, [group.id]: true}));
+  }
 
   @ViewChild('accountDetails') private accountDetails?: ElementRef<HTMLDetailsElement>;
   @ViewChild('accountTrigger') private accountTrigger?: ElementRef<HTMLElement>;
@@ -82,10 +123,13 @@ export class AppShellComponent implements OnDestroy {
 
 
   constructor() {
+    this.restoreGroups();
+    this.openCurrentGroup(this.router.url);
     this.navigationSubscription = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd)
     ).subscribe(event => {
       this.pageTitle.set(this.titleFor(event.urlAfterRedirects));
+      this.openCurrentGroup(event.urlAfterRedirects);
       this.closeAccountMenu();
       this.closeNavigation('content');
       if (this.confirmations.active()) this.confirmations.finish(false);
@@ -115,9 +159,14 @@ export class AppShellComponent implements OnDestroy {
     if (path.startsWith('/manager/reports')) return 'Báo cáo năng lực nhân viên';
     if (path.startsWith('/hr/employees')) return 'Hồ sơ nhân viên';
     if (path.startsWith('/hr/training')) return 'Nhu cầu đào tạo';
+    if (path.startsWith('/assessment-cycles/mine')) return 'Chu kỳ đánh giá của tôi';
     if (path.startsWith('/assessment-cycles')) return 'Chu kỳ đánh giá';
+    if (path.startsWith('/work-center')) return 'Trung tâm công việc';
+    if (path.startsWith('/notifications')) return 'Thông báo';
     if (path.startsWith('/staffing/projects')) return 'Dự án nội bộ';
-    if (path.startsWith('/staffing/dashboard')) return 'Tổng quan staffing';
+    if (path.startsWith('/staffing/dashboard')) return 'Tổng quan phân bổ nhân sự';
+    if (path.startsWith('/staffing/proposals')) return 'Đề xuất nhân sự';
+    if (path.startsWith('/staffing/my-proposals')) return 'Đề xuất của tôi';
     if (path.startsWith('/staffing/assignments')) return 'Phân công nhân sự';
     if (path.startsWith('/staffing/me')) return 'Phân công của tôi';
     if (path.startsWith('/skill-matrix')) return 'Ma trận kỹ năng';

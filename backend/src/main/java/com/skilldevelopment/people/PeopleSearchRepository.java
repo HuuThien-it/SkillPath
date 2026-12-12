@@ -20,7 +20,8 @@ public class PeopleSearchRepository {
               AND (:role='HR' OR (:role='MANAGER' AND EXISTS (
                   SELECT 1 FROM manager_employee_scope a JOIN user_accounts m ON m.id=a.manager_id
                   WHERE a.employee_id=e.id AND m.username=:username)))
-              AND (:name='' OR LOCATE(:name,e.full_name)>0)
+              AND
+              """ + PersonSearch.PREDICATE + """
               AND (:department='' OR LOCATE(:department,d.name)>0)
               AND (:position='' OR LOCATE(:position,p.name)>0)
               AND (:skill IS NULL OR (s.id IS NOT NULL AND es.level>=:level))
@@ -72,7 +73,7 @@ public class PeopleSearchRepository {
                 ON DUPLICATE KEY UPDATE employee_name=:name,department=:department,job_position=:position,
                     skill_id=:skill,min_level=:level,certificate=:certificate,project=:project,
                     technology=:technology,project_skill_id=:projectSkill
-                """), criteria).param("username", username).param("label", label).update();
+                """), criteria).param("username", username).param("label", label).param("name", criteria.name()).update();
     }
 
     List<Saved> saved(String username, int page) {
@@ -96,7 +97,7 @@ public class PeopleSearchRepository {
     }
 
     private JdbcClient.StatementSpec bind(JdbcClient.StatementSpec sql, Criteria c) {
-        return sql.param("name", c.name()).param("department", c.department()).param("position", c.position())
+        return sql.param("person", PersonSearch.pattern(c.name())).param("department", c.department()).param("position", c.position())
                 .param("skill", c.skillId()).param("level", c.minLevel()).param("certificate", c.certificate())
                 .param("project", c.project()).param("technology", c.technology()).param("projectSkill", c.projectSkillId());
     }
