@@ -60,6 +60,37 @@
 }
 :where(.sp-card, .hr-card, .roadmap-card) > :where(h2, h3):first-child { margin-block-start: 0; }
 
+.sp-disclosure { margin-block: .35rem; }
+.sp-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-block-size: 2.25rem;
+  padding-inline: .4rem;
+  border-radius: .5rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  color: var(--sp-link);
+}
+.sp-disclosure > summary::-webkit-details-marker { display: none; }
+.sp-disclosure > summary::before {
+  content: '';
+  inline-size: .4rem;
+  block-size: .4rem;
+  flex: none;
+  border-block-end: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+.sp-disclosure[open] > summary::before { transform: rotate(45deg); }
+.sp-disclosure > summary:hover { background: var(--sp-primary-soft); }
+.sp-disclosure > summary:focus-visible {
+  outline: 2px solid var(--sp-primary);
+  outline-offset: 2px;
+}
+.sp-disclosure > ol { margin-block: .4rem; padding-inline-start: 1.5rem; }
+
 .shell .content :where(
   input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="image"]),
   select, textarea

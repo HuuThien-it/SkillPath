@@ -7,7 +7,7 @@
     </div>
     <button class="my-refresh" type="button" [disabled]="loading()" (click)="reload()">Tải lại</button>
   </header>
-  <section class="sp-card" aria-label="Hướng dẫn cấp độ"><app-skill-taxonomy /></section>
+  <app-skill-taxonomy />
 
   <div *ngIf="error()" class="my-message my-error" role="alert">{{ error() }}</div>
   <div *ngIf="success()" class="my-message my-success" role="status">{{ success() }}</div>
@@ -72,7 +72,7 @@
         <thead role="rowgroup"><tr role="row"><th>Kỹ năng</th><th>Tự đánh giá</th><th>Manager đánh giá</th><th>Cấp HR xác nhận</th><th>Trạng thái / Nhận xét</th><th>Thời gian</th></tr></thead>
         <tbody role="rowgroup">
           <tr role="row" *ngFor="let request of historyMatches()">
-            <td role="cell" data-label="Kỹ năng"><div>{{ request.skillName }}<details><summary>Minh chứng của đề xuất</summary><app-evidence [skillId]="request.skillId" [requestId]="request.id" [editable]="request.status === 'PENDING_MANAGER' || needsEvidence(request.status)" /></details></div></td>
+            <td role="cell" data-label="Kỹ năng"><div>{{ request.skillName }}<details class="sp-disclosure"><summary>Minh chứng của đề xuất</summary><app-evidence [skillId]="request.skillId" [requestId]="request.id" [editable]="request.status === 'PENDING_MANAGER' || needsEvidence(request.status)" /></details></div></td>
             <td role="cell" data-label="Tự đánh giá"><span>{{ request.selfLevel }}/5</span></td>
             <td role="cell" data-label="Manager đánh giá"><span>{{ request.managerLevel == null ? '—' : request.managerLevel + '/5' }}</span></td>
             <td role="cell" data-label="Cấp HR xác nhận"><span>{{ request.confirmedLevel == null ? '—' : request.confirmedLevel + '/5' }}</span></td>
@@ -86,7 +86,7 @@
               <small *ngIf="request.managerComment" class="my-review-note">Manager: {{ request.managerComment }}</small>
               <small *ngIf="request.hrComment" class="my-review-note">HR: {{ request.hrComment }}</small>
               @if (request.history?.length) {
-                <details><summary>Lịch sử xét duyệt</summary>
+                <details class="sp-disclosure"><summary>Lịch sử xét duyệt</summary>
                   <ol>
                     @for (entry of request.history; track entry.id) {
                       <li>{{ entry.decision === 'RESUBMITTED' ? 'Nhân viên' : entry.stage }} · {{ decisionLabel(entry.decision) }}

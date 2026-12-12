@@ -1,5 +1,5 @@
 <div class="page-heading"><h1>Danh mục kỹ năng</h1><p>Quản lý danh mục kỹ năng phục vụ đánh giá và phát triển năng lực.</p></div>
-<section class="sp-card" aria-label="Phân loại và cấp độ"><app-skill-taxonomy [editable]="auth.user()?.role === 'HR'" /></section>
+<app-skill-taxonomy [editable]="auth.user()?.role === 'HR'" />
 <section id="skills" class="table-panel">
         <div class="panel-title-row">
           <div><h2>Thư viện kỹ năng</h2><p>Thêm, chỉnh sửa, tra cứu danh mục kỹ năng phục vụ hồ sơ năng lực.</p></div>

@@ -328,3 +328,73 @@ Checkpoint b1566d7 trên nhánh feature/skillpath-srs-completion. Lệnh mục t
 | SMTP lỗi tạm thời trong chu kỳ đang mở | Outbox giữ PENDING, có lịch thử lại và lưu SMTP_ERROR |
 
 Surefire ghi bằng chứng vào backend/target/surefire-reports/com.skilldevelopment.notification.CycleReminderDeliveryTest.txt. git diff --check PASS. Browser QA được bỏ qua vì frontend nằm ngoài phạm vi thay đổi. Quy tắc tính hoàn thành tạm thời vẫn dựa trên ít nhất một đánh giá kỹ năng hợp lệ do Manager ghi trong chu kỳ.
+
+
+## Skill Matrix V3.1 — 11/12/2026
+
+Worktree `F:/SkillPath_V3_SKILL_MATRIX`, branch `feature/skillpath-v3-skill-matrix`, baseline `1ec8eea`, working tree sạch lúc bắt đầu. Dữ liệu QA nằm trong `backups/matrix-qa/` được Git bỏ qua. API loopback cổng 38131, MySQL 8.0.46 loopback cổng 44331. Môi trường Windows, Intel Core i5-12450H (12 luồng), RAM khoảng 8 GiB, JDK 25.0.4 chạy build Java target 21, Node 24.21.0. Áp dụng đủ migration 01–23 vào instance QA. Module đọc schema hiện hành.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Maven verify | PASS. 45 test, 0 lỗi, 0 bỏ qua. |
+| Angular production build | PASS. Initial bundle 371.64 kB, dưới ngưỡng cảnh báo 500 kB và giới hạn lỗi 1 MB. Lazy chunk Skill Matrix 22.47 kB. |
+| MySQL integration, RBAC và IDOR | PASS. ADMIN chỉ nhận tổng hợp. HR xem phạm vi doanh nghiệp. Manager giới hạn theo view phân công. Employee bị chặn API doanh nghiệp và dùng API hồ sơ cá nhân. Hồ sơ Manager ngoài phạm vi trả 404. Kiểm tra khóa tài khoản, đổi phòng, phân công lại và đọc đồng thời khi đổi phân công. |
+| Giá trị và công thức | PASS. Ngưỡng 1–5, bằng và dưới ngưỡng, trạng thái chưa xác nhận, cấp chính thức sau HR duyệt, đề xuất đang chờ hai cấp, không có người/kỹ năng, mẫu số toàn bộ filter, xếp hạng thiếu hụt, khung vị trí, không có vị trí và khóa học phù hợp. |
+| Phân trang và CSV | PASS. Tie-breaker theo ID, lọc kết hợp, drill-down đạt/chưa đạt, summary giữ nguyên qua trang, giới hạn phạm vi CSV. Unit test kiểm tra quote, dấu phẩy, xuống dòng và tiền tố công thức. |
+| Regression SRS Completion | PASS. Evidence và các bước xét duyệt, kiểm tra đồng thời, FR-13, People Search, scope CSV, chu kỳ và taxonomy. Script hồi quy chạy bản sao trong thư mục QA với cổng đã đổi. |
+| Regression Skill Gap và Roadmap | PASS. Giữ trạng thái chính thức, gợi ý và phạm vi, snapshot, idempotency, cập nhật tiến độ đồng thời và lịch sử. Fixture được đặt tên riêng. Assertion vị trí ngừng hoạt động kiểm tra đúng ID fixture để dùng chung instance QA. |
+| Google Login và Gmail SMTP/OTP thật | SKIP trong lượt này. PASS theo kiểm thử thực tế trước đây của chủ dự án. |
+| Email thông báo nghiệp vụ | SKIP trong lượt này. Baseline đã qua SMTP giả lập. Gửi thật chưa nghiệm thu. Worker tắt trong QA V3.1. |
+
+### Kế hoạch truy vấn
+
+Bộ dữ liệu tổng hợp gồm 1.000 nhân viên, 100 kỹ năng, 45.455 cặp xác nhận và 9.000 cặp yêu cầu vị trí. EXPLAIN ANALYZE của câu lệnh coverage cuối ghi 314 ms ở nút ngoài cùng. Kế hoạch dùng `uq_employee_skill` để đọc trung bình 45,5 cấp xác nhận mỗi người rồi tổng hợp theo kỹ năng. So sánh xen kẽ hai lượt trên truy vấn coverage tương đương ghi 891–992 ms với JOIN mặc định và 308–315 ms với thứ tự join theo tập bản ghi chính thức. Truy vấn tổng hợp vị trí đo 76,6 ms, trang 25 nhân viên đo 6,58 ms trên lượt EXPLAIN riêng. Kế hoạch vị trí dùng khóa chính yêu cầu vị trí và index duy nhất Employee–Skill. Bảng trang có sắp xếp tên và ID. Kết quả đo chỉ mô tả môi trường QA và câu truy vấn được đo.
+
+
+Mười request HR tuần tự sau hai lượt làm nóng trên trang 25 × 30 đo 415, 415, 367, 426, 440, 418, 401, 410, 429 và 398 ms, tính đến lúc đọc xong JSON. Median 415 ms. PASS đối chiếu summary giữa trang đầu, trang cuối, kích thước 25/100 và trang cột. PASS xuất đúng 100.000 ô với 1.000 dòng Employee, trả 422 khi vượt giới hạn.
+
+### Edge và bằng chứng
+
+PASS với ADMIN, HR, MANAGER và EMPLOYEE ở 1440, 768, 360 px. Kiểm tra trên bản build production qua Edge headless. Bao gồm biểu tượng sidebar, KPI từ API, bộ lọc, cuộn ngang trong vùng bảng, sticky header, focus bàn phím, drill-down, mở hồ sơ và khôi phục bộ lọc, tải CSV, trạng thái rỗng và lỗi API mô phỏng. Ma trận cá nhân dùng Skill Gap theo vị trí hiện tại. Tám ảnh desktop và mobile trong `backups/matrix-qa/screenshots/` với tiền tố `admin`, `hr`, `manager`, `employee`. Kế hoạch chi tiết trong `backups/matrix-qa/explain-coverage-final.log`, `explain-position.log` và `explain-page.log`.
+
+### Tệp thay đổi và bàn giao
+
+- Backend `matrix/` gồm `MatrixController.java`, `MatrixService.java`, `MatrixRepository.java`, `MatrixModels.java`, `MatrixCalculation.java` và `MatrixCsv.java`. Kiểm thử gồm `MatrixCalculationTest.java`.
+- Angular `features/skill-matrix/` gồm `matrix.models.ts`, `matrix-api.service.ts`, `matrix-grid.component.ts`, `matrix-page.component.ts`, `matrix-page.component.html` và `personal-matrix.component.ts`.
+- Angular tích hợp qua `app.routes.ts`, `layout/app-shell.component.html`, `layout/app-shell.component.ts`, `positions.component.ts`, `positions.component.html` và `public/icons/outline.svg`.
+- QA gồm `scripts/test-skill-matrix-qa.mjs` và `scripts/test-skill-matrix-browser-qa.mjs`.
+- Tài liệu gồm `API_DOCUMENTATION.md`, `TEST_REPORT.md`, `DESIGN_SYSTEM.md`, `V3_FOUNDATION.md` và `SKILL_MATRIX.md`.
+
+Sẵn sàng review trên worktree. Baseline và nhánh giữ nguyên. Tệp QA, ảnh và EXPLAIN dùng dữ liệu giả và nằm ngoài Git. Kiểm tra `git diff --check`, khoảng trắng của các tệp mới và scan mẫu credential trên tất cả tệp thay đổi.
+
+
+## Skill Matrix V3.1 — nghiệm thu giao diện ngày 12/12/2026
+
+Nhánh `feature/skillpath-v3-skill-matrix`, baseline `1ec8eea`. Kiểm tra trên bản production qua Edge với API và MySQL QA tách riêng. Ảnh trước dùng bản build trước khi sửa và dữ liệu QA tái hiện finding thực tế do chủ dự án ghi nhận. QA bảo toàn backend và migration 01–23. Smoke test chỉ tập trung vào các phần giao diện và dữ liệu seed vừa thay đổi.
+
+### Kết quả xử lý
+
+- Windows PowerShell 5.1 dùng ASCII mặc định cho pipe tới chương trình native. Từ tệp SQL UTF-8, cùng chuỗi `Cấp 1` vào MySQL dưới dạng `C?p 1` (hex `433F702031`). MySQL dùng `utf8mb4_unicode_ci` cho bảng taxonomy, JDBC dùng UTF-8, Spring trả JSON và Angular hiển thị nội dung nhận được. Migration 23 đặt mô tả seed bằng chuỗi rỗng. Đây là nguồn của thông báo trống trên cả năm cấp ở bản trước.
+- Script sửa seed chạy tùy chọn sau migration 23. Preview không đổi dữ liệu. Chế độ áp dụng yêu cầu cờ phiên, kiểm tra UTF-8, so byte nhãn và bỏ qua bản ghi có lịch sử HR, mô tả đã điền hoặc nhãn ngoài mẫu. Kiểm tra QA tái hiện nhãn lỗi, giữ cấp có lịch sử HR, chạy hai lần và xác minh tiếng Việt qua API/UI. Thao tác trên database chính do chủ dự án quyết định sau khi xem preview. Xem [hướng dẫn sửa taxonomy](SKILL_TAXONOMY_REPAIR.md).
+- Guide dùng `SkillLevelGuideComponent` chung trong danh mục, hồ sơ kỹ năng, Skill Gap, xét duyệt và chu kỳ. Dữ liệu đến từ taxonomy, gồm cả nhãn và mô tả tùy chỉnh của HR. Guide thu gọn mặc định, có chỉ báo cấp, biểu tượng và hỗ trợ Enter/Space.
+- KPI rủi ro có trạng thái chưa chọn phạm vi, chưa đủ dữ liệu và không có cảnh báo. Hai nhóm 0/1 người đạt có số lượng và màu phân biệt sau khi phân tích. Tỷ lệ dùng dấu phẩy thập phân theo locale Việt Nam. Tổng quan, từng kỹ năng, nhóm bao phủ thấp, phân bố rủi ro và nhu cầu đào tạo có thanh dữ liệu CSS. Ví dụ QA Java có ba đoạn tỷ lệ bằng nhau cho một người đạt, một dưới ngưỡng và một chưa xác nhận.
+- Giảm khoảng cách giữa các card bằng cách bỏ margin chồng lên grid gap. Lịch sử xét duyệt và minh chứng có disclosure và focus Royal Violet. Nút xem tệp minh chứng trong bảng giữ nguyên từ trên mobile. Bảng bao phủ có nhắc cuộn ngang trên màn hình nhỏ.
+
+### Tệp thay đổi đợt nghiệm thu
+
+- Matrix và shared UI gồm `matrix-page.component.ts`, `matrix-page.component.html`, `coverage-bar.component.ts`, `skill-level-guide.component.ts` và `royal-violet-primitives.css`.
+- Điểm tích hợp gồm `skill-taxonomy.component.ts`, `skills-page.component.html`, `positions.component.ts`, `positions.component.html`, `my-skills.component.html`, `approvals.component.html` và `evidence.component.ts`.
+- Repair và kiểm thử gồm `db/repairs/skill_taxonomy_seed.sql`, `scripts/test-skill-taxonomy-seed-qa.mjs` và `scripts/test-skill-matrix-visual-qa.mjs`.
+- Tài liệu gồm `README.md`, `docs/SKILL_TAXONOMY_REPAIR.md`, `docs/DESIGN_SYSTEM.md` và `docs/TEST_REPORT.md`.
+
+
+### Xác minh cuối
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Angular production build | PASS. Initial bundle 373,83 kB, dưới ngưỡng cảnh báo 500 kB. |
+| Repair MySQL 8.0.46 và round-trip | PASS. Preview 0 thay đổi, 6 seed hợp lệ được cập nhật trên fixture, lần áp dụng tiếp theo 0 thay đổi. Nhãn có lịch sử HR bị loại khỏi sửa. Edge hiển thị nguyên văn dấu tiếng Việt và nội dung HR tùy chỉnh. |
+| Edge 1440 / 768 / 360 | PASS. ADMIN, HR, MANAGER, EMPLOYEE và các màn hình People Search, Assessment Cycles, Skill Taxonomy, Evidence Supplementation, Approval History. Kiểm tra thao tác bàn phím, focus dialog khi Escape, số liệu thanh bao phủ, KPI chưa chọn / thiếu dữ liệu / không có cảnh báo, loading và lỗi API. |
+| Nút minh chứng ở 360 px | PASS. Bản cũ ngắt chữ và cao trên 64 px, bản sửa giữ một dòng và cao tối đa 48 px. Bảng tiếp tục cuộn ngang trong vùng của nó. |
+
+Ảnh ở `backups/matrix-qa/visual-acceptance/`. Các cặp trước/sau gồm `admin-guide`, `admin-unselected`, `admin-analysis`, `approval-evidence-button` và `employee-history-evidence`. Bộ sau sửa còn có ảnh ma trận HR, Manager, Employee, taxonomy HR, People Search, Assessment Cycles và dialog xét duyệt. Ảnh trước ở QA tái hiện dữ liệu lỗi, không phải ảnh của localhost chính.
