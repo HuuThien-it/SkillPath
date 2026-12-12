@@ -12,6 +12,11 @@ const hrGuard = () => inject(AuthService).user()?.role === 'HR' || inject(Router
 
 const managerGuard = () => inject(AuthService).user()?.role === 'MANAGER' || inject(Router).createUrlTree(['/dashboard']);
 
+const staffingGuard = (...roles: string[]) => () => {
+  const role = inject(AuthService).user()?.role;
+  return (role && roles.includes(role)) || inject(Router).createUrlTree(['/dashboard']);
+};
+
 export const routes: Routes = [
   {
     path: 'forgot-password',
@@ -33,6 +38,36 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/app-shell.component')
       .then(m => m.AppShellComponent),
     children: [
+      {
+        path: 'staffing/projects',
+        title: 'Dự án nội bộ | SkillPath',
+        canActivate: [staffingGuard('HR', 'MANAGER', 'EMPLOYEE')],
+        loadComponent: () => import('./features/staffing/staffing-projects.component').then(m => m.StaffingProjectsComponent)
+      },
+      {
+        path: 'staffing/projects/:id',
+        title: 'Chi tiết dự án nội bộ | SkillPath',
+        canActivate: [staffingGuard('HR', 'MANAGER', 'EMPLOYEE')],
+        loadComponent: () => import('./features/staffing/staffing-project-detail.component').then(m => m.StaffingProjectDetailComponent)
+      },
+      {
+        path: 'staffing/dashboard',
+        title: 'Tổng quan staffing | SkillPath',
+        canActivate: [staffingGuard('ADMIN', 'HR')],
+        loadComponent: () => import('./features/staffing/staffing-dashboard.component').then(m => m.StaffingDashboardComponent)
+      },
+      {
+        path: 'staffing/assignments',
+        title: 'Phân công nhân sự | SkillPath',
+        canActivate: [staffingGuard('HR', 'MANAGER')],
+        loadComponent: () => import('./features/staffing/staffing-assignments.component').then(m => m.StaffingAssignmentsComponent)
+      },
+      {
+        path: 'staffing/me',
+        title: 'Phân công của tôi | SkillPath',
+        canActivate: [employeeGuard],
+        loadComponent: () => import('./features/staffing/staffing-assignments.component').then(m => m.StaffingAssignmentsComponent)
+      },
       {
         path: 'manager/employees',
         title: 'Quản lý nhân viên | SkillPath',

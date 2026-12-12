@@ -26,6 +26,18 @@
       <a *ngIf="currentUser.role === 'ADMIN' || currentUser.role === 'HR' || currentUser.role === 'MANAGER'" class="nav-link" routerLink="/skill-matrix" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="grid-3x3" /> Ma trận kỹ năng</a>
       <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'MANAGER'" class="nav-link" routerLink="/people-search" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="search" /> Tìm kiếm nhân sự</a>
       <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'MANAGER'" class="nav-link" routerLink="/assessment-cycles" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="clipboard-list" /> Chu kỳ đánh giá</a>
+      @if (currentUser.role !== 'ADMIN') {
+        <a class="nav-link" routerLink="/staffing/projects" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="briefcase-business" /> Dự án nội bộ</a>
+      }
+      @if (currentUser.role === 'HR' || currentUser.role === 'ADMIN') {
+        <a class="nav-link" routerLink="/staffing/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="chart-no-axes-combined" /> Tổng quan staffing</a>
+      }
+      @if (currentUser.role === 'HR' || currentUser.role === 'MANAGER') {
+        <a class="nav-link" routerLink="/staffing/assignments" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="users-round" /> Phân công nhân sự</a>
+      }
+      @if (currentUser.role === 'EMPLOYEE') {
+        <a class="nav-link" routerLink="/staffing/me" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="list-checks" /> Phân công của tôi</a>
+      }
       <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/evidence" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="award" /> Chứng chỉ và minh chứng</a>
       <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="briefcase-business" /> Lịch sử dự án</a>
       <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/positions" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon [name]="currentUser.role === 'HR' ? 'layers' : 'target'" /> {{ currentUser.role === 'HR' ? 'Khung năng lực' : 'Skill Gap' }}</a>

@@ -37,7 +37,10 @@ public class PeopleSearchRepository {
                     AND (:technology='' OR LOCATE(:technology,ep.technologies)>0)
                     AND (:projectSkill IS NULL OR EXISTS (
                         SELECT 1 FROM employee_project_skills eps
-                        WHERE eps.project_id=ep.id AND eps.skill_id=:projectSkill))))
+                        WHERE eps.project_id=ep.id AND eps.skill_id=:projectSkill)))
+                  OR (:technology='' AND :projectSkill IS NULL AND EXISTS (
+                      SELECT 1 FROM staffing_project_history h WHERE h.employee_id=e.id
+                      AND (LOCATE(:project,h.project_name)>0 OR LOCATE(:project,h.description)>0))))
             """;
     private final JdbcClient db;
 

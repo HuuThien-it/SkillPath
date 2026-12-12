@@ -81,6 +81,9 @@ public class EmployeeDirectory {
                             WHERE ps.project_id=ep.id AND LOCATE(:project,s.name)>0
                         )
                     )
+                ) OR EXISTS (
+                    SELECT 1 FROM staffing_project_history h WHERE h.employee_id=e.id AND (
+                        LOCATE(:project,h.project_name)>0 OR LOCATE(:project,h.role_name)>0)
                 ))
                 AND ((:skillId IS NULL AND :minLevel IS NULL) OR EXISTS (
                     SELECT 1 FROM employee_skills es WHERE es.employee_id=e.id

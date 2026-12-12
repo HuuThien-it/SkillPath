@@ -39,10 +39,12 @@
 @for (project of projects(); track project.id) {
   <article class="employee-card">
     <app-project-summary [project]="project" />
-    <div class="employee-controls">
-      <button type="button" [disabled]="busy()" (click)="edit(project)">Sửa</button>
-      <button type="button" [disabled]="busy()" (click)="remove(project)">Xóa</button>
-    </div>
+    @if (project.source !== 'STAFFING') {
+      <div class="employee-controls">
+        <button type="button" [disabled]="busy()" (click)="edit(project)">Sửa</button>
+        <button type="button" [disabled]="busy()" (click)="remove(project)">Xóa</button>
+      </div>
+    }
   </article>
 } @empty {
   @if (!busy() && !error()) { <p>Chưa có dự án trong hồ sơ.</p> }

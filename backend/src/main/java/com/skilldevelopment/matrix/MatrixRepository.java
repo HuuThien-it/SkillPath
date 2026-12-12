@@ -2,6 +2,7 @@ package com.skilldevelopment.matrix;
 
 import static com.skilldevelopment.matrix.MatrixModels.*;
 
+import com.skilldevelopment.profile.OfficialSkillLevels;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -51,7 +52,12 @@ class MatrixRepository {
     record EmployeeRequirement(long employeeId, Requirement requirement) { }
     private final JdbcClient db;
 
-    MatrixRepository(JdbcClient db) { this.db = db; }
+    private final OfficialSkillLevels official;
+
+    MatrixRepository(JdbcClient db, OfficialSkillLevels official) {
+        this.db = db;
+        this.official = official;
+    }
 
     Long actor(String username, String role) {
         return db.sql("SELECT id FROM user_accounts WHERE username = :username AND active AND role = :role")
@@ -98,12 +104,8 @@ class MatrixRepository {
     }
 
     List<Level> levels(List<Long> employees, List<Long> skills) {
-        if (employees.isEmpty() || skills.isEmpty()) return List.of();
-        return db.sql("""
-                SELECT employee_id, skill_id, level FROM employee_skills
-                WHERE employee_id IN (:employees) AND skill_id IN (:skills)
-                """).param("employees", employees).param("skills", skills)
-                .query((r, i) -> new Level(r.getLong(1), r.getLong(2), r.getInt(3))).list();
+        return official.find(employees, skills).stream()
+                .map(level -> new Level(level.employeeId(), level.skillId(), level.level())).toList();
     }
 
     List<EmployeeRequirement> requirements(Scope scope, List<Long> employees) {

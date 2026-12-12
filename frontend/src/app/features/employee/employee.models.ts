@@ -23,6 +23,7 @@ export interface EmployeeProject {
   endedOn: string | null;
   description: string;
   technologies: string | null;
+  source?: 'SELF_REPORTED' | 'STAFFING';
   status: ProjectStatus;
   outcome: string | null;
   version: number;
