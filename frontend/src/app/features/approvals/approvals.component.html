@@ -54,7 +54,7 @@
             <td>{{ request.selfLevel }}/5</td>
             <td>{{ request.managerLevel === null ? '—' : request.managerLevel + '/5' }}
               <small>{{ statusLabels[request.status] }}</small>
-              <details>
+              <details class="sp-disclosure">
                 <summary>Lịch sử xét duyệt</summary>
                 <ol class="hr-lines">
                   @for (entry of history()[request.id]; track entry.id ?? $index) {

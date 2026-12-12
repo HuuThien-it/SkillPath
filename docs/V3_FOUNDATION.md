@@ -11,3 +11,8 @@ SkillPath giữ kiến trúc modular monolith. Các module trong đợt hoàn th
 | Talent Analytics | Nhật ký xét duyệt, audit quản trị, chu kỳ, hồ sơ và outbox | Xác định mẫu số, thời điểm chốt dữ liệu, phạm vi quyền và chính sách lưu giữ cho từng báo cáo. Dùng tổng hợp phía server và phân trang truy vấn chi tiết. |
 
 Đặt quy tắc tính toán trong service của module nghiệp vụ. Tái sử dụng cùng nguồn cấp chính thức và phạm vi Manager. Với truy vấn lớn, lọc quyền trong SQL, dùng phép nối theo tập hợp, giới hạn kích thước và kiểm tra kế hoạch truy vấn trên dữ liệu QA. Độ trễ email và lịch sử lần thử được theo dõi riêng với thao tác nghiệp vụ.
+
+
+## Skill Matrix V3.1
+
+Module đọc trực tiếp cấp chính thức và phân công hiện hành. API trả phạm vi phân tích, số cặp đã đạt, mẫu số và chi tiết phù hợp với vai trò. [Đặc tả Skill Matrix](SKILL_MATRIX.md) mô tả khả năng tái sử dụng truy vấn phạm vi và cấp chính thức cho ứng viên Project Staffing V3.2, cũng như khả năng dùng các tử số và mẫu số đã định nghĩa trong Talent Analytics V3.5.

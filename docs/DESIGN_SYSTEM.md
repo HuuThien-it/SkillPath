@@ -63,3 +63,14 @@ SVG nội bộ nằm ở `frontend/public/icons/outline.svg`. Không cần cài 
 ## Màn hình SRS Completion
 
 People Search và Chu kỳ đánh giá dùng `sp-page-header`, `sp-card`, `sp-form-layout`, `sp-filters`, `sp-button` và wrapper cuộn ngang cho bảng. Mục Chu kỳ đánh giá dùng icon `clipboard-list`. KPI chu kỳ dùng `MetricComponent` và số tổng hợp từ API của đúng vai trò. Dialog đánh giá dùng `ModalDirective`, gồm phím Escape và trả focus. Hướng dẫn cấp độ trong Danh mục kỹ năng, Hồ sơ kỹ năng, Xét duyệt, Skill Gap và Chu kỳ dùng chung phần mô tả do HR cấu hình. Lịch sử đề xuất của Employee xếp theo thẻ ở màn hình hẹp để đọc lý do và thao tác gửi lại trực tiếp.
+
+
+## Skill Matrix V3.1
+
+| Mục điều hướng | Icon |
+| --- | --- |
+| Ma trận kỹ năng | `grid-3x3` |
+
+`/skill-matrix` dùng bộ lọc, KPI, trạng thái, thẻ và button Royal Violet. Bảng giữ tiêu đề và cột nhân viên khi cuộn trong vùng có nhãn. Cấp chính thức hiển thị bằng số từ 1 đến 5 với sắc độ tăng dần. Dấu ✓ và ↓ phân biệt đạt hoặc dưới ngưỡng. Dấu — dành cho ô chưa xác nhận. Tỷ lệ thiếu mẫu số hiển thị “Chưa đủ dữ liệu”. Chế độ cá nhân nằm trong `/positions?view=matrix` và dùng chung chú giải cấp do HR quản lý.
+
+`SkillLevelGuideComponent` dùng disclosure gọn, mặc định thu gọn, kèm biểu tượng, chỉ báo 1–5 và lưới mô tả responsive. Guide nhận nhãn và mô tả từ taxonomy. Form HR dùng cùng vỏ disclosure và form primitives. `sp-disclosure` dùng cho phần lịch sử và minh chứng trong bảng. `CoverageBarComponent` dùng thanh CSS gọn, có văn bản đi kèm để biểu diễn đạt, dưới ngưỡng và chưa xác nhận. Số phần trăm trên trang Ma trận dùng locale `vi`. KPI rủi ro phân biệt chưa chọn kỹ năng, thiếu dữ liệu, không có cảnh báo và có cảnh báo.

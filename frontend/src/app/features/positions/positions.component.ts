@@ -10,18 +10,19 @@ import { AuthService } from '../../core/services/auth.service';
 interface Position { id: number; name: string; description: string | null; active: boolean; }
 interface Requirement { skillId: number | null; level: number; }
 interface Skill { id: number; name: string; }
-interface Gap { skillId: number; name: string; confirmedLevel: number; requiredLevel: number; gap: number; status: string; }
+import { PersonalMatrixComponent, TargetGap } from '../skill-matrix/personal-matrix.component';
 interface CourseSuggestion { courseId: number; stepId: number; title: string; resourceUrl: string | null; skill: string; reason: string; }
-interface Analysis { position: Position; skills: Gap[]; achieved: number; outstanding: number; coveragePercent: number; }
+interface Analysis { position: Position; skills: TargetGap[]; achieved: number; outstanding: number; coveragePercent: number; }
 
 import { SkillTaxonomyComponent } from '../skills/skill-taxonomy.component';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink, CourseCatalogComponent, SkillTaxonomyComponent],
+  imports: [FormsModule, RouterLink, CourseCatalogComponent, SkillTaxonomyComponent, PersonalMatrixComponent],
   templateUrl: './positions.component.html',
   styles: [`
     :host { display: block; }
+    app-skill-taxonomy { display: block; margin-block: var(--sp-space-3); }
     .position-requirement { padding-block: var(--sp-space-3); border-top: 1px solid var(--sp-border); }
     .position-requirement label:first-child { flex-grow: 2; }
     table { min-width: 34rem; }
@@ -31,6 +32,8 @@ export class PositionsComponent {
   private readonly http = inject(HttpClient);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly route = inject(ActivatedRoute);
+  readonly matrixView = signal(this.route.snapshot.queryParamMap.get('view') === 'matrix');
+  readonly currentPosition = signal<number | null>(null);
   readonly courses = signal<CourseSuggestion[]>([]);
   readonly courseError = signal(false);
   readonly isHr = inject(AuthService).user()?.role === 'HR';
@@ -52,8 +55,15 @@ export class PositionsComponent {
     void this.run(async () => {
       await this.loadPositions();
       if (this.isHr) this.catalog.set(await firstValueFrom(this.http.get<Skill[]>('/api/skills')));
+      else {
+        try {
+          const current = await firstValueFrom(this.http.get<{positionId: number | null}>('/api/employee-positions/me'));
+          this.currentPosition.set(current.positionId);
+        } catch { /* A target position can still be selected manually. */ }
+      }
     }).then(() => {
-      if (!this.isHr && this.positions().some(position => position.id === fromLink)) void this.select(fromLink);
+      const initial = fromLink || (this.matrixView() ? this.currentPosition() : null);
+      if (!this.isHr && this.positions().some(position => position.id === initial)) void this.select(initial);
     });
   }
 

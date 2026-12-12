@@ -5,13 +5,20 @@
       : 'So sánh kỹ năng đã xác nhận với yêu cầu của vị trí mục tiêu.' }}</p>
   </div>
 </header>
-  <section class="sp-card" aria-label="Hướng dẫn cấp độ"><app-skill-taxonomy /></section>
+@if (!isHr) {
+  <div class="sp-actions">
+    <button class="sp-button" type="button" [attr.aria-pressed]="matrixView()" (click)="matrixView.set(!matrixView())">
+      {{ matrixView() ? 'Xem bảng Skill Gap' : 'Xem ma trận cá nhân' }}
+    </button>
+  </div>
+}
+<app-skill-taxonomy />
 <section class="sp-card sp-filters" aria-label="Chọn vị trí">
 <label>{{ isHr ? 'Vị trí cần chỉnh sửa' : 'Vị trí mục tiêu' }}
   <select [ngModel]="selectedId" (ngModelChange)="select($event)" [disabled]="busy()">
     <option [ngValue]="null">{{ isHr ? 'Tạo vị trí mới' : 'Chọn vị trí mục tiêu' }}</option>
     @for (position of positions(); track position.id) {
-      <option [ngValue]="position.id">{{ position.name }}{{ position.active ? '' : ' (ngừng hoạt động)' }}</option>
+      <option [ngValue]="position.id">{{ position.name }}{{ position.id === currentPosition() ? ' (hiện tại)' : '' }}{{ position.active ? '' : ' (ngừng hoạt động)' }}</option>
     }
   </select>
 </label>
@@ -20,6 +27,7 @@
 @if (error()) { <p role="alert">{{ error() }}</p> }
 @if (notice()) { <p role="status">{{ notice() }}</p> }
 
+@if (!isHr && matrixView()) { <sp-personal-matrix [requirements]="result()?.skills ?? []" /> }
 @if (isHr) {
   <form class="sp-card" (ngSubmit)="save()">
     <fieldset class="sp-form-group" [disabled]="busy() || !draftReady()">
@@ -54,6 +62,7 @@
   <section class="sp-card">
     <h2>{{ analysis.position.name }}</h2>
     <p>Đạt {{ analysis.achieved }} · Còn thiếu {{ analysis.outstanding }} · Đáp ứng {{ analysis.coveragePercent }}%</p>
+    @if (!matrixView()) {
     <div class="table-wrap" tabindex="0" aria-label="Bảng Skill Gap">
       <table>
         <thead><tr><th>Kỹ năng</th><th>Đã xác nhận</th><th>Yêu cầu</th><th>Khoảng thiếu</th><th>Trạng thái</th><th>Ưu tiên</th></tr></thead>
@@ -65,6 +74,7 @@
         </tbody>
       </table>
     </div>
+    }
   </section>
   <section class="sp-card">
     <h2>Khóa học theo Skill Gap</h2>

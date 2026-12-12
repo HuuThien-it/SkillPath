@@ -23,6 +23,7 @@
       }
       <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/hr/employees" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="contact" /> Hồ sơ nhân viên</a>
       <a *ngIf="currentUser.role === 'HR'" class="nav-link" routerLink="/hr/training" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="graduation-cap" /> Nhu cầu đào tạo</a>
+      <a *ngIf="currentUser.role === 'ADMIN' || currentUser.role === 'HR' || currentUser.role === 'MANAGER'" class="nav-link" routerLink="/skill-matrix" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="grid-3x3" /> Ma trận kỹ năng</a>
       <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'MANAGER'" class="nav-link" routerLink="/people-search" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="search" /> Tìm kiếm nhân sự</a>
       <a *ngIf="currentUser.role === 'HR' || currentUser.role === 'MANAGER'" class="nav-link" routerLink="/assessment-cycles" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="clipboard-list" /> Chu kỳ đánh giá</a>
       <a *ngIf="currentUser.role === 'EMPLOYEE'" class="nav-link" routerLink="/evidence" routerLinkActive="active" ariaCurrentWhenActive="page"><sp-icon name="award" /> Chứng chỉ và minh chứng</a>

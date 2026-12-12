@@ -94,3 +94,18 @@ FR-16 tái sử dụng `JavaMailSender`. Đặt `SKILL_NOTIFICATIONS_ENABLED=tru
 Trước mỗi lần gửi `CYCLE_REMINDER`, worker kiểm tra lại chu kỳ còn mở trong khoảng ngày bắt đầu đến ngày kết thúc, tính cả hai ngày theo `Asia/Ho_Chi_Minh`. Worker kiểm tra lại người nhận và trạng thái đánh giá. Nhắc chờ xử lý khi worker ngừng nhiều ngày sẽ chuyển sang `SKIPPED` nếu chu kỳ đã đóng, chưa mở hoặc nhân viên đã hoàn thành.
 
 Worker dùng `FOR UPDATE SKIP LOCKED`, lưu lần thử, lease, trạng thái và mã lỗi. Có tối đa bốn lần thử, với backoff 15/30/60 giây. Không lưu nội dung email hoặc thông tin xác thực vào nhật ký lỗi. Nếu tiến trình mất sau khi SMTP nhận thư, lease hết hạn chuyển sang `UNKNOWN`; retry khi máy chủ đã nhận nhưng kết nối báo lỗi vẫn có thể tạo thư trùng. Giám sát `FAILED` và `UNKNOWN` qua bảng outbox.
+
+
+## Skill Matrix V3.1
+
+| Endpoint | Quyền | Hợp đồng |
+| --- | --- | --- |
+| `GET /api/skill-matrix` | ADMIN, HR, MANAGER | ADMIN nhận `summary`, `skillPage`, `columns`. HR và Manager nhận thêm `employeePage` và `rows`. Summary dùng toàn bộ tập đã lọc. |
+| `GET /api/skill-matrix/export.csv` | ADMIN, HR, MANAGER | Cùng bộ lọc và phạm vi. Admin nhận tổng hợp. HR và Manager nhận ma trận. CSV áp dụng cho tất cả trang. |
+| `GET /api/my/skills`, `GET /api/employee-positions/me`, `GET /api/positions/{id}/gap` | EMPLOYEE | Các API hiện có cấp dữ liệu cho chế độ cá nhân. Danh tính Employee lấy từ JWT. |
+
+Bộ lọc chung gồm `employee` tối đa 150 ký tự, `department` và `position` tối đa 120 ký tự, `category` nhận `TECHNICAL` hoặc `SOFT`, `skill` tối đa 150 ký tự, `skillIds` tối đa 100 ID dương, `threshold` từ 1 đến 5 và mặc định 3. `holdersOf` lọc nhân viên đạt ngưỡng của kỹ năng hoạt động. Kèm `belowTarget=true` để lọc nhóm dưới ngưỡng hoặc chưa có cấp chính thức. Hai bộ lọc theo nhân viên và drill-down chỉ dành cho HR và Manager.
+
+Phân trang từ 0. `page` tối đa 1.000.000, `size` mặc định 25 và tối đa 100. `skillPage` từ 0 đến 16, mỗi trang tối đa 30 cột. `positionRows=true` trả yêu cầu vị trí trên từng hàng và giới hạn `size` tới 25. Phạm vi phân tích tối đa 500 kỹ năng. CSV chi tiết tối đa 5.000 nhân viên và 100.000 ô. Vượt giới hạn phân tích hoặc xuất trả HTTP 422. Tỷ lệ `null` nghĩa là mẫu số 0. `levels` là map thưa theo ID kỹ năng. Khóa vắng hoặc ô CSV trống nghĩa là chưa có bản ghi chính thức.
+
+Xem công thức, trường hợp biên và luồng dữ liệu trong [Skill Matrix V3.1](SKILL_MATRIX.md).

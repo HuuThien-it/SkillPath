@@ -16,7 +16,7 @@ interface Proposal { id: number; skillId: number; skillName: string; }
   imports: [FormsModule],
   template: `
     @if (requestId() && (readonly() || !editable())) {
-      <button type="button" (click)="load()" [disabled]="busy()">Xem tệp minh chứng</button>
+      <button class="sp-button evidence-open" type="button" (click)="load()" [disabled]="busy()">Xem tệp minh chứng</button>
     } @else {
       @if (standalonePage()) { <h1>Chứng chỉ và minh chứng</h1> }
       @else { <h3>Chứng chỉ và minh chứng</h3> }
@@ -88,6 +88,7 @@ interface Proposal { id: number; skillId: number; skillName: string; }
     label { display: grid; gap: .25rem; }
     input, select { max-width: 100%; min-width: 0; }
     button { justify-self: start; }
+    .evidence-open { white-space: nowrap; }
   `]
 })
 export class EvidenceComponent implements OnInit {

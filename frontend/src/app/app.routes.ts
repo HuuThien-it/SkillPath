@@ -137,6 +137,16 @@ export const routes: Routes = [
           .then(m => m.MySkillsComponent)
       },
       {
+        path: 'skill-matrix',
+        title: 'Ma trận kỹ năng | SkillPath',
+        canActivate: [() => {
+          const role = inject(AuthService).user()?.role;
+          return role === 'ADMIN' || role === 'HR' || role === 'MANAGER'
+            || inject(Router).createUrlTree(['/positions'], {queryParams: {view: 'matrix'}});
+        }],
+        loadComponent: () => import('./features/skill-matrix/matrix-page.component').then(m => m.MatrixPageComponent)
+      },
+      {
         path: 'people-search',
         title: 'Tìm kiếm nhân sự | SkillPath',
         canActivate: [approvalGuard],

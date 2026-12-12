@@ -1,0 +1,221 @@
+<header class="sp-page-header">
+  <div><h1>Ma trận kỹ năng</h1><p>Phân tích cấp độ chính thức và nhu cầu phát triển theo phạm vi được phép.</p></div>
+  <div class="sp-actions">
+    <button class="sp-button" type="button" [disabled]="!result() || exporting()" (click)="export()">
+      {{ exporting() ? 'Đang xuất…' : 'Xuất CSV' }}
+    </button>
+  </div>
+</header>
+<form class="sp-card sp-filters" (ngSubmit)="apply()">
+  @if (!admin) {
+    <label>Nhân viên <input name="employee" [(ngModel)]="draft.employee" maxlength="150"></label>
+  }
+  <label>Phòng ban <input name="department" [(ngModel)]="draft.department" maxlength="120"></label>
+  <label>Vị trí hiện tại <input name="position" [(ngModel)]="draft.position" maxlength="120"></label>
+  <label>Loại kỹ năng
+    <select name="category" [(ngModel)]="draft.category">
+      <option value="">Tất cả</option><option value="TECHNICAL">Chuyên môn</option><option value="SOFT">Kỹ năng mềm</option>
+    </select>
+  </label>
+  <label>Tên hoặc mã kỹ năng <input name="skill" [(ngModel)]="draft.skill" maxlength="150"></label>
+  <label>Ngưỡng cấp độ
+    <select name="threshold" [(ngModel)]="draft.threshold">
+      @for (level of [1, 2, 3, 4, 5]; track level) { <option [ngValue]="level">{{ level }}</option> }
+    </select>
+  </label>
+  <div class="sp-actions">
+    <button class="sp-button sp-button--primary" type="submit">Áp dụng</button>
+    <button class="sp-button sp-button--ghost" type="button" (click)="reset()">Đặt lại</button>
+  </div>
+</form>
+@if (formError()) { <p role="alert">{{ formError() }}</p> }
+@if (exportError()) { <p role="alert">{{ exportError() }}</p> }
+@if (busy()) { <p role="status">Đang tải ma trận…</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (result(); as data) {
+  @let summary = data.summary;
+  @let riskSelected = riskScopeSelected();
+  @let riskSufficient = summary.employees > 0 && summary.skills > 0;
+  @let hasRisk = summary.zero + summary.single > 0;
+  @if (filter.holdersOf) {
+    <p>Đang lọc nhân viên {{ filter.belowTarget ? 'chưa đạt' : 'đạt' }} ngưỡng của kỹ năng đã chọn.
+      <button class="sp-button" type="button" (click)="holders(null)">Bỏ lọc nhân viên theo kỹ năng</button>
+    </p>
+  }
+  <dl class="sp-metrics">
+    <div spMetric label="Nhân viên hợp lệ" icon="users" [value]="(summary.employees | number:'1.0-0':'vi') ?? '—'" detail="Nhân viên hợp lệ theo quyền và bộ lọc"></div>
+    <div spMetric label="Kỹ năng trong phạm vi" icon="grid-3x3" [value]="(summary.skills | number:'1.0-0':'vi') ?? '—'" detail="Tất cả kỹ năng khớp bộ lọc"></div>
+    <div spMetric label="Bao phủ theo ngưỡng chung" icon="target"
+      [value]="summary.coverage === null ? 'Chưa đủ dữ liệu' : (summary.coverage | number:'1.0-2':'vi') + '%'"
+      [detail]="(summary.met | number:'1.0-0':'vi') + ' / ' + (summary.pairs | number:'1.0-0':'vi') + ' cặp nhân viên–kỹ năng'"></div>
+    <div spMetric label="Rủi ro bao phủ" icon="shield-check"
+      [value]="!riskSelected ? 'Chưa chọn phạm vi' : !riskSufficient ? 'Chưa đủ dữ liệu' :
+        hasRisk ? (summary.zero + summary.single | number:'1.0-0':'vi') + ' kỹ năng' : 'Không có cảnh báo'"
+      [detail]="!riskSelected ? 'Lọc theo loại, tên, mã hoặc chọn kỹ năng.' :
+        !riskSufficient ? 'Cần có nhân viên và kỹ năng trong cùng phạm vi.' :
+        'Cảnh báo nếu dưới 2 người đạt ngưỡng ' + summary.threshold + '/5.'"></div>
+  </dl>
+  <app-skill-taxonomy />
+  <section class="sp-card analytics" aria-label="Tổng quan bao phủ và rủi ro">
+    <div>
+      <h2>Tổng quan bao phủ</h2>
+      @if (summary.pairs) {
+        <sp-coverage-bar [total]="summary.pairs" [met]="summary.met" />
+        <p><strong>{{ summary.coverage | number:'1.0-2':'vi' }}%</strong> cặp đạt ngưỡng {{ summary.threshold }}/5.</p>
+      } @else { <p>Chưa đủ dữ liệu để tính bao phủ.</p> }
+    </div>
+    <div>
+      <h2>Phân bố rủi ro</h2>
+      @if (!riskSelected) { <p>Chọn nhóm kỹ năng cần phân tích để xem rủi ro.</p> }
+      @else if (!riskSufficient) { <p>Chưa đủ dữ liệu để phân tích rủi ro.</p> }
+      @else {
+        <div class="risk-totals">
+          <span class="risk-zero"><strong>{{ summary.zero | number:'1.0-0':'vi' }}</strong> kỹ năng không có người đạt</span>
+          <span class="risk-single"><strong>{{ summary.single | number:'1.0-0':'vi' }}</strong> kỹ năng chỉ có một người đạt</span>
+        </div>
+        <sp-coverage-bar class="risk-bar" [total]="summary.skills" [met]="summary.skills - summary.zero - summary.single"
+          [below]="summary.single" [unconfirmed]="summary.zero" />
+        <p>{{ summary.skills - summary.zero - summary.single }} kỹ năng có từ hai người đạt ·
+          {{ summary.employees | number:'1.0-0':'vi' }} nhân viên · ngưỡng {{ summary.threshold }}/5</p>
+      }
+    </div>
+  </section>
+  @if (!summary.employees || !summary.skills) {
+    <p class="sp-empty">{{ !summary.employees ? 'Không có nhân viên phù hợp trong phạm vi.' : 'Không có kỹ năng phù hợp.' }}</p>
+  }
+  @if (data.rows; as rows) {
+    <section class="sp-card">
+      <h2>{{ mode ? 'Đáp ứng khung năng lực vị trí hiện tại' : 'Cấp độ theo nhân viên' }}</h2>
+      <div class="sp-actions">
+        <button class="sp-button" type="button" (click)="change(page, skillPage, !mode)">
+          {{ mode ? 'Xem theo ngưỡng chung' : 'Xem theo vị trí hiện tại' }}
+        </button>
+      </div>
+      @if (mode) {
+        @for (row of rows; track row.id) {
+          <details class="position-row">
+            <summary>{{ row.name }} · {{ row.position || 'Chưa có vị trí' }} ·
+              {{ row.positionCoverage === null ? 'Chưa đủ dữ liệu' : (row.positionCoverage | number:'1.0-2':'vi') + '%' }}
+            </summary>
+            <a [routerLink]="[profilePath, row.id]">Mở hồ sơ</a>
+            <ul>
+              @for (req of row.requirements; track req.skillId) {
+                <li>{{ req.name }} · Yêu cầu {{ req.requiredLevel }} · {{ req.officialLevel ?? 'Chưa xác nhận' }}
+                  · {{ req.gap ? 'Thiếu ' + req.gap + ' cấp' : 'Đã đạt' }}</li>
+              }
+            </ul>
+          </details>
+        }
+      } @else if (rows.length && data.columns.length) {
+        <sp-matrix-grid [rows]="rows" [columns]="data.columns" [threshold]="summary.threshold" [profilePath]="profilePath" />
+      }
+      @if (data.employeePage; as pagination) {
+        <div class="sp-actions" aria-label="Phân trang nhân viên">
+          <button class="sp-button" type="button" [disabled]="page <= 0" (click)="change(page - 1, skillPage)">Trang trước</button>
+          <span>Trang nhân viên {{ page + 1 }} · {{ pagination.total }} kết quả</span>
+          <button class="sp-button" type="button" [disabled]="(page + 1) * pagination.size >= pagination.total"
+            (click)="change(page + 1, skillPage)">Trang sau</button>
+        </div>
+      }
+    </section>
+  }
+  <section class="sp-card">
+    <h2>Bao phủ từng kỹ năng</h2>
+    <p>Mẫu số {{ summary.employees | number:'1.0-0':'vi' }} nhân viên theo bộ lọc. Ngưỡng {{ summary.threshold }}/5.</p>
+    <ul class="legend" aria-label="Chú giải thanh bao phủ">
+      <li><i class="key-met" aria-hidden="true"></i>Đạt</li>
+      <li><i class="key-below" aria-hidden="true"></i>Dưới ngưỡng</li>
+      <li><i class="key-unconfirmed" aria-hidden="true"></i>Chưa xác nhận</li>
+    </ul>
+    <p class="scroll-hint">Cuộn ngang để xem tỷ lệ bao phủ và rủi ro.</p>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Bao phủ từng kỹ năng">
+      <table>
+        <thead><tr><th scope="col">Kỹ năng</th><th scope="col">Đạt</th><th scope="col">Dưới ngưỡng</th>
+          <th scope="col">Chưa xác nhận</th><th scope="col">Bao phủ</th><th scope="col">Rủi ro</th></tr></thead>
+        <tbody>
+          @for (col of data.columns; track col.id) {
+            <tr>
+              <th scope="row">
+                <label class="sp-check">
+                  <input type="checkbox" [checked]="draft.skillIds.includes(col.id)"
+                    (change)="selectSkill(col.id, $any($event.target).checked)">
+                  {{ col.name }} · {{ col.code }}
+                </label>
+              </th>
+              <td>
+                @if (!admin && col.met) {
+                  <button class="sp-button sp-button--ghost" type="button" (click)="holders(col.id)"
+                    [attr.aria-label]="'Xem người đạt ' + col.name">{{ col.met }}</button>
+                } @else { {{ col.met }} }
+              </td>
+              <td>{{ col.below }}</td><td>{{ col.unconfirmed }}</td>
+              <td class="coverage-cell">
+                {{ col.coverage === null ? 'Chưa đủ dữ liệu' : (col.coverage | number:'1.0-2':'vi') + '%' }}
+                <sp-coverage-bar [total]="summary.employees" [met]="col.met" [below]="col.below" [unconfirmed]="col.unconfirmed" />
+              </td>
+              <td>
+                @if (col.exposure === 'ZERO') { <span class="sp-status risk-zero">Không có người đạt</span> }
+                @else if (col.exposure === 'SINGLE') { <span class="sp-status risk-single">Chỉ một người đạt</span> }
+                @else { — }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="sp-actions">
+      @if (draft.skillIds.length || filter.skillIds.length) {
+        <button class="sp-button" type="button" (click)="apply()">Áp dụng {{ draft.skillIds.length }} kỹ năng đã chọn</button>
+        <button class="sp-button sp-button--ghost" type="button" (click)="draft.skillIds = []; apply()">Bỏ chọn kỹ năng</button>
+      }
+      <button class="sp-button" type="button" [disabled]="skillPage <= 0" (click)="change(page, skillPage - 1)">Cột trước</button>
+      <span>Trang kỹ năng {{ skillPage + 1 }} · {{ data.skillPage.total }} kỹ năng</span>
+      <button class="sp-button" type="button" [disabled]="(skillPage + 1) * data.skillPage.size >= data.skillPage.total"
+        (click)="change(page, skillPage + 1)">Cột sau</button>
+    </div>
+    @if (summary.shortages.length) {
+      <h3>Kỹ năng có độ bao phủ thấp nhất theo ngưỡng chung</h3>
+      <ol class="rankings">
+        @for (col of summary.shortages; track col.id) {
+          <li>
+            <strong>{{ col.name }} · {{ col.coverage | number:'1.0-2':'vi' }}%</strong>
+            <sp-coverage-bar [total]="summary.employees" [met]="col.met" [below]="col.below" [unconfirmed]="col.unconfirmed" />
+            <span>{{ col.below }} dưới ngưỡng · {{ col.unconfirmed }} chưa xác nhận</span>
+            @if (!admin) {
+              <button class="sp-button sp-button--ghost" type="button" (click)="holders(col.id, true)"
+                [attr.aria-label]="'Xem người chưa đạt ' + col.name">Xem người chưa đạt</button>
+            }
+          </li>
+        }
+      </ol>
+    }
+  </section>
+  @let insights = summary.position;
+  <section class="sp-card">
+    <h2>Nhu cầu phát triển theo vị trí hiện tại</h2>
+    <p>{{ insights.coverage.needsDevelopment | number:'1.0-0':'vi' }} / {{ insights.coverage.employees | number:'1.0-0':'vi' }} nhân viên có khung năng lực còn thiếu ít nhất một yêu cầu.</p>
+    <sp-coverage-bar [total]="insights.coverage.employees" [met]="insights.coverage.needsDevelopment" />
+    <p>Đáp ứng {{ insights.coverage.met }} / {{ insights.coverage.required }} yêu cầu ·
+      {{ insights.coverage.coverage === null ? 'Chưa đủ dữ liệu' : (insights.coverage.coverage | number:'1.0-2':'vi') + '%' }}</p>
+    @if (insights.skills.length) {
+      <h3>Kỹ năng cần phát triển</h3>
+      <ul>@for (skill of insights.skills; track skill.skillId) {
+        <li>{{ skill.name }} · {{ skill.employees }} nhân viên · tổng thiếu {{ skill.missingLevels }} cấp</li>
+      }</ul>
+    }
+    @if (insights.departments.length) {
+      <h3>Phòng ban có nhu cầu cao</h3>
+      <ul class="rankings">@for (department of insights.departments; track $index) {
+        <li><strong>{{ department.department || 'Chưa có phòng ban' }}</strong>
+          <sp-coverage-bar [total]="department.employees" [met]="department.needsDevelopment" />
+          <span>{{ department.needsDevelopment }} / {{ department.employees }} nhân viên cần phát triển</span>
+        </li>
+      }</ul>
+    }
+    @if (insights.courses.length) {
+      <h3>Khóa học phù hợp từ danh mục</h3>
+      <ul>@for (course of insights.courses; track course.id) { <li>{{ course.title }} · {{ course.skill }}</li> }</ul>
+    }
+    @if (!admin) { <a [routerLink]="developmentPath">{{ profilePath === '/hr/employees' ? 'Đào tạo HR' : 'Phát triển nhân viên' }}</a> }
+  </section>
+}
