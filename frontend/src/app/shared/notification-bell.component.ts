@@ -14,9 +14,9 @@ import { NotificationItem, NotificationsService } from './notifications.service'
     <details #menu (toggle)="menu.open && load()">
       <summary #bell class="sp-icon-button" [attr.aria-label]="count() + ' thông báo chưa đọc'">
         <sp-icon name="bell" />
-        @if (count()) { <span class="notification-badge">{{ count() > 99 ? '99+' : count() }}</span> }
+        @if (count()) { <span class="notification-badge sp-motion-unread">{{ count() > 99 ? '99+' : count() }}</span> }
       </summary>
-      <section class="notification-panel" aria-label="Thông báo gần đây" [attr.aria-busy]="busy()">
+      <section class="notification-panel sp-motion-popover" aria-label="Thông báo gần đây" [attr.aria-busy]="busy()">
         <header><strong>Thông báo</strong><a routerLink="/notifications" (click)="menu.open = false">Xem tất cả</a></header>
         @if (busy()) { <p role="status">Đang tải thông báo…</p> }
         @else if (error()) {

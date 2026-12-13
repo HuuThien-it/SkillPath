@@ -1,6 +1,7 @@
 import { MetricComponent } from '../../shared/metric.component';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { DashboardHubComponent } from '../dashboard/dashboard-hub.component';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -23,7 +24,7 @@ interface TrainingNeed {
 
 @Component({
   selector: 'app-hr-reports',
-  imports: [FormsModule, RouterLink, MetricComponent],
+  imports: [FormsModule, RouterLink, MetricComponent, DashboardHubComponent],
   templateUrl: './hr-reports.component.html',
   styleUrl: './hr.css'
 })
@@ -46,6 +47,10 @@ export class HrReportsComponent implements OnInit {
     pendingHr: total.pendingHr + row.pendingHr,
     evidenceRequested: total.evidenceRequested + (row.evidenceRequested ?? 0)
   }), {employees: 0, confirmed: 0, pendingManager: 0, pendingHr: 0, evidenceRequested: 0}));
+  readonly skillHighlights = computed(() => (this.report()?.departments ?? [])
+    .filter(row => row.confirmedSkills > 0)
+    .sort((a, b) => b.confirmedSkills - a.confirmedSkills)
+    .slice(0, 5));
   readonly needs = signal<TrainingNeed[]>([]);
   readonly trainingSummaryError = signal(false);
   readonly trainingByPosition = computed(() => {

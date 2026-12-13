@@ -1,6 +1,6 @@
 <section class="rv-profile-page">
   <header class="rv-profile-intro">
-    <div><p class="rv-overline">KHÔNG GIAN CÁ NHÂN</p><h1>Hồ sơ cá nhân</h1><p>Quản lý thông tin cá nhân và thông tin liên hệ của bạn trên SkillPath.</p></div>
+    <div><h1>Hồ sơ cá nhân</h1></div>
     <button type="button" class="rv-btn rv-btn-secondary" (click)="load()" [disabled]="loading() || saving() || editing()">Tải lại</button>
   </header>
 
@@ -10,13 +10,19 @@
 
   <ng-container *ngIf="profile() as person">
     <div class="rv-profile-hero">
-      <div class="rv-profile-avatar" aria-hidden="true">{{ initials(person.fullName) }}</div>
+      <sp-avatar [userId]="person.id" [name]="person.fullName" [size]="72" />
       <div class="rv-hero-details"><h2>{{ person.fullName }}</h2><p>{{ person.username }} · {{ person.role }}</p><span class="rv-status" [class.rv-status-inactive]="!person.active">{{ person.active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}</span></div>
       <div class="rv-hero-actions"><button type="button" class="rv-btn rv-btn-hero" *ngIf="!editing()" (click)="beginEdit()">Chỉnh sửa hồ sơ</button><span *ngIf="editing()" class="rv-edit-badge">Đang chỉnh sửa</span></div>
     </div>
 
+    <nav class="sp-settings-nav" aria-label="Mục cài đặt">
+      <a routerLink="/profile" fragment="profile-information">Hồ sơ</a>
+      <a routerLink="/profile" fragment="profile-avatar">Ảnh đại diện</a>
+      <a routerLink="/profile" fragment="profile-security">Bảo mật</a>
+      <a routerLink="/notifications">Thông báo</a>
+    </nav>
     <div class="rv-profile-grid">
-      <section class="rv-profile-card">
+      <section class="rv-profile-card" id="profile-information">
         <div class="rv-card-head"><div><h2>{{ editing() ? 'Chỉnh sửa thông tin' : 'Thông tin cá nhân' }}</h2><p>{{ editing() ? 'Những thay đổi chỉ được lưu khi bạn nhấn Lưu thay đổi.' : 'Thông tin liên hệ và giới thiệu đang được lưu trong hồ sơ của bạn.' }}</p></div></div>
                 <p class="sp-google-email-notice">Đăng nhập bằng Google: lưu email Gmail chính xác trong hồ sơ. Lần đầu chọn Google tại trang đăng nhập, SkillPath sẽ xác minh Google và tự nhận diện tài khoản theo email, không cần liên kết thủ công.</p>
         <ng-container *ngIf="!editing(); else editForm">
@@ -47,14 +53,18 @@
         </ng-template>
       </section>
 
-      <aside class="rv-profile-card rv-work-card">
+      <div class="sp-settings-side">
+      <app-avatar-editor [name]="person.fullName" />
+      <aside class="rv-profile-card rv-work-card" id="profile-security">
         <div class="rv-card-head"><div><h2>Công việc & tài khoản</h2><p>Những dữ liệu do hệ thống quản lý</p></div></div>
         <div class="rv-account-row"><span>Tên đăng nhập</span><strong>{{ person.username }}</strong></div>
         <div class="rv-account-row"><span>Vai trò</span><strong class="rv-role-badge">{{ person.role }} · Chỉ đọc</strong></div>
         <div class="rv-account-row"><span>Trạng thái</span><strong>{{ person.active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}</strong></div>
         <div class="rv-note">Username, vai trò và trạng thái được quản lý bởi Admin. Người dùng không được tự thay đổi quyền truy cập.</div>
         <div class="rv-tip"><span aria-hidden="true">✓</span><div><strong>Bảo mật theo tài khoản</strong><p>Thông tin cập nhật chỉ áp dụng cho tài khoản đang đăng nhập.</p></div></div>
+        <a routerLink="/forgot-password" class="sp-button">Khôi phục hoặc đổi mật khẩu qua OTP</a>
       </aside>
+      </div>
     </div>
   </ng-container>
 </section>

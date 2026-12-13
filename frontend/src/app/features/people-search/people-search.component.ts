@@ -29,9 +29,11 @@ interface Criteria {
 }
 interface Saved { id: number; label: string; criteria: Criteria; }
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
 @Component({
   styleUrl: './people-search-polish.css',
-  imports: [FormsModule, RouterLink],
+  imports: [AvatarComponent, FormsModule, RouterLink],
   templateUrl: './people-search.component.html'
 })
 export class PeopleSearchComponent {

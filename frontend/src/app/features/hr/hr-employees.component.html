@@ -5,14 +5,14 @@
       <p>{{ isManager ? 'Tra cứu hồ sơ năng lực của nhân viên thuộc phạm vi quản lý.' : 'Tra cứu kỹ năng, minh chứng, dự án và lộ trình theo hồ sơ nhân viên.' }}</p>
     </div>
   </header>
-  <section class="hr-card" aria-label="Danh sách nhân viên">
+  <section class="hr-card sp-directory" aria-label="Danh sách nhân viên">
     @if (optionError()) {
       <p class="hr-error" role="alert">{{ optionError() }}
         <button type="button" (click)="loadOptions()">Tải lại bộ lọc</button>
       </p>
     }
     <form class="hr-filters" (ngSubmit)="search()">
-      <label>Tên nhân viên <input name="q" [(ngModel)]="q" maxlength="120" type="search"></label>
+      <label>Tên nhân viên hoặc username <input name="q" [(ngModel)]="q" maxlength="120" type="search" placeholder="Họ tên / username"></label>
       @if (!isManager) {
       <label>Phòng ban <select name="department" [(ngModel)]="departmentId">
         <option [ngValue]="null">Tất cả</option><option [ngValue]="0">Chưa có phòng ban</option>
@@ -41,22 +41,35 @@
         <option [ngValue]="false">Đã khóa</option>
       </select></label>
       }
-      <button type="submit" [disabled]="loading()">Tìm kiếm</button>
+      <button type="submit" class="sp-button sp-button--primary" [disabled]="loading()">Tìm kiếm</button>
+      <button type="button" class="sp-button" (click)="reset()" [disabled]="loading()">Đặt lại</button>
     </form>
     @if (loading()) { <p role="status">Đang tải danh sách…</p> }
-    @else if (error()) { <p class="hr-error" role="alert">{{ error() }}</p> }
-    @else if (!result().items.length) { <p class="sp-empty">Không tìm thấy nhân viên.</p> }
+    @else if (error()) { <p class="hr-error" role="alert">{{ error() }} <button type="button" class="sp-button" (click)="load(page)">Thử lại</button></p> }
     @else {
+      <div class="sp-directory-toolbar"><p role="status">{{ result().total }} nhân viên</p>
+        <a class="sp-button" routerLink="/people-search">Tìm theo năng lực</a></div>
+      @if (!result().items.length) { <p class="sp-empty">Không tìm thấy nhân viên.</p> }
+      @else {
       <div class="hr-scroll" tabindex="0" aria-label="Bảng nhân viên">
         <table>
           <thead><tr><th scope="col">Nhân viên</th><th scope="col">Phòng ban</th><th scope="col">Vị trí hiện tại</th>
-            <th scope="col">Manager</th><th scope="col">Phân công</th></tr></thead>
+            <th scope="col">Manager</th><th scope="col">Kỹ năng chính thức</th><th scope="col">Trạng thái</th></tr></thead>
           <tbody>
             @for (employee of result().items; track employee.id) {
               <tr>
-                <td><button class="sp-button sp-button--ghost" type="button" (click)="open(employee.id)">{{ employee.name }}</button></td>
+                <td><div class="sp-person"><sp-avatar [userId]="employee.id" [name]="employee.name" />
+                  <div><button class="sp-button sp-button--ghost" type="button" (click)="open(employee.id)">{{ employee.name }}</button>
+                    @if (employee.username) { <small>{{ employee.username }}</small> }</div></div></td>
                 <td>{{ employee.department ?? 'Chưa có phòng ban' }}</td><td>{{ employee.position ?? 'Chưa có vị trí' }}</td>
-                <td>{{ employee.manager ?? '—' }}</td><td>{{ assignmentLabels[employee.assignmentStatus] }}</td>
+                <td>{{ employee.manager ?? '—' }}</td>
+                <td><div class="sp-skill-tags">
+                  @for (skill of result().skillTags?.[employee.id]; track skill.id) {
+                    <span class="sp-status">{{ skill.name }} · {{ skill.level }}/5</span>
+                  } @empty { <span>—</span> }
+                </div></td>
+                <td class="sp-directory-status"><span class="sp-status">{{ employee.active ? 'Hoạt động' : 'Đã khóa' }}</span>
+                  <small>{{ assignmentLabels[employee.assignmentStatus] }}</small></td>
               </tr>
             }
           </tbody>
@@ -67,6 +80,7 @@
         <span>Trang {{ page + 1 }} · {{ result().total }} nhân viên</span>
         <button type="button" [disabled]="(page + 1) * size >= result().total" (click)="load(page + 1)">Trang sau</button>
       </nav>
+      }
     }
   </section>
 } @else {
@@ -79,7 +93,8 @@
   @if (actionLoading()) { <p role="status">Đang tải dữ liệu…</p> }
   @if (detailError()) { <p class="hr-error" role="alert">{{ detailError() }}</p> }
   @if (profile(); as item) {
-    <h1>{{ item.employee.name }}</h1>
+    <header class="sp-page-header"><div class="sp-person-title"><sp-avatar [userId]="item.employee.id" [name]="item.employee.name" [size]="56" />
+      <div><h1>{{ item.employee.name }}</h1>@if (item.employee.username) { <p>{{ item.employee.username }}</p> }</div></div></header>
     <section class="hr-card" aria-label="Thông tin nhân viên">
       <dl class="hr-summary">
         <div><dt>Mã nhân viên</dt><dd>{{ item.employee.id }}</dd></div>

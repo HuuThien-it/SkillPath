@@ -9,6 +9,7 @@
     <button class="sp-button" type="button" (click)="load()" [disabled]="loading()">Tải lại</button>
   }
 </header>
+@if (view() === 'dashboard') { <sp-dashboard-hub role="MANAGER" /> }
 @if (view() !== 'dashboard') {
   <section class="hr-card" aria-label="Bộ lọc năng lực">
     @if (optionError()) {
@@ -34,7 +35,9 @@
     }
   </section>
 }
-@if (loading()) { <p role="status">Đang tải dữ liệu năng lực…</p> }
+@if (loading()) {
+  <div class="sp-bento-loading" role="status">Đang tải dữ liệu năng lực… <span class="sp-skeleton" aria-hidden="true"></span></div>
+}
 @else if (error()) {
   <p class="hr-error" role="alert">{{ error() }} <button type="button" (click)="load()">Thử lại</button></p>
 }
@@ -51,6 +54,8 @@
     <div spMetric icon="route" label="Lộ trình hoàn tất" [value]="data.summary.completed + '/' + data.summary.roadmaps"></div>
     <div spMetric icon="trending-up" label="Tiến độ trung bình" [value]="data.summary.progress === null ? '—' : data.summary.progress + '%'"></div>
   </dl>
+}
+@if (!loading() && !error() && report(); as data) {
   @if (!data.employees.length) {
     <p class="sp-empty">Không có nhân viên phù hợp trong phạm vi quản lý.</p>
   } @else {

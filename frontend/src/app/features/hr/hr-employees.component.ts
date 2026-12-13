@@ -12,8 +12,12 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { Department, HrApi, Page, Position, hrParams, proposalStatus, saveHrFile } from './hr-api';
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
+interface DirectoryPage extends Page<Employee> { skillTags?: Record<string, {id: number; name: string; level: number}[]>; }
+
 interface Employee {
-  id: number; name: string; active: boolean; departmentId: number | null; department: string | null;
+  id: number; name: string; username?: string; active: boolean; departmentId: number | null; department: string | null;
   positionId: number | null; position: string | null; manager: string | null; assignmentStatus: string;
 }
 interface Gap { skillId: number; name: string; confirmedLevel: number; requiredLevel: number; gap: number; }
@@ -34,7 +38,7 @@ interface Roadmap {
 }
 
 @Component({
-  imports: [FormsModule, DatePipe, RouterLink, ProjectSummaryComponent],
+  imports: [FormsModule, DatePipe, RouterLink, ProjectSummaryComponent, AvatarComponent],
   templateUrl: './hr-employees.component.html',
   styleUrl: './hr.css'
 })
@@ -54,7 +58,7 @@ export class HrEmployeesComponent implements OnInit {
   projectQuery = '';
   readonly departments = signal<Department[]>([]);
   readonly positions = signal<Position[]>([]);
-  readonly result = signal<Page<Employee>>({items: [], total: 0});
+  readonly result = signal<DirectoryPage>({items: [], total: 0});
   readonly selected = signal<number | null>(null);
   readonly profile = signal<Profile | null>(null);
   readonly activeRoadmap = signal<{id: number; data: Roadmap; courses: CourseSuggestion[]} | null>(null);
@@ -107,13 +111,19 @@ export class HrEmployeesComponent implements OnInit {
     return this.load(0);
   }
 
+  reset(): void {
+    this.q = this.certificateQuery = this.projectQuery = '';
+    this.departmentId = this.positionId = this.skillId = this.minLevel = this.active = null;
+    void this.search();
+  }
+
   async load(page: number): Promise<void> {
     if (this.loading()) return;
     this.loading.set(true);
     this.error.set('');
     try {
       const params = this.filters.set('page', page).set('size', this.size);
-      this.result.set(await firstValueFrom(this.http.get<Page<Employee>>(this.employeeApi, {params})));
+      this.result.set(await firstValueFrom(this.http.get<DirectoryPage>(this.employeeApi, {params})));
       this.page = page;
     } catch { this.error.set('Không thể tải danh sách nhân viên.'); }
     finally { this.loading.set(false); }

@@ -10,9 +10,11 @@ import { StaffingApi, staffingError } from './staffing-api.service';
 import { AssignmentInput, Page, Proposal, ProposalDetails, ProposalEvent, ProposalStatus } from './staffing.models';
 import { StaffingPager } from './staffing-widgets';
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
 @Component({
   selector: 'sp-staffing-proposals',
-  imports: [DatePipe, FormsModule, ModalDirective, RouterLink, StaffingPager],
+  imports: [AvatarComponent, DatePipe, FormsModule, ModalDirective, RouterLink, StaffingPager],
   templateUrl: './staffing-proposals.component.html',
   styleUrl: './staffing.css'
 })

@@ -183,3 +183,18 @@ Lịch sử đề xuất Staffing có thể chứa dòng `CLOSED` với `actorId
 - Assignment input trực tiếp và qua proposal nhận `policyVersion` tùy chọn. Khi cung cấp, phiên bản lệch trả 409 ngay trong giao dịch. Snapshot `matching.advanced` bổ sung cho event ASSIGNED. API cũ `candidates` và `my-match` giữ điểm và thứ tự cũ.
 
 [Quy tắc và công thức](MATCHING_ALGORITHM.md).
+
+## Avatar V3.3.1
+
+| Phương thức và đường dẫn | Đầu vào | Kết quả |
+| --- | --- | --- |
+| `GET /api/profile/me/avatar` | JWT của chủ tài khoản | 200 với JPEG đã chuẩn hóa và `Cache-Control: no-store`, hoặc 404 khi chưa có ảnh. |
+| `PUT /api/profile/me/avatar` | `multipart/form-data`, trường `file` | 204 sau khi ghi. 400 với ảnh lỗi, định dạng hoặc pixel ngoài giới hạn. 413 với file quá 5 MiB. |
+| `DELETE /api/profile/me/avatar` | JWT của chủ tài khoản | 204, kể cả khi ảnh đã được xóa. |
+| `POST /api/profile/avatar-thumbnails` | JSON `{"ids":[21,22]}`, 1–24 ID dương | 200 với mảng thưa gồm `id` và `image` là thumbnail JPEG Base64. Chỉ có ID có ảnh và được phép đọc. Phản hồi `no-store`. |
+
+Mỗi thao tác yêu cầu phiên hợp lệ thuộc một trong bốn role. ID ghi/xóa lấy từ chủ thể đăng nhập. Username và phân quyền chi tiết xem [quyền Avatar](AVATAR_MANAGEMENT.md#quyền).
+
+### Employee Directory
+
+Danh sách `GET /api/hr/employees` và `GET /api/manager/employees` giữ `items`, `total`, các bộ lọc và thứ tự hiện hành. Bổ sung `items[].username` và `skillTags`, một map từ ID nhân viên đến tối đa ba mục `{id, name, level}` đã xác nhận, sắp theo cấp giảm dần rồi tên và ID. Map chỉ chứa kỹ năng của các dòng trong trang đã qua bộ lọc và kiểm tra quyền. Hồ sơ chi tiết dùng chung DTO Employee bổ sung username.

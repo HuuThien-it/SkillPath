@@ -13,9 +13,11 @@ import { ASSIGNMENT_STATUS, AssignmentInput, Candidate, MatchingWindow, Page, Pe
 import { AdvancedBreakdown } from './staffing-advanced-breakdown.component';
 import { StaffingMatch, StaffingPager } from './staffing-widgets';
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
 @Component({
   selector: 'sp-staffing-candidates',
-  imports: [RouterLink, FormsModule, DatePipe, DecimalPipe, CoverageBarComponent, ModalDirective,
+  imports: [AvatarComponent, RouterLink, FormsModule, DatePipe, DecimalPipe, CoverageBarComponent, ModalDirective,
     StaffingPager, StaffingMatch, AdvancedBreakdown, SearchableComboboxComponent, SkillTaxonomyComponent],
   templateUrl: './staffing-candidates.component.html',
   styleUrl: './staffing.css'

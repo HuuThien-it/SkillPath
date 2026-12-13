@@ -7,9 +7,11 @@ import { AppUser, CreateUserPayload, UserRole } from '../../core/models/auth.mod
 import { AuthService } from '../../core/services/auth.service';
 import { AdminApi, AdminUser, UserPage, adminError } from './admin-api.service';
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
 @Component({
   selector: 'app-user-management',
-  imports: [FormsModule, RouterLink],
+  imports: [AvatarComponent, FormsModule, RouterLink],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.css'
 })

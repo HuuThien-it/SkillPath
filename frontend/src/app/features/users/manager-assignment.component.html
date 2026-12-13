@@ -12,7 +12,7 @@
     <button class="sp-button" type="button" (click)="refresh()">Thử lại</button>
   } @else if (details(); as context) {
     <section class="sp-card" aria-labelledby="profile-heading">
-      <h2 id="profile-heading">{{ context.employee.fullName }}</h2>
+      <h2 id="profile-heading" class="sp-person"><sp-avatar [userId]="context.employee.id" [name]="context.employee.fullName" />{{ context.employee.fullName }}</h2>
       <dl class="sp-form-layout">
         <div><dt>Tên đăng nhập</dt><dd>{{ context.employee.username }}</dd></div>
         <div><dt>Phòng ban hiện tại</dt><dd>{{ context.employee.departmentName || 'Chưa xếp phòng' }}</dd></div>

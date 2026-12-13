@@ -6,6 +6,8 @@ import com.skilldevelopment.position.RoadmapService;
 import com.skilldevelopment.position.RoadmapService.Target;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -17,8 +19,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class EmployeeDirectory {
     public record Department(long id, String name, boolean active) { }
     public record Employee(long id, String name, boolean active, Long departmentId, String department,
-                           Long positionId, String position, String manager, String assignmentStatus) { }
-    public record Page(List<Employee> items, long total) { }
+                           Long positionId, String position, String manager, String assignmentStatus, String username) { }
+    public record Page(List<Employee> items, long total, Map<Long, List<ConfirmedSkill>> skillTags) { }
+    private record DirectorySkill(long employeeId, ConfirmedSkill skill) { }
     public record ConfirmedSkill(long id, String name, int level) { }
     public record Certificate(long id, String title, String issuer, LocalDate issuedOn, String skill, String reviewStatus) { }
     public record Profile(Employee employee, List<ConfirmedSkill> skills, List<Certificate> certificates,
@@ -35,7 +38,7 @@ public class EmployeeDirectory {
             WHERE e.role='EMPLOYEE'
             """;
     private static final String COLUMNS = """
-            SELECT e.id,e.full_name,e.active,d.id AS department_id,d.name AS department,
+            SELECT e.id,e.full_name,e.username,e.active,d.id AS department_id,d.name AS department,
                    p.id AS position_id,p.name AS position_name,m.full_name AS manager,
                    CASE WHEN scope.manager_id IS NOT NULL THEN 'ASSIGNED'
                         WHEN assignment.employee_id IS NOT NULL THEN 'INACTIVE_ASSIGNMENT'
@@ -44,7 +47,7 @@ public class EmployeeDirectory {
     private static final RowMapper<Employee> EMPLOYEE = (r, i) -> new Employee(r.getLong("id"),
             r.getString("full_name"), r.getBoolean("active"), r.getObject("department_id", Long.class),
             r.getString("department"), r.getObject("position_id", Long.class), r.getString("position_name"),
-            r.getString("manager"), r.getString("assignment_status"));
+            r.getString("manager"), r.getString("assignment_status"), r.getString("username"));
 
     private final JdbcClient db;
     private final PositionService positions;
@@ -102,7 +105,24 @@ public class EmployeeDirectory {
                 .query(EMPLOYEE).list();
         long total = filter("SELECT COUNT(*) " + scope, manager, q, departmentId, positionId, active, skillId, minLevel, certificate, project)
                 .query(Long.class).single();
-        return new Page(items, total);
+        return new Page(items, total, skillTags(items));
+    }
+
+    private Map<Long, List<ConfirmedSkill>> skillTags(List<Employee> items) {
+        if (items.isEmpty()) return Map.of();
+        return db.sql("""
+                WITH ranked AS (
+                    SELECT es.employee_id, s.id, s.name, es.level,
+                           ROW_NUMBER() OVER (PARTITION BY es.employee_id ORDER BY es.level DESC, s.name, s.id) AS rn
+                    FROM employee_skills es JOIN skills s ON s.id=es.skill_id
+                    WHERE es.employee_id IN (:employees)
+                )
+                SELECT employee_id,id,name,level FROM ranked WHERE rn<=3 ORDER BY employee_id,rn
+                """).param("employees", items.stream().map(Employee::id).toList())
+                .query((r, i) -> new DirectorySkill(r.getLong("employee_id"),
+                        new ConfirmedSkill(r.getLong("id"), r.getString("name"), r.getInt("level"))))
+                .list().stream().collect(Collectors.groupingBy(DirectorySkill::employeeId,
+                        Collectors.mapping(DirectorySkill::skill, Collectors.toList())));
     }
 
     public Employee self(long id, String username) {

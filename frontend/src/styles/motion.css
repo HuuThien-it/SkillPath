@@ -1,0 +1,69 @@
+:root {
+  --sp-motion-fast: 140ms;
+  --sp-motion-normal: 220ms;
+  --sp-motion-slow: 380ms;
+  --sp-motion-rail: 240ms;
+  --sp-ease-out: cubic-bezier(.2, .7, .22, 1);
+  --sp-ease-in-out: cubic-bezier(.4, 0, .2, 1);
+}
+
+@keyframes sp-appear {
+  from { opacity: 0; translate: 0 var(--sp-entry-offset, 5px); }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes sp-skeleton-pulse {
+  50% { opacity: .5; }
+}
+@keyframes sp-reveal-progress {
+  from { scale: .85 1; }
+  to { scale: 1 1; }
+}
+@keyframes sp-hero-float {
+  50% { translate: 0 -4px; }
+}
+@keyframes sp-unread-in {
+  from { opacity: .45; scale: .78; }
+  to { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sp-motion-enter, .sp-motion-popover {
+    animation: sp-appear var(--sp-motion-normal) var(--sp-ease-out) both;
+  }
+  .sp-motion-popover { --sp-entry-offset: -4px; }
+  details:not([open]) .sp-motion-popover { animation: none; }
+  .sp-skeleton { animation: sp-skeleton-pulse var(--sp-motion-slow) var(--sp-ease-in-out) 2; }
+  .sp-hero-float { animation: sp-hero-float calc(var(--sp-motion-slow) * 4) var(--sp-ease-in-out) 2; }
+  .sp-motion-unread { animation: sp-unread-in var(--sp-motion-normal) var(--sp-ease-out) both; }
+
+  .sp-motion-progress::-webkit-progress-value,
+  .sp-motion-progress::-webkit-meter-optimum-value {
+    transform-origin: left;
+    animation: sp-reveal-progress var(--sp-motion-slow) var(--sp-ease-out);
+  }
+
+  dialog[spModal]:modal { animation: sp-appear var(--sp-motion-normal) var(--sp-ease-out) both; }
+
+  @supports (transition-behavior: allow-discrete) {
+    dialog[spModal] {
+      opacity: 0;
+      translate: 0 5px;
+      transition: opacity var(--sp-motion-fast) var(--sp-ease-out),
+        translate var(--sp-motion-fast) var(--sp-ease-out),
+        display var(--sp-motion-fast) allow-discrete, overlay var(--sp-motion-fast) allow-discrete;
+    }
+    dialog[spModal]:modal { opacity: 1; translate: none; animation: none; }
+    @starting-style {
+      dialog[spModal]:modal { opacity: 0; translate: 0 5px; }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sp-motion-fast: 0ms;
+    --sp-motion-normal: 0ms;
+    --sp-motion-slow: 0ms;
+    --sp-motion-rail: 0ms;
+  }
+}

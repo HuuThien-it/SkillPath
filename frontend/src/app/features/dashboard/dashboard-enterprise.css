@@ -1,0 +1,38 @@
+.sp-learning-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(155px, 33%);
+  align-items: center;
+  gap: clamp(10px, 2vw, 26px);
+  padding: clamp(15px, 2vw, 28px);
+  margin-block-end: 13px;
+  border-radius: 18px;
+  color: #fff;
+  background: radial-gradient(ellipse at 94% 8%, #7045b3, transparent 52%), linear-gradient(115deg, #291642, #452677);
+  overflow: hidden;
+}
+.sp-learning-hero .sp-person { gap: 11px; }
+.sp-learning-hero .sp-person h2 {
+  margin: 0; color: #fff; font-size: clamp(1.2rem, 2.35vw, 2rem); line-height: 1.2; font-weight: 700; letter-spacing: -.03em;
+}
+.sp-learning-hero p { color: #eee4fa; margin: 7px 0 0; font-size: .82rem; }
+.sp-learning-hero .sp-hero-goal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.sp-hero-goal strong { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sp-learning-hero .sp-hero-progress {
+  display: block; appearance: none; inline-size: min(100%, 23rem); block-size: 6px;
+  overflow: hidden; margin-block-start: 6px; border: 0; border-radius: 6px; background: #eee3ff3d;
+}
+.sp-hero-progress::-webkit-progress-bar { background: transparent; }
+.sp-hero-progress::-webkit-progress-value { background: #e9ceff; border-radius: inherit; }
+.sp-hero-progress::-moz-progress-bar { background: #e9ceff; border-radius: inherit; }
+.sp-learning-hero .sp-hero-links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 14px; margin-block-start: 12px; }
+.sp-learning-hero .sp-hero-links a { color: #fff; font-weight: 650; }
+.sp-learning-hero .sp-hero-links a:hover { text-decoration: underline; }
+.sp-learning-hero .sp-hero-links a:focus-visible { outline-color: #efd9ff; }
+.sp-learning-hero .sp-hero-links .sp-button { min-block-size: 38px; color: #432477; background: #fff; border-color: #fff; }
+.sp-learning-hero .sp-hero-links .sp-button:hover { background: #f5ebff; }
+.sp-hero-art { min-inline-size: 0; margin: 0; display: grid; place-items: center; }
+.sp-hero-art img { display: block; inline-size: min(100%, 22rem); max-block-size: 145px; object-fit: contain; }
+@media (max-width: 620px) {
+  .sp-learning-hero { grid-template-columns: minmax(0, 1fr); }
+  .sp-hero-art { display: none; }
+}

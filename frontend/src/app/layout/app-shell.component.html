@@ -1,4 +1,4 @@
-<div class="shell" *ngIf="auth.user() as currentUser">
+<div class="shell" *ngIf="auth.user() as currentUser" [class.sp-compact]="desktop() && navigationCompact()">
   @if (navigationOpen()) {
     <div class="sp-navigation-backdrop" aria-hidden="true" (click)="closeNavigation()"></div>
   }
@@ -7,7 +7,14 @@
     aria-label="Điều hướng SkillPath">
     <button #navigationClose class="sp-icon-button sp-navigation-close" type="button"
       aria-label="Đóng điều hướng" (click)="closeNavigation()"><sp-icon name="x" /></button>
-    <a class="sp-brand" routerLink="/dashboard" aria-label="SkillPath"><span class="sp-mark" aria-hidden="true"></span><span><strong>SkillPath</strong><small>Talent &amp; Growth</small></span></a>
+    <div class="sp-sidebar-brand">
+      <a class="sp-brand" routerLink="/dashboard" aria-label="SkillPath"><span class="sp-mark" aria-hidden="true"></span><span class="sp-brand-text"><strong>SkillPath</strong><small>Talent &amp; Growth</small></span></a>
+      <button class="sp-icon-button sp-compact-toggle" type="button" aria-controls="skillpath-navigation"
+        [attr.aria-label]="navigationCompact() ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'"
+        [attr.aria-expanded]="!navigationCompact()" (click)="navigationCompact.set(!navigationCompact())">
+        <sp-icon [name]="navigationCompact() ? 'panel-left-open' : 'panel-left-close'" />
+      </button>
+    </div>
     <nav class="sidebar-nav" aria-label="Điều hướng chính">
       @for (group of navigationGroups(); track group.id) {
         <section class="sp-nav-group">
@@ -15,11 +22,12 @@
             [attr.aria-controls]="'nav-group-' + group.id" (click)="toggleGroup(group.id)">
             {{ group.label }} <sp-icon name="chevron-down" />
           </button>
-          <div class="sp-nav-group-links" [id]="'nav-group-' + group.id" [hidden]="!expanded(group.id)">
+          <div class="sp-nav-group-links" [id]="'nav-group-' + group.id" [hidden]="!(desktop() && navigationCompact()) && !expanded(group.id)">
             @for (link of group.links; track link.path) {
               <a class="nav-link" [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page"
                 [routerLinkActiveOptions]="{exact: link.path === '/dashboard' || link.path === '/profile'}">
-                <sp-icon [name]="link.icon" /> {{ link.label }}
+                <sp-icon [name]="link.icon" /> <span class="sp-link-label">{{ link.label }}</span>
+                <span class="sp-rail-tooltip sp-motion-popover" aria-hidden="true">{{ link.label }}</span>
               </a>
             }
           </div>
@@ -34,15 +42,18 @@
         aria-label="Mở điều hướng" aria-controls="skillpath-navigation" [attr.aria-expanded]="navigationOpen()"
         (click)="openNavigation()"><sp-icon name="menu" /></button>
       <nav class="crumb" aria-label="Đường dẫn"><a routerLink="/dashboard">SkillPath</a><span aria-hidden="true">/</span><b aria-current="page">{{ pageTitle() }}</b></nav>
+      <div class="sp-topbar-actions">
       <sp-notification-bell />
       <details #accountDetails class="sp-account">
-        <summary #accountTrigger><span class="avatar" aria-hidden="true">{{ currentUser.username.slice(0, 2).toUpperCase() }}</span><span class="sp-account-name">{{ currentUser.fullName }}</span><sp-icon name="chevron-down" /><span class="sp-account-label">Tài khoản</span></summary>
-        <div class="sp-account-panel">
+        <summary #accountTrigger><sp-avatar [userId]="currentUser.id" [name]="currentUser.fullName" /><span class="sp-account-name">{{ currentUser.fullName }}<small>{{ currentUser.role }}</small></span><sp-icon name="chevron-down" /><span class="sp-account-label">Tài khoản</span></summary>
+        <div class="sp-account-panel sp-motion-popover">
           <strong>{{ currentUser.fullName }}</strong>
           <small>{{ currentUser.role }}</small>
+          <a class="sp-button sp-button--ghost" routerLink="/profile">Hồ sơ và cài đặt</a>
           <button type="button" class="logout-btn" (click)="logout()"><sp-icon name="log-out" /> Đăng xuất</button>
         </div>
       </details>
+      </div>
     </header>
     <div #pageContent class="content" tabindex="-1">
       <router-outlet></router-outlet>

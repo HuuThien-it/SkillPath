@@ -25,7 +25,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
     : request;
 
   return next(authorizedRequest).pipe(catchError((error: HttpErrorResponse) => {
-    if (secured && !!token && error.status === 401) {
+    if (secured && token && token === auth.token() && error.status === 401) {
       auth.logout();
       if (!router.url.startsWith('/login')) {
         void router.navigate(['/login'], { queryParams: { returnUrl: router.url } });

@@ -34,7 +34,7 @@
       @for (row of results.items; track row.proposal.id) {
         @let item = row.proposal;
         <article class="sp-card staffing-card">
-          <div class="staffing-heading"><h2>{{ item.employeeName }}</h2>
+          <div class="staffing-heading"><h2 class="sp-person"><sp-avatar [userId]="item.employeeId" [name]="item.employeeName" />{{ item.employeeName }}</h2>
             <span class="sp-status">{{ statuses[item.status] }}</span></div>
           <p>{{ item.username }} · {{ item.managerName }}</p>
           <p>

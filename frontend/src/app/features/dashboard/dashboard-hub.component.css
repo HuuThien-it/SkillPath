@@ -1,0 +1,189 @@
+:host { display: block; margin-block: 0 14px; container-type: inline-size; }
+.hub { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.hub-panel {
+  min-inline-size: 0; padding: clamp(12px, 2.1cqi, 18px);
+  border: 1px solid var(--sp-border); border-radius: var(--sp-radius);
+  background: var(--sp-surface); box-shadow: var(--sp-shadow-soft);
+}
+.hub-heading { display: flex; align-items: center; gap: 8px; margin-block-end: 10px; min-inline-size: 0; }
+.hub-heading h2 { margin: 0; font-size: var(--sp-section-title); font-weight: 680; line-height: 1.2; }
+.hub-icon, .hub-shortcut-icon {
+  display: inline-grid; flex: none; place-items: center; inline-size: 30px; block-size: 30px;
+  background: #eee6fb; color: #553197; border-radius: 8px;
+}
+.hub-icon sp-icon, .hub-shortcut-icon sp-icon { scale: .84; }
+.hub-count {
+  margin-inline-start: auto; padding: 3px 7px; border-radius: 8px;
+  background: #5b329d; color: white; font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.hub-work { background: linear-gradient(130deg, #f7f3fd, #fcfaff); }
+.hub-work p, .hub-team p { margin: 0 0 7px; }
+.hub-work .hub-empty { color: #4d3e65; }
+.hub-follow { color: var(--sp-muted); font-size: var(--sp-text-small); }
+.hub-work .sp-dashboard-list { margin-block-end: 7px; }
+.hub-work .sp-dashboard-list li + li { margin-block-start: 5px; padding-block-start: 5px; }
+.hub-team ul { display: grid; gap: 6px; margin: 0 0 7px; padding: 0; list-style: none; }
+.hub-team .sp-person { padding: 3px 2px; color: var(--sp-link); text-decoration: none; }
+.hub-team .sp-person:hover { text-decoration: underline; }
+.hub-link {
+  display: inline-flex; align-items: center; gap: 4px; min-block-size: 36px; color: var(--sp-link);
+  font-size: var(--sp-text-small); font-weight: 700; text-decoration: none;
+}
+.hub-link:hover { text-decoration: underline; }
+.hub-link sp-icon { scale: .8; }
+.hub-loading .sp-skeleton { display: block; inline-size: min(8rem, 100%); block-size: 7px; margin-block-start: 8px; }
+.hub-shortcuts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 7px;
+}
+.hub-shortcut {
+  display: flex; align-items: center; gap: 7px; min-block-size: 48px; min-inline-size: 0;
+  padding: 6px 8px; border: 1px solid #eee8f6; border-radius: 10px; background: #fbf9ff;
+  color: #382456; font-size: var(--sp-text-small); font-weight: 650; line-height: 1.3;
+  text-decoration: none; overflow-wrap: anywhere;
+}
+.hub-shortcut:hover { background: #f3ecfc; border-color: #d9c9f1; }
+.hub-shortcut-arrow { margin-inline-start: auto; color: #72579e; scale: .7; }
+@container (min-width: 590px) {
+  .hub { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .hub--manager { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .hub--manager .hub-access { grid-column: 1 / -1; }
+}
+@container (min-width: 960px) {
+  .hub--employee .hub-shortcuts { grid-template-columns: repeat(5, minmax(0,1fr)); }
+}
+@container (min-width: 1000px) {
+  .hub--manager { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 2fr); }
+  .hub--manager .hub-access { grid-column: auto; }
+}
+@container (max-width: 400px) {
+  .hub-shortcuts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hub-shortcut-arrow { display: none; }
+  .hub-shortcut-icon { inline-size: 26px; block-size: 26px; }
+}
+
+/* BEGIN SKILLPATH MANAGEMENT CLASSIC V2 */
+/* Scoped to ADMIN, HR and MANAGER only. Employee styles remain untouched. */
+.hub.hub--management-classic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "work access";
+  align-items: stretch;
+  gap: 12px;
+  margin-block: 28px 30px;
+}
+.hub.hub--management-classic.hub--manager {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "team team" "work access";
+}
+.hub.hub--management-classic .hub-panel {
+  display: block;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--sp-border, #e3dfeb);
+  border-radius: 16px;
+  box-shadow: var(--sp-shadow-soft, 0 4px 16px rgb(43 25 71 / 4%));
+}
+.hub.hub--management-classic .hub-work {
+  grid-area: work;
+  background: #eee9fb;
+  border-color: #ddd5ef;
+}
+.hub.hub--management-classic .hub-access {
+  grid-area: access;
+  background: var(--sp-surface, #fff);
+}
+.hub.hub--management-classic .hub-team { grid-area: team; }
+.hub.hub--management-classic .hub-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; }
+.hub.hub--management-classic .hub-heading h2 { margin: 0; font-size: 1.12rem; line-height: 1.35; }
+.hub.hub--management-classic .hub-work .hub-icon { display: none; }
+.hub.hub--management-classic .hub-classic-counts { margin: 0 0 10px; font-size: .84rem; color: var(--sp-muted, #5e586b); }
+.hub.hub--management-classic .hub-work .sp-dashboard-list { margin-block: 0 10px; }
+.hub.hub--management-classic .hub-work .sp-dashboard-list li { border: 0; margin: 0; padding: 3px 0; }
+.hub.hub--management-classic .hub-work .hub-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: fit-content; max-width: 100%; min-height: 40px;
+  margin: 2px 0 0; padding: 10px 14px;
+  border-radius: 9px; background: var(--sp-primary, #6941f5);
+  border: 1px solid transparent; color: #fff;
+  font-size: .84rem; font-weight: 650; text-decoration: none;
+}
+.hub.hub--management-classic .hub-work .hub-link:hover { filter: brightness(.94); }
+.hub.hub--management-classic .hub-work .hub-link sp-icon { display: none; }
+.hub.hub--management-classic .hub-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.hub.hub--management-classic .hub-shortcut {
+  display: flex; align-items: center; justify-content: flex-start;
+  min-height: 44px; min-width: 0; padding: 9px 12px; gap: 8px;
+  border: 1px solid #bdb8c6; border-radius: 9px; background: transparent;
+  color: var(--sp-link, #5936bd); font-size: .84rem; font-weight: 650;
+  line-height: 1.35; text-decoration: none; overflow-wrap: anywhere;
+}
+.hub.hub--management-classic .hub-shortcut:hover { background: #f4efff; border-color: var(--sp-primary, #6941f5); }
+.hub.hub--management-classic .hub-shortcut-icon { display: inline-flex; flex: 0 0 auto; width: auto; height: auto; padding: 0; background: transparent; color: inherit; }
+.hub.hub--management-classic .hub-shortcut-arrow { display: none; }
+.hub.hub--management-classic :where(.hub-shortcut, .hub-link):focus-visible { outline: 2px solid var(--sp-primary, #6941f5); outline-offset: 3px; }
+@media (max-width: 1250px) {
+  .hub.hub--management-classic .hub-shortcuts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hub.hub--management-classic .hub-panel { padding: 18px; }
+}
+@media (max-width: 800px) {
+  .hub.hub--management-classic { grid-template-columns: minmax(0,1fr); grid-template-areas: "work" "access"; margin-block: 16px 20px; }
+  .hub.hub--management-classic.hub--manager { grid-template-columns: minmax(0,1fr); grid-template-areas: "team" "work" "access"; }
+}
+@media (max-width: 400px) {
+  .hub.hub--management-classic .hub-shortcuts { grid-template-columns: minmax(0,1fr); }
+  .hub.hub--management-classic .hub-panel { padding: 14px; }
+}
+/* END SKILLPATH MANAGEMENT CLASSIC V2 */
+
+/* BEGIN SKILLPATH MANAGER TEAM COMPACT V3 */
+.hub.hub--management-classic.hub--manager {
+  margin-block-start: 12px;
+}
+.hub.hub--management-classic.hub--manager .hub-team {
+  padding: 16px 20px;
+}
+.hub.hub--management-classic.hub--manager .hub-team .hub-heading {
+  margin-block-end: 12px;
+}
+.hub.hub--management-classic.hub--manager .hub-team > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 10px;
+  list-style: none;
+}
+.hub.hub--management-classic.hub--manager .hub-team > ul > li {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.hub.hub--management-classic.hub--manager .hub-team > ul > li > a.sp-person {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  height: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--sp-border, #e3dfeb);
+  border-radius: 10px;
+  background: #faf8fe;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.hub.hub--management-classic.hub--manager .hub-team > ul > li > a.sp-person:hover {
+  background: #f0ebfc;
+  border-color: var(--sp-primary, #6941f5);
+}
+.hub.hub--management-classic.hub--manager .hub-team > ul > li > a.sp-person:focus-visible {
+  outline: 2px solid var(--sp-primary, #6941f5);
+  outline-offset: 2px;
+}
+.hub.hub--management-classic.hub--manager .hub-team sp-avatar { flex-shrink: 0; }
+.hub.hub--management-classic.hub--manager .hub-team > .hub-link { margin-block: 0; }
+@media (max-width: 480px) {
+  .hub.hub--management-classic.hub--manager .hub-team { padding: 14px; }
+  .hub.hub--management-classic.hub--manager .hub-team > ul { grid-template-columns: minmax(0, 1fr); }
+}
+/* END SKILLPATH MANAGER TEAM COMPACT V3 */

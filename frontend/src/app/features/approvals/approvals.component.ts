@@ -14,10 +14,12 @@ import { forkJoin, Observable } from 'rxjs';
 
 import { SkillTaxonomyComponent } from '../skills/skill-taxonomy.component';
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [EvidenceComponent, CommonModule, FormsModule, ModalDirective, SkillTaxonomyComponent],
+  imports: [AvatarComponent, EvidenceComponent, CommonModule, FormsModule, ModalDirective, SkillTaxonomyComponent],
   templateUrl: './approvals.component.html',
   styleUrls: ['./approvals.component.css', '../hr/hr.css']
 })

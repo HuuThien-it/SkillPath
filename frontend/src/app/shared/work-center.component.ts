@@ -44,7 +44,7 @@ interface MessagingHealth {
   selector: 'sp-work-center',
   imports: [DatePipe, FormsModule, RouterLink, StaffingPager],
   template: `
-    <header class="sp-page-header"><div><h1>Trung tâm công việc</h1></div></header>
+    <header class="sp-page-header"><div><h1>Trung tâm công việc</h1><p>Xử lý việc được giao và theo dõi tiến độ nghiệp vụ.</p></div></header>
     @if (admin) {
       <section class="sp-card work-card" aria-labelledby="messaging-title">
         <h2 id="messaging-title">Vận hành thông báo</h2>
@@ -93,7 +93,7 @@ interface MessagingHealth {
       @for (item of result.items; track item.area + ':' + item.id + ':' + item.title) {
         <article class="sp-card work-card">
           <h2>{{ item.title }}</h2>
-          <span class="sp-status">{{ item.state === 'ACTION' ? 'Cần xử lý' : 'Theo dõi' }}</span>
+          <span class="sp-status" [class.sp-work-action]="item.state === 'ACTION'">{{ item.state === 'ACTION' ? 'Cần xử lý' : 'Theo dõi' }}</span>
           <p>{{ areaLabels[item.area] }} · {{ item.detail }}</p>
           <small>{{ item.occurredAt | date:'dd/MM/yyyy' }}</small>
           @if (item.path !== '/work-center') { <a class="sp-button" [routerLink]="path(item)" [queryParams]="params(item)">Mở nghiệp vụ</a> }
