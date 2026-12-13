@@ -15,7 +15,8 @@ class ChannelDeliveryMySqlTest {
     @Test
     void fencesExpiredPublisherAndDeduplicatesAfterConsumerCommit() throws Exception {
         String schema = System.getenv("SKILLPATH_MESSAGING_QA_SCHEMA");
-        String url = "jdbc:mysql://127.0.0.1:3306/" + schema + "?characterEncoding=UTF-8";
+        String port = System.getenv().getOrDefault("SKILLPATH_QA_MYSQL_PORT", "3306");
+        String url = "jdbc:mysql://127.0.0.1:" + port + "/" + schema + "?characterEncoding=UTF-8";
         try (var connection = DriverManager.getConnection(url, System.getenv("DB_USERNAME"), System.getenv("DB_PASSWORD"))) {
             connection.setAutoCommit(false);
             try {

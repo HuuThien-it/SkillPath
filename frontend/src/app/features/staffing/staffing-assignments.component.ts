@@ -11,9 +11,11 @@ import { StaffingApi, staffingError } from './staffing-api.service';
 import { ASSIGNMENT_STATUS, Assignment, AssignmentFilterOptions, AssignmentFilters, AssignmentInput, Page, WORKLOAD_CONTEXT } from './staffing.models';
 import { StaffingPager } from './staffing-widgets';
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
 @Component({
   selector: 'sp-staffing-assignments',
-  imports: [DatePipe, FormsModule, ModalDirective, StaffingPager],
+  imports: [AvatarComponent, DatePipe, FormsModule, ModalDirective, StaffingPager],
   styleUrl: './staffing.css',
   template: `
     @if (!project()) {
@@ -113,7 +115,7 @@ import { StaffingPager } from './staffing-widgets';
           @for (entry of results.items; track entry.id) {
             <article class="sp-card staffing-card">
               <div class="staffing-heading">
-                <h2>{{ self ? entry.projectName : entry.employeeName }}</h2>
+                <h2 class="sp-person">@if (!self) { <sp-avatar [userId]="entry.employeeId" [name]="entry.employeeName" /> }{{ self ? entry.projectName : entry.employeeName }}</h2>
                 <span class="sp-status">{{ statuses[entry.status] }}</span>
               </div>
               <p>{{ entry.roleName }} @if (!self && !project()) { · {{ entry.projectName }} }</p>

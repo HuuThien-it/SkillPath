@@ -8,6 +8,8 @@ import { EmployeeProject, Employment } from '../employee/employee.models';
 import { ProjectSummaryComponent } from '../employee/project-summary.component';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
+import { AvatarComponent } from '../../shared/avatar.component';
+import { AvatarEditorComponent } from './avatar-editor.component';
 
 interface UserProfile {
   id: number;
@@ -26,7 +28,7 @@ type EditableProfile = Pick<UserProfile, 'fullName' | 'email' | 'phone' | 'locat
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProjectSummaryComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ProjectSummaryComponent, AvatarComponent, AvatarEditorComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css', '../employee/employee.css']
 })
@@ -160,12 +162,6 @@ export class ProfileComponent implements OnInit {
         this.error.set(this.messageFor(err));
       }
     });
-  }
-
-  initials(name: string): string {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return 'SP';
-    return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toLocaleUpperCase('vi');
   }
 
   private fromProfile(profile: UserProfile): EditableProfile {

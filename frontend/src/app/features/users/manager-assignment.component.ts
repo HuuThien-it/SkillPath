@@ -9,9 +9,11 @@ import { ConfirmDialogService } from '../../shared/confirm-dialog.component';
 import { SearchableComboboxComponent, SearchOption } from '../../shared/searchable-combobox.component';
 import { AdminApi, AssignmentDetails, Department, adminError } from './admin-api.service';
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
 @Component({
   selector: 'app-manager-assignment',
-  imports: [FormsModule, DatePipe, RouterLink, SearchableComboboxComponent],
+  imports: [AvatarComponent, FormsModule, DatePipe, RouterLink, SearchableComboboxComponent],
   templateUrl: './manager-assignment.component.html',
   styleUrl: './user-management.component.css'
 })

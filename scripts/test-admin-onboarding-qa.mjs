@@ -3,7 +3,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {writeFile} from 'node:fs/promises';
 
 const origin = process.env.SKILLPATH_ONBOARDING_QA_API ?? 'http://127.0.0.1:18091/api';
-assert.ok(['http://127.0.0.1:18091/api', 'http://127.0.0.1:18092/api'].includes(origin));
+assert.ok(['http://127.0.0.1:18091/api', 'http://127.0.0.1:18092/api', 'http://127.0.0.1:18117/api'].includes(origin));
 const password = process.env.SKILLPATH_QA_ADMIN_PASSWORD;
 assert.ok(password, 'Set the QA-only admin password');
 const tag = Date.now().toString(36);

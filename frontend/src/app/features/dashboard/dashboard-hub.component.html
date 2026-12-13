@@ -1,0 +1,70 @@
+<div class="hub" [class.hub--manager]="role() === 'MANAGER'" [class.hub--employee]="role() === 'EMPLOYEE'" [class.hub--management-classic]="role() !== 'EMPLOYEE'">
+  @if (role() === 'MANAGER') {
+    <section class="hub-panel hub-team sp-motion-enter" aria-labelledby="dashboard-team-title">
+      <header class="hub-heading">
+        <span class="hub-icon"><sp-icon name="users-round" /></span>
+        <h2 id="dashboard-team-title">Đội ngũ trực tiếp</h2>
+      </header>
+      @if (team(); as data) {
+        <ul>
+          @for (person of data.items; track person.id) {
+            <li><a class="sp-person" [routerLink]="['/manager/employees', person.id]">
+              <sp-avatar [userId]="person.id" [name]="person.name" [size]="30" /> {{ person.name }}
+            </a></li>
+          } @empty { <li>Chưa có nhân viên thuộc phạm vi quản lý.</li> }
+        </ul>
+        <a class="hub-link" routerLink="/manager/employees">Xem {{ data.total }} nhân viên <sp-icon name="chevron-right" /></a>
+      } @else if (teamError()) {
+        <p role="alert">Không thể tải đội ngũ. <a routerLink="/manager/employees">Mở danh sách nhân viên</a></p>
+      } @else {
+        <p class="hub-loading" role="status">Đang tải đội ngũ… <span class="sp-skeleton" aria-hidden="true"></span></p>
+      }
+    </section>
+  }
+  <section class="hub-panel hub-work sp-motion-enter" aria-labelledby="dashboard-work-title">
+    <header class="hub-heading">
+      <span class="hub-icon"><sp-icon name="clipboard-check" /></span>
+      <h2 id="dashboard-work-title">Công việc cần xử lý</h2>
+      @if (work(); as data) {
+        @if (role() === 'EMPLOYEE' && data.counts.action > 0) { <span class="hub-count" aria-label="Số công việc cần xử lý">{{ data.counts.action }}</span> }
+      }
+    </header>
+    @if (work(); as data) {
+      @if (role() !== 'EMPLOYEE') {
+        <p class="hub-classic-counts"><strong>{{ data.counts.action }}</strong> cần xử lý · {{ data.counts.followUp }} đang theo dõi</p>
+      }
+      @if (data.items.length) {
+        <ul class="sp-dashboard-list">
+          @for (item of data.items; track item.area + ':' + item.id) {
+            <li><a [routerLink]="router.parseUrl(item.path)">{{ item.title }}</a></li>
+          }
+        </ul>
+      } @else { <p class="hub-empty">Bạn không có công việc chờ xử lý.</p> }
+      @if (role() === 'EMPLOYEE' && data.counts.followUp > 0) { <p class="hub-follow">{{ data.counts.followUp }} mục đang theo dõi</p> }
+    } @else if (workError()) {
+      <p role="alert">Không thể tải công việc gần đây.</p>
+    } @else {
+      <p class="hub-loading" role="status">Đang tải công việc… <span class="sp-skeleton" aria-hidden="true"></span></p>
+    }
+    <a routerLink="/work-center" class="hub-link">Mở Trung tâm công việc <sp-icon name="chevron-right" /></a>
+  </section>
+  <section class="hub-panel hub-access sp-motion-enter" aria-labelledby="dashboard-shortcuts-title">
+    <header class="hub-heading">
+      <h2 id="dashboard-shortcuts-title">Truy cập nhanh</h2>
+    </header>
+    <div class="hub-shortcuts">
+      @for (shortcut of shortcuts(); track shortcut.path) {
+        <a class="hub-shortcut sp-lift" [routerLink]="shortcut.path">
+          <span class="hub-shortcut-icon"><sp-icon [name]="shortcut.icon" /></span>
+          <span>{{ shortcut.text }}</span>
+          <sp-icon class="hub-shortcut-arrow" name="chevron-right" />
+        </a>
+      }
+      <a class="hub-shortcut sp-lift" routerLink="/notifications">
+        <span class="hub-shortcut-icon"><sp-icon name="bell" /></span>
+        <span>Thông báo</span>
+        <sp-icon class="hub-shortcut-arrow" name="chevron-right" />
+      </a>
+    </div>
+  </section>
+</div>

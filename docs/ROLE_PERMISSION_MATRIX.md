@@ -32,3 +32,14 @@ Các điểm xác nhận đặc biệt gồm phiên cũ khi account bị khóa, 
 | EMPLOYEE | Mức phù hợp và gợi ý phát triển của chính mình trên dự án đã công bố |
 
 API kiểm lại scope cho tất cả ID so sánh. Nếu có ID nằm ngoài phạm vi, trả 404 cho toàn bộ yêu cầu. [Chi tiết API](API_DOCUMENTATION.md).
+
+## Avatar V3.3.1
+
+| Vai trò | Avatar đầy đủ | Thumbnail |
+| --- | --- | --- |
+| ADMIN | Quản lý của mình | Tài khoản theo quyền quản trị |
+| HR | Quản lý của mình | Của mình và Employee theo Directory HR |
+| MANAGER | Quản lý của mình | Của mình và Employee có quan hệ trong `manager_employee_scope` hiện tại |
+| EMPLOYEE | Quản lý của mình | Của mình |
+
+Kiểm tra quyền thumbnail ở từng truy vấn batch bằng tài khoản đang hoạt động. Mất scope có hiệu lực cho yêu cầu tiếp theo. Team Directory và tag kỹ năng giữ điều kiện role/scope của Directory. [Chi tiết quyền và lưu trữ Avatar](AVATAR_MANAGEMENT.md).

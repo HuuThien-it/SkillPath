@@ -1,120 +1,185 @@
-.shell .sidebar{background:var(--sp-navy);padding:24px 16px}
-.shell .sidebar .sp-brand{margin:0 8px 38px}
-.shell .nav-group-label{color:#a8bddb}
-.shell .sidebar .nav-link{color:#dbe8fa;text-decoration:none;font-size:13px}
-.shell .sidebar .nav-link:hover{background:#223b5d}
-.shell .sidebar .nav-link.active{background:var(--sp-primary);color:#fff}
-.shell .topbar{background:var(--sp-surface);border-color:var(--sp-border)}
-.shell .crumb a{color:var(--sp-muted);text-decoration:none}
-.shell .avatar{background:var(--sp-background);color:var(--sp-primary)}
-.sp-account{position:relative}
-.sp-account summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;color:var(--sp-text);font-size:12px;font-weight:700}
-.sp-account summary::-webkit-details-marker{display:none}
-.sp-account-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.sp-account-panel{position:absolute;z-index:20;right:0;top:calc(100% + 12px);display:grid;gap:8px;min-width:190px;padding:14px;border:1px solid var(--sp-border);border-radius:12px;background:var(--sp-surface);box-shadow:0 12px 32px #14243c22}
-.sp-account-panel small{color:var(--sp-muted)}
-.sp-account-panel .logout-btn{text-align:left;color:var(--sp-primary);margin-top:4px}
-@media(max-width:700px){.shell .sidebar{padding:16px}.shell .sidebar .sp-brand{margin:0}.shell .topbar{padding:0 16px}.sp-account-name{display:none}}
-
-/* Keep the account panel within the viewport, above page content. */
-.sp-account{z-index:30;flex-shrink:0}
-.sp-account summary:focus-visible{outline:2px solid var(--sp-primary);outline-offset:4px;border-radius:6px}
-.sp-account-panel{max-width:calc(100vw - 32px);overflow-wrap:anywhere}
-@media(max-width:700px){.shell .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shell .topbar{gap:12px}}
-
+.shell {
+  --sp-sidebar-size: 15.25rem;
+  --sp-rail-size: 4.5rem;
+  --sp-sidebar-ink: #4b3d63;
+}
 html body .shell .sidebar {
   position: sticky;
-  top: 0;
-  align-self: flex-start;
+  z-index: 35;
+  inset-block-start: 0;
+  align-self: start;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  min-height: 0;
+  block-size: 100dvh;
+  min-block-size: 0;
+  padding: 18px 12px;
+  border-inline-end: 1px solid var(--sp-border);
+  background: #fff;
+  box-shadow: none;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-color: var(--sp-sidebar-active) var(--sp-sidebar);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
-.shell .sidebar .sp-brand { margin-block: 0 var(--sp-space-6); flex: none; }
-.shell .sidebar-nav { display: grid; gap: 3px; }
-html body .shell .sidebar .nav-link {
-  width: 100%;
-  height: auto;
-  margin: 0;
-  padding: 8px 12px;
-  font-size: var(--sp-text-small);
-  line-height: 1.35;
-  white-space: normal;
-}
-.shell .sidebar-nav + .nav-link { margin-top: var(--sp-space-4) !important; }
-.shell .nav-group-label { padding: 10px 12px 5px; }
-.shell .sidebar :where(a, button):focus-visible { outline-color: #cbbcff; }
-.shell .sp-account summary { min-height: var(--sp-control-height); }
-.shell .sp-account .logout-btn { display: inline-flex; align-items: center; gap: 8px; }
-.shell .sp-navigation-trigger,
-.shell .sp-navigation-close,
-.shell .sp-navigation-backdrop { display: none; }
-
-@media (max-width: 800px) {
-  html body .shell { display: block; }
-  html body .shell .sidebar {
-    position: fixed;
-    z-index: 61;
-    inset: 0 auto 0 0;
-    width: min(19rem, calc(100vw - 3rem));
-    min-width: 0;
-    padding: 20px 14px;
-    visibility: hidden;
-    transform: translateX(-100%);
-    transition: transform .2s ease, visibility .2s;
-  }
-  html body .shell .sidebar.is-open { visibility: visible; transform: translateX(0); }
-  .shell .sidebar-nav { margin: 0; }
-  html body .shell .sidebar .nav-group-label { display: block; }
-  .shell .sp-navigation-backdrop {
-    display: block;
-    position: fixed;
-    z-index: 60;
-    inset: 0;
-    background: rgb(33 27 58 / 60%);
-  }
-  .shell .sp-navigation-trigger, .shell .sp-navigation-close { display: inline-flex; }
-  .shell .sp-navigation-close {
-    position: absolute;
-    inset: 18px 14px auto auto;
-    --button-bg: var(--sp-sidebar-hover);
-    --button-color: #fff;
-    --button-border: transparent;
-    --button-hover: var(--sp-sidebar-active);
-  }
-  html body .shell .topbar { padding-inline: 12px; gap: 10px; justify-content: flex-start; }
-  .shell .crumb { flex: 1; }
-  .sp-account-name { display: none; }
-  .shell:has(.sidebar.is-open) { height: 100dvh; overflow: hidden; }
-}
-.shell .sp-nav-group-trigger {
-  width: 100%;
+html body .shell .sidebar:is(:hover, :focus-within) { scrollbar-color: #e1d7f0 transparent; }
+.shell .sp-sidebar-brand {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
-  gap: .4rem;
-  padding: .55rem .65rem;
-  background: transparent;
-  color: #ede9fe;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 1px 3px 13px;
+  margin-block-end: 14px;
+  border-block-end: 1px solid var(--sp-border);
+}
+.shell .sidebar .sp-brand { margin: 0; min-inline-size: 0; color: #27183d; gap: 9px; white-space: nowrap; }
+.shell .sidebar .sp-brand strong { font-size: 19px; font-weight: 760; }
+.shell .sidebar .sp-brand small { color: #5f5574; }
+.shell .sidebar .sp-mark { inline-size: 38px; block-size: 38px; }
+.shell .sidebar-nav { display: grid; gap: 7px; }
+.shell .sp-nav-group-trigger {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 7px 9px;
   border: 0;
-  border-radius: .5rem;
+  border-radius: 8px;
+  background: transparent;
+  color: #625575;
   font: inherit;
-  font-size: .79rem;
+  line-height: 1.4;
+  font-size: .72rem;
   font-weight: 650;
   text-align: start;
   cursor: pointer;
+  transition: background-color var(--sp-motion-fast) var(--sp-ease-out);
 }
-.shell .sp-nav-group-trigger:hover { background: var(--sp-sidebar-hover); }
-.shell .sp-nav-group-trigger:focus-visible { outline: 2px solid #ddd6fe; outline-offset: -2px; }
-.shell .sp-nav-group-trigger sp-icon { transform: rotate(-90deg); }
+.shell .sp-nav-group-trigger:hover { background: #f6f2fb; }
+.shell .sp-nav-group-trigger sp-icon {
+  transform: rotate(-90deg);
+  transition: transform var(--sp-motion-fast) var(--sp-ease-out);
+}
 .shell .sp-nav-group-trigger[aria-expanded="true"] sp-icon { transform: none; }
-.shell .sp-nav-group-links { padding-inline-start: .35rem; }
+.shell .sp-nav-group-links { display: grid; gap: 2px; }
 .shell .sp-nav-group-links[hidden] { display: none; }
+html body .shell .sidebar .nav-link {
+  inline-size: 100%;
+  min-block-size: 39px;
+  block-size: auto;
+  margin: 0;
+  padding: 7px 9px;
+  gap: 9px;
+  border-radius: 8px;
+  color: var(--sp-sidebar-ink);
+  font-size: var(--sp-text-small);
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: normal;
+  transition: background-color var(--sp-motion-fast) var(--sp-ease-out), color var(--sp-motion-fast) var(--sp-ease-out);
+}
+html body .shell .sidebar .nav-link:hover { background: #f5effc; color: #3e2275; }
+html body .shell .sidebar .nav-link.active { background: #ece4fb; color: #432082; font-weight: 700; }
+.shell .sidebar :where(a, button):focus-visible { outline: 2px solid var(--sp-primary); outline-offset: -2px; }
 
-@media (prefers-reduced-motion: reduce) {
-  html body .shell .sidebar { transition: none; }
+html body .shell .topbar {
+  min-block-size: 62px;
+  block-size: auto;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 8px clamp(16px, 3vw, 42px);
+}
+.shell .crumb { display: flex; flex: 1; align-items: center; gap: 9px; min-inline-size: 0; }
+.shell .crumb a { flex: none; color: var(--sp-muted); text-decoration: none; }
+.shell .crumb b { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+.shell .sp-topbar-actions { display: flex; flex: none; align-items: center; gap: 14px; margin-inline-start: auto; }
+.shell .sp-account { position: relative; z-index: 30; flex: none; }
+.shell .sp-account summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 3px;
+  min-block-size: var(--sp-control-height);
+  list-style: none;
+  cursor: pointer;
+  color: var(--sp-text);
+  font-size: .78rem;
+  font-weight: 650;
+}
+.shell .sp-account summary::-webkit-details-marker { display: none; }
+.shell .sp-account summary:focus-visible { outline: 2px solid var(--sp-primary); outline-offset: 3px; border-radius: 8px; }
+.shell .sp-account-name { max-inline-size: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shell .sp-account-name small { display: block; font-size: .66rem; color: var(--sp-muted); }
+.shell .sp-account-label, .shell.sp-compact .sp-link-label {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.shell .sp-account-panel {
+  position: absolute; z-index: 20; inset-inline-end: 0; inset-block-start: calc(100% + 8px);
+  display: grid; gap: 8px; min-inline-size: 190px; max-inline-size: calc(100vw - 32px); padding: 12px;
+  border: 1px solid var(--sp-border); border-radius: 12px; background: var(--sp-surface);
+  box-shadow: 0 12px 32px #23144222; overflow-wrap: anywhere;
+}
+.shell .sp-account-panel small { color: var(--sp-muted); }
+.shell .sp-account-panel .logout-btn { display: inline-flex; align-items: center; gap: 8px; text-align: start; }
+html body .shell .content { width: 100%; max-width: none; padding-block-start: clamp(17px, 2vw, 29px); }
+.shell .sp-navigation-trigger, .shell .sp-navigation-close, .shell .sp-navigation-backdrop,
+.shell .sp-compact-toggle, .shell .sp-rail-tooltip { display: none; }
+
+@media (min-width: 801px) {
+  html body .shell {
+    display: grid;
+    grid-template-columns: var(--sp-sidebar-size) minmax(0,1fr);
+    transition: grid-template-columns var(--sp-motion-rail) var(--sp-ease-in-out);
+  }
+  html body .shell .sidebar { width: auto; min-width: 0; }
+  .shell .sp-compact-toggle { display: inline-grid; place-items: center; inline-size: 36px; min-block-size: 36px; padding: 0; }
+  html body .shell.sp-compact { --sp-sidebar-size: var(--sp-rail-size); }
+  .shell.sp-compact .sp-sidebar-brand { flex-direction: column; justify-content: center; gap: 5px; padding-inline: 0; }
+  .shell.sp-compact .sp-brand-text, .shell.sp-compact .sp-nav-group-trigger { display: none; }
+  .shell.sp-compact .sidebar-nav { gap: 3px; }
+  html body .shell.sp-compact .sidebar .nav-link { justify-content: center; padding-inline: 4px; }
+  .shell.sp-compact .nav-link:is(:hover, :focus-visible) .sp-rail-tooltip { display: block; }
+  .shell.sp-compact .sp-rail-tooltip {
+    position: fixed;
+    z-index: 1;
+    inset-inline-start: calc(var(--sp-rail-size) - 3px);
+    max-inline-size: 15rem;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #2d1c46;
+    color: #fff;
+    box-shadow: 0 3px 12px #25153825;
+    pointer-events: none;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .shell { --sp-sidebar-size: 13.5rem; }
+  .shell .sp-account-name { max-inline-size: 9rem; }
+}
+@media (max-width: 800px) {
+  html body .shell { display: block; }
+  html body .shell .sidebar {
+    position: fixed; z-index: 61; inset: 0 auto 0 0;
+    width: min(19rem, calc(100vw - 3rem)); min-width: 0; padding: 18px 12px;
+    visibility: hidden; transform: translateX(-100%);
+    transition: transform var(--sp-motion-rail) var(--sp-ease-out);
+  }
+  html body .shell .sidebar.is-open { visibility: visible; transform: translateX(0); }
+  .shell .sp-navigation-backdrop { display: block; position: fixed; z-index: 60; inset: 0; background: rgb(33 27 58 / 60%); }
+  .shell .sp-navigation-trigger, .shell .sp-navigation-close { display: inline-flex; }
+  .shell .sp-navigation-close {
+    position: absolute; inset: 13px 12px auto auto;
+    --button-bg: #f3edf9; --button-color: var(--sp-primary); --button-border: transparent; --button-hover: #e8dcfb;
+  }
+  html body .shell .topbar { padding-inline: 12px; gap: 8px; }
+  .shell .sp-topbar-actions { gap: 9px; }
+  .shell .sp-account-name { display: none; }
+  .shell:has(.sidebar.is-open) { height: 100dvh; overflow: hidden; }
+}
+@media (max-width: 420px) {
+  .shell .crumb { gap: 5px; }
+  .shell .crumb a { max-inline-size: 4.5rem; }
+  .shell .sp-topbar-actions { gap: 6px; }
 }

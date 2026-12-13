@@ -4,12 +4,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { IconComponent } from './icon.component';
 import { StaffingPager } from '../features/staffing/staffing-widgets';
 import { NOTIFICATION_TYPES, NotificationItem, NotificationPage, NotificationsService } from './notifications.service';
 
 @Component({
   selector: 'sp-notification-center',
-  imports: [DatePipe, FormsModule, StaffingPager],
+  imports: [DatePipe, FormsModule, StaffingPager, IconComponent],
   template: `
     <header class="sp-page-header"><div><h1>Thông báo</h1></div></header>
     <section aria-label="Bộ lọc thông báo" class="sp-card sp-filters">
@@ -31,15 +32,21 @@ import { NOTIFICATION_TYPES, NotificationItem, NotificationPage, NotificationsSe
     } @else if (data(); as page) {
       <p role="status">{{ page.total }} thông báo</p>
       @for (item of page.items; track item.id) {
-        <article class="sp-card" style="margin-block:.75rem">
-          <h2>{{ item.title }}</h2>
-          @if (!item.readAt) { <span class="sp-status">Chưa đọc</span> }
-          <p>{{ item.body }}</p>
-          <p>{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
-          <button type="button" class="sp-button sp-button--primary" [disabled]="saving()" (click)="open(item)">Mở chi tiết</button>
-          @if (!item.readAt) {
-            <button type="button" class="sp-button" [disabled]="saving()" (click)="read(item, false)">Đánh dấu đã đọc</button>
-          }
+        <article class="sp-card sp-notification-item" [class.is-unread]="!item.readAt">
+          <span class="sp-notification-symbol" aria-hidden="true"><sp-icon [name]="iconFor(item.kind)" /></span>
+          <div>
+            <h2>{{ item.title }}</h2>
+            <div class="sp-person"><time [attr.datetime]="item.createdAt">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</time>
+              @if (!item.readAt) { <span class="sp-status">Chưa đọc</span> }
+            </div>
+            <p>{{ item.body }}</p>
+            <div class="sp-notification-actions">
+              <button type="button" class="sp-button sp-button--primary" [disabled]="saving()" (click)="open(item)">Mở chi tiết</button>
+              @if (!item.readAt) {
+                <button type="button" class="sp-button" [disabled]="saving()" (click)="read(item, false)">Đánh dấu đã đọc</button>
+              }
+            </div>
+          </div>
         </article>
       } @empty { <p class="sp-card sp-empty">Không có thông báo phù hợp.</p> }
       <sp-staffing-pager [page]="page.page" [size]="page.size" [total]="page.total" (change)="load($event)" />
@@ -61,6 +68,15 @@ export class NotificationCenterComponent {
   kind = '';
 
   ngOnInit() { this.load(0); }
+
+  iconFor(kind: string): string {
+    if (kind.startsWith('STAFF_')) return 'briefcase-business';
+    if (kind.startsWith('CYCLE_')) return 'clipboard-list';
+    if (kind.startsWith('ORG_')) return 'network';
+    if (kind.startsWith('SECURITY_')) return 'shield-check';
+    if (kind === 'POSITION_MATCH') return 'target';
+    return 'clipboard-check';
+  }
 
   load(page: number) {
     this.request?.unsubscribe();

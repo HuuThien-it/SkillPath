@@ -90,7 +90,7 @@
             <thead><tr><th scope="col">Họ và tên</th><th scope="col">Tên đăng nhập</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th></tr></thead>
             <tbody>
               @for (member of selected.members; track member.id) {
-                <tr><td>{{ member.fullName }}</td><td>{{ member.username }}</td><td>{{ member.role }}</td>
+                <tr><td><span class="sp-person"><sp-avatar [userId]="member.id" [name]="member.fullName" />{{ member.fullName }}</span></td><td>{{ member.username }}</td><td>{{ member.role }}</td>
                     <td>{{ member.active ? 'Hoạt động' : 'Đã khóa' }}</td></tr>
               }
             </tbody>

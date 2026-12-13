@@ -3,15 +3,42 @@
 } @else if (role === 'MANAGER') {
   <app-manager-report view="dashboard" />
 } @else if (role === 'EMPLOYEE') {
-  <div class="sp-page-header">
+  <div class="sp-page-header sp-bento-heading">
     <div><h1>Tổng quan năng lực cá nhân</h1>
       <p>Theo dõi kỹ năng đã xác nhận, đề xuất và tiến độ phát triển.</p></div>
     <button class="refresh-button" type="button" (click)="refresh()" [disabled]="busy()">Tải lại</button>
   </div>
-  @if (busy()) { <p role="status">Đang tải tổng quan…</p> }
+  @if (user(); as person) {
+    <section class="sp-learning-hero sp-motion-enter" aria-label="Chào mừng và lộ trình">
+      <div>
+        <div class="sp-person"><sp-avatar [userId]="person.id" [name]="person.fullName" [size]="46" />
+          <h2>Chào {{ person.fullName }}</h2></div>
+        @if (overview(); as data) {
+          <p>Vị trí hiện tại · {{ data.employee.position ?? 'Chưa được HR thiết lập' }}</p>
+          @if (data.development[0]; as next) {
+            <p class="sp-hero-goal"><span>Mục tiêu · {{ next.target.positionName }}</span><strong>{{ next.progress }}% hoàn thành</strong></p>
+            <progress class="sp-hero-progress sp-motion-progress" [value]="next.progress" max="100"
+              [attr.aria-label]="'Tiến độ lộ trình ' + next.target.positionName"></progress>
+          } @else {
+            <p>Chưa có lộ trình phát triển.</p>
+          }
+        }
+        <div class="sp-hero-links">
+          <a class="sp-button" routerLink="/roadmap">Mở lộ trình phát triển</a>
+          <a routerLink="/profile">Hồ sơ của tôi</a>
+        </div>
+      </div>
+      <div class="sp-hero-art" aria-hidden="true">
+        <img class="sp-hero-float" src="illustrations/roadmap-steps.svg" width="380" height="214" alt="" />
+      </div>
+    </section>
+  }
+  @if (busy()) {
+    <div class="sp-bento-loading" role="status">Đang tải tổng quan… <span class="sp-skeleton" aria-hidden="true"></span></div>
+  }
   @if (error()) { <p role="alert">{{ error() }}</p> }
   @if (overview(); as data) {
-    <dl class="sp-metrics" aria-label="Chỉ số năng lực cá nhân">
+    <dl class="sp-metrics sp-metrics--bento" aria-label="Chỉ số năng lực cá nhân">
       <div spMetric icon="list-checks" label="Kỹ năng chính thức" [value]="data.skills.length"></div>
       <div spMetric icon="award" label="Cần bổ sung minh chứng" [value]="data.evidenceRequested ?? '—'"></div>
       <div spMetric icon="clock" label="Đề xuất đang xét duyệt" [value]="data.pendingManager + data.pendingHr" [detail]="data.pendingManager + ' chờ Manager · ' + data.pendingHr + ' chờ HR'"></div>
@@ -19,6 +46,54 @@
       <div spMetric icon="award" label="Chứng chỉ và minh chứng" [value]="data.evidenceCount"></div>
       <div spMetric icon="route" label="Lộ trình phát triển" [value]="data.development.length"></div>
     </dl>
+  }
+  <sp-dashboard-hub role="EMPLOYEE" />
+  @if (overview(); as data) {
+    <section class="sp-dashboard-section" aria-labelledby="dashboard-courses">
+      <div class="sp-page-header sp-bento-heading"><h2 id="dashboard-courses">Khóa học gợi ý</h2><a routerLink="/roadmap">Xem lộ trình</a></div>
+      @if (courses(); as items) {
+        <div class="sp-dashboard-grid sp-dashboard-grid--courses">
+          @for (course of items; track course.stepId + ':' + course.courseId) {
+            <article class="sp-card sp-lift">
+              <div class="sp-learning-cover"><sp-icon name="graduation-cap" />{{ course.skill }}</div>
+              <h3>{{ course.title }}</h3>
+              <p>Cấp mục tiêu {{ course.targetLevel }}/5</p>
+              @if (course.resourceUrl; as url) {
+                <a [href]="url" target="_blank" rel="noopener noreferrer">Mở tài liệu khóa học</a>
+              }
+            </article>
+          } @empty { <p class="sp-card sp-empty">Chưa có gợi ý khóa học cho vị trí hiện tại hoặc mục tiêu.</p> }
+        </div>
+      } @else { <p>Đang tải hoặc chưa thể tải gợi ý khóa học. <a routerLink="/positions">Mở Skill Gap</a></p> }
+    </section>
+    <section class="sp-dashboard-grid sp-dashboard-section" aria-label="Dự án, phân công và thông báo">
+      <article class="sp-card">
+        <h2>Dự án đang tuyển</h2>
+        @if (projects(); as items) { <ul class="sp-dashboard-list">
+          @for (item of items; track item.id) { <li><a [routerLink]="['/staffing/projects', item.id]">{{ item.name }}</a></li> }
+          @empty { <li>Chưa có dự án đang mở.</li> }
+        </ul> }
+        <p><a routerLink="/staffing/projects">Xem dự án nội bộ</a></p>
+      </article>
+      <article class="sp-card">
+        <h2>Phân công hiện tại</h2>
+        @if (assignments(); as items) { <ul class="sp-dashboard-list">
+          @for (item of items; track item.id) {
+            <li><strong>{{ item.projectName }}</strong><small>{{ item.roleName }}</small></li>
+          } @empty { <li>Chưa có phân công đang hoạt động.</li> }
+        </ul> }
+        <p><a routerLink="/staffing/me">Xem phân công của tôi</a></p>
+      </article>
+      <article class="sp-card">
+        <h2>Thông báo gần đây</h2>
+        @if (notifications(); as items) { <ul class="sp-dashboard-list">
+          @for (item of items; track item.id) {
+            <li>{{ item.title }} @if (!item.readAt) { <small>Chưa đọc</small> }</li>
+          } @empty { <li>Chưa có thông báo.</li> }
+        </ul> }
+        <p><a routerLink="/notifications">Mở Trung tâm thông báo</a></p>
+      </article>
+    </section>
     <section class="employee-card">
       <h2>Kỹ năng chính thức theo loại và cấp</h2>
       @if (data.skills.length) {

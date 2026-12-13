@@ -103,7 +103,7 @@
             <tbody>
               @for (user of page.items; track user.id) {
                 <tr>
-                  <td>{{ user.username }}</td><td>{{ user.fullName }}</td><td>{{ user.role }}</td>
+                  <td>{{ user.username }}</td><td><span class="sp-person"><sp-avatar [userId]="user.id" [name]="user.fullName" />{{ user.fullName }}</span></td><td>{{ user.role }}</td>
                   <td><span class="admin-badge" [class.admin-inactive]="!user.active">{{ user.active ? 'Hoạt động' : 'Đã khóa' }}</span></td>
                   <td class="admin-row-actions">
                     <button type="button" (click)="openEdit(user)" [disabled]="busy()">Chỉnh sửa</button>

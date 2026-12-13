@@ -1,17 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { afterNextRender, Component, ElementRef, HostListener, Injector, OnDestroy, ViewChild, ViewEncapsulation, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, ElementRef, HostListener, Injector, OnDestroy, ViewChild, ViewEncapsulation, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { NotificationBellComponent } from '../shared/notification-bell.component';
 import { IconComponent } from '../shared/icon.component';
+import { AvatarComponent } from '../shared/avatar.component';
 import { NAVIGATION_GROUPS } from './navigation-groups';
 import { ConfirmDialogComponent, ConfirmDialogService } from '../shared/confirm-dialog.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ConfirmDialogComponent, NotificationBellComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ConfirmDialogComponent, NotificationBellComponent, AvatarComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css',
   // Reuse existing dashboard/skills stylesheet during the routing migration.
@@ -23,6 +24,8 @@ export class AppShellComponent implements OnDestroy {
   private readonly injector = inject(Injector);
   private readonly confirmations = inject(ConfirmDialogService);
   readonly navigationOpen = signal(false);
+  readonly navigationCompact = signal(this.readCompactPreference());
+  readonly desktop = signal(window.matchMedia('(min-width: 801px)').matches);
   readonly pageTitle = signal(this.titleFor(this.router.url));
   private readonly navigationSubscription: Subscription;
   private readonly groupState = signal<Record<string, boolean>>({});
@@ -40,6 +43,11 @@ export class AppShellComponent implements OnDestroy {
   toggleGroup(groupId: string): void {
     this.groupState.update(state => ({...state, [groupId]: !this.expanded(groupId)}));
     this.saveGroups();
+  }
+
+  private readCompactPreference(): boolean {
+    try { return localStorage.getItem(this.groupStorageKey() + '.compact') === 'true'; }
+    catch { return false; }
   }
 
   private restoreGroups(): void {
@@ -101,7 +109,8 @@ export class AppShellComponent implements OnDestroy {
 
   @HostListener('window:resize')
   onViewportResize(): void {
-    if (this.navigationOpen() && window.matchMedia('(min-width: 801px)').matches) {
+    this.desktop.set(window.matchMedia('(min-width: 801px)').matches);
+    if (this.navigationOpen() && this.desktop()) {
       this.closeNavigation('none');
     }
   }
@@ -123,6 +132,12 @@ export class AppShellComponent implements OnDestroy {
 
 
   constructor() {
+    effect(() => {
+      const compact = this.navigationCompact();
+      if (!this.auth.user()) return;
+      try { localStorage.setItem(this.groupStorageKey() + '.compact', String(compact)); }
+      catch { /* Navigation remains available without storage. */ }
+    });
     this.restoreGroups();
     this.openCurrentGroup(this.router.url);
     this.navigationSubscription = this.router.events.pipe(
@@ -179,7 +194,7 @@ export class AppShellComponent implements OnDestroy {
     if (path.startsWith('/projects')) return 'Lịch sử dự án';
     if (path.startsWith('/job-recommendations')) return 'Gợi ý vị trí công việc';
     if (path.startsWith('/my-skills')) return 'Kỹ năng của tôi';
-    if (path.startsWith('/profile')) return 'Hồ sơ cá nhân';
+    if (path.startsWith('/profile')) return 'Hồ sơ và cài đặt';
     return 'Tổng quan';
   }
 }

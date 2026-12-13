@@ -94,7 +94,7 @@
       @for (candidate of results.items; track candidate.employee.employeeId) {
         <article class="sp-card staffing-card">
           <div class="staffing-heading">
-            <h3>{{ candidate.employee.name }}</h3>
+            <h3 class="sp-person sp-match-identity"><sp-avatar [userId]="candidate.employee.employeeId" [name]="candidate.employee.name" />{{ candidate.employee.name }}</h3>
             <span class="sp-status">{{ candidate.match.score === null ? 'Chưa có điểm' :
               (candidate.match.score | number:'1.0-2':'vi') + '% phù hợp' }}</span>
           </div>
@@ -166,7 +166,7 @@
       <div class="staffing-grid staffing-grid--candidates">
         @for (candidate of people; track candidate.employee.employeeId) {
           <article class="sp-card staffing-card">
-            <h3>{{ candidate.employee.name }}</h3>
+            <h3 class="sp-person sp-match-identity"><sp-avatar [userId]="candidate.employee.employeeId" [name]="candidate.employee.name" />{{ candidate.employee.name }}</h3>
             <p>{{ candidate.employee.shortlisted ? 'Trong danh sách cân nhắc' : 'Chưa cân nhắc' }}
               · {{ candidate.proposalStatus ? proposalLabels[candidate.proposalStatus] : 'Chưa có đề xuất' }}</p>
             <sp-staffing-match [match]="candidate.match" />

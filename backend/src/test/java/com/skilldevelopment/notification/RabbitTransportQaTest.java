@@ -18,12 +18,11 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 class RabbitTransportQaTest {
     @Test
     void returnsAnUnroutableEnvelopeAndDeadLettersAMalformedEnvelope() throws Exception {
-        var connection = new CachingConnectionFactory("127.0.0.1", 5675);
-        if ("skillpath_v33_matching".equals(System.getenv("SKILLPATH_RABBIT_QA_VHOST"))) {
-            connection.setVirtualHost("skillpath_v33_matching");
-        }
-        connection.setUsername("guest");
-        connection.setPassword("guest");
+        int port = Integer.parseInt(System.getenv().getOrDefault("SKILLPATH_RABBIT_QA_PORT", "5675"));
+        var connection = new CachingConnectionFactory("127.0.0.1", port);
+        connection.setVirtualHost(System.getenv().getOrDefault("SKILLPATH_RABBIT_QA_VHOST", "/"));
+        connection.setUsername(System.getenv().getOrDefault("SKILLPATH_RABBIT_QA_USER", "guest"));
+        connection.setPassword(System.getenv().getOrDefault("SKILLPATH_RABBIT_QA_PASSWORD", "guest"));
         connection.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.CORRELATED);
         connection.setPublisherReturns(true);
         try {

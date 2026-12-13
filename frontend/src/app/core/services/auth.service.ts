@@ -27,10 +27,11 @@ export class AuthService {
     );
   }
   verify(): Observable<AppUser> {
+    const token = this.token();
     return this.http.get<AppUser>('/api/auth/me').pipe(
       tap(user => {
         const current = this.session();
-        if (current) this.save({ ...current, user });
+        if (current && current.token === token) this.save({ ...current, user });
       })
     );
   }

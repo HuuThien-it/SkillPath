@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 214" fill="none">
+  <defs>
+    <linearGradient id="side" x1="58" y1="168" x2="326" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4f3280"/><stop offset="1" stop-color="#9768dd"/>
+    </linearGradient>
+    <linearGradient id="top" x1="61" y1="158" x2="323" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a881eb"/><stop offset="1" stop-color="#e4caff"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#c498fb" stop-opacity=".34"/><stop offset="1" stop-color="#c498fb" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="205" cy="106" rx="169" ry="92" fill="url(#halo)"/>
+  <g stroke="#e9d6ff" stroke-opacity=".32">
+    <path d="M27 155 170 201 352 134M38 126l144 45 164-60M59 102l130 39 141-52"/>
+    <path d="m81 170 180-63M125 184l182-62M171 199l182-64"/>
+    <ellipse cx="199" cy="107" rx="151" ry="68" transform="rotate(-14 199 107)" stroke-dasharray="4 7"/>
+  </g>
+  <path d="m55 150 83 24 50-18 38 11 79-29 40 12-1 13-118 41L55 163z" fill="#20133e" opacity=".46"/>
+  <path d="m65 132 73 22 47-17v26l-47 17-73-22zM144 98l76 22 49-17v30l-49 18-76-23zM228 66l77 23 43-16v38l-43 15-77-22z" fill="url(#side)"/>
+  <path d="m65 132 49-18 71 23-47 17zM144 98l49-18 76 23-49 17zM228 66l45-17 75 24-43 16z" fill="url(#top)" stroke="#f3e6ff" stroke-opacity=".66"/>
+  <path d="M124 130c26-6 36-31 76-31s59-28 102-33" stroke="#382061" stroke-width="9" opacity=".35" stroke-linecap="round"/>
+  <path d="M124 126c26-6 36-31 76-31s59-28 102-33" stroke="#fbf4ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/>
+  <g fill="#fff0ff" stroke="#8554c2" stroke-width="3">
+    <circle cx="124" cy="126" r="6"/><circle cx="200" cy="95" r="6"/><circle cx="302" cy="62" r="7"/>
+  </g>
+  <path d="M302 62V22m0 2 26 6-12 10-14-4" stroke="#fff1ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M75 77v14m-7-7h14m260-53v12m-6-6h12m-182-9v10m-5-5h10" stroke="#e8cdfc" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>
+</svg>

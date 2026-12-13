@@ -69,7 +69,7 @@
           <thead><tr><th scope="col">Nhân viên</th><th scope="col">Phòng ban</th><th scope="col">Vị trí</th><th scope="col">Kỹ năng</th></tr></thead>
           <tbody>
             @for (match of page.items; track match.employeeId) {
-              <tr><td><a [routerLink]="[isManager ? '/manager/employees' : '/hr/employees', match.employeeId]">{{ match.fullName }}</a></td>
+              <tr><td><a class="sp-person" [routerLink]="[isManager ? '/manager/employees' : '/hr/employees', match.employeeId]"><sp-avatar [userId]="match.employeeId" [name]="match.fullName" />{{ match.fullName }}</a></td>
                 <td>{{ match.department ?? '—' }}</td><td>{{ match.position ?? '—' }}</td>
                 <td>{{ match.skillName ? (match.skillName + ' · ' + match.level + '/5') : '—' }}</td></tr>
             }

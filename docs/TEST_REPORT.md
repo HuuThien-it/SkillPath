@@ -727,3 +727,44 @@ node.exe scripts/benchmark-advanced-matching-qa.mjs
 ```
 
 Benchmark đọc fixture từ E2E và yêu cầu 1.000 hồ sơ QA. `backend/target/v33-qa` lưu dữ liệu đo, log, ảnh, status Git, diff stat và kiểm tra concurrency ngoài Git. Trigger dữ liệu chính, migration 01–28 và HEAD của worktree V3.3 giữ nguyên.
+
+## SkillPath V3.3.1 — Enterprise UI và Avatar — 13/12/2026
+
+Baseline `0a0917f` chứa `1c76da0` của PR #18. QA dùng MySQL loopback 33408, schema `skillpath_v331_qa` và `skillpath_v33_fresh_qa_20261213`. API baseline 18115, candidate 18116 và regression 18117. RabbitMQ QA port 5681 dùng vhost tách giữa hai schema. Frontend QA dùng 14225/14226. Fixture tổng hợp, email workflow tắt.
+
+| Hạng mục | Trạng thái | Kết quả |
+| --- | --- | --- |
+| Baseline route, API và binding | PASS | 38 route màn hình và 3 mục router hạ tầng. Đối chiếu đủ 138 mapping REST và 281 binding cũ, thêm 4 mapping Avatar và 7 binding mới. Backend Staffing và Notification giữ cùng source với baseline. |
+| Angular production | PASS | Initial bundle khoảng 377,72 kB, 102,86 kB ước tính truyền tải. Baseline QA dựng production với tối ưu font bên ngoài tắt do DNS. |
+| Maven aggregate | PASS | 65/65, 0 fail, 0 error, 0 skip. JUnit MySQL cho scope/search, delivery và RabbitMQ chạy trên cổng QA. |
+| MySQL migration | PASS | Schema chính của lượt QA chạy 01–29, sau đó nâng từ 29 lên 30. Schema hồi quy áp dụng mới 01–30. Hash nội dung migration 01–29 khớp baseline. |
+| Avatar API | PASS | Bốn role tự upload/đọc, format thực, dữ liệu giả/hỏng, pixel và giới hạn byte, batch tối đa 24, ownership, scope, mất scope, cập nhật đồng thời, xóa lặp và persistence sau restart. |
+| Advanced Matching | PASS | Score cũ, weighted-v1, thiếu bắt buộc, availability, đối chiếu, scope, phát triển, đề xuất, `policyVersion`, ngoại lệ, snapshot, sửa workload và in-app từ RabbitMQ. |
+| Hồi quy nghiệp vụ | PASS | 8 suite trong lượt gộp: Roadmap, Competency, Evidence, HR, Manager, SRS Completion, Project Staffing, Skill Matrix. ADMIN Onboarding PASS khi rerun với vhost riêng. |
+| Edge trên bản V3.3.1 | PASS | 127/127 ca gồm ảnh năm viewport, route theo role ở 1440 px, thao tác Avatar, bàn phím drawer/account menu, Directory, đọc từng thông báo và đọc tất cả, kiểm tra trạng thái Work Center, Matching và Comparison. |
+| Baseline Edge | FAIL 1 ca trước thay đổi | Admin Dashboard baseline ở 360 px tràn ngang 24 px với fixture cuối. Ca tương ứng trên V3.3.1 PASS. Tổng hợp trước/sau 158/159. |
+| Contrast mẫu | PASS | Banner trắng/nền tím 6,20:1, mục sidebar active 9,37:1, đầu bảng Directory 8,43:1, initials avatar 8,44:1. |
+| Browser đầy đủ từng thao tác, WCAG chuyên sâu, Google/Gmail thật và tải production | NOT RUN | Lượt Edge kết hợp smoke route với các thao tác có assertion đã liệt kê. QA dùng SMTP loopback không hoạt động và broker riêng. |
+
+Lượt QA đầu phát hiện avatar header ngừng tải khi cuộn khỏi viewport và ca focus drawer cần đồng bộ sau render. V3.3.1 giữ avatar đã vào viewport cho đến khi component bị hủy và mở drawer với visibility có hiệu lực ngay. Lượt kế tiếp phát hiện Account Settings tràn 5 px ở 1024 px, đã sửa grid và độ rộng control. Lượt Edge cuối đã qua cả ba ca trên. Ca Avatar và bàn phím mobile qua thêm 3/3 lượt lặp sau khi runner chờ focus trở lại nút mở điều hướng trước thao tác sang menu tài khoản. Suite Onboarding chạy lại sau khi tách broker vhost theo schema để các consumer QA xử lý đúng outbox.
+
+Build và QA có thể chạy lại bằng `npm --prefix frontend run build -- --configuration production`, `mvn -f backend/pom.xml verify`, `node scripts/test-avatar-qa.mjs`, `node scripts/test-enterprise-browser-qa.mjs` và các suite nghiệp vụ đã có. Browser runner cần build baseline, fixture V3.3, Playwright Core và các biến QA riêng. Bộ ảnh, JSON kiểm kê, báo cáo thao tác và danh sách tệp được bàn giao ngoài Git.
+
+[Checklist](UI_PRESERVATION_CHECKLIST.md) · [Avatar](AVATAR_MANAGEMENT.md).
+
+## SkillPath V3.3.1 — Final Enterprise UI và Motion — 13/12/2026
+
+Before dùng source worktree V3.3.1 tại đầu lượt polish, HEAD `0a0917f`. After dùng bản build production cuối. Edge chạy trên frontend loopback 14225/14226 và cùng API QA 18116. Hai bộ ảnh dùng dữ liệu tổng hợp trong schema QA, với cùng viewport 1440 và 360 px để đối chiếu. Các màn hình After còn được kiểm tra ở 1920, 1024 và 768 px.
+
+| Kiểm tra | Trạng thái | Kết quả |
+| --- | --- | --- |
+| Angular production | PASS | Cả hai bản dựng thành công. Initial bundle từ khoảng 377,72 kB lên 382,90 kB. Chênh lệch 0,97 kB truyền tải ước tính. |
+| Kiểm kê nguồn | PASS | 38 màn hình, 41 mục router gồm shell/redirect, 142 API mappings và 288 binding. So khớp từng mục, bỏ qua số dòng trong nguồn. |
+| Hồi quy Edge gộp | PASS | 165/165, gồm 32 Before và 133 After. Có smoke route theo role, Dashboard, Avatar, drawer và menu tài khoản, Directory, thông báo/deep link, Advanced Matching, đối chiếu và combobox. |
+| Edge trọng tâm | PASS | 7/7. Tooltip bàn phím, toggle và lưu preference của bốn role, transition 240 ms, reduced motion, KPI trước shortcut, tiến độ khớp API, Dashboard có việc/rỗng, upload/thay/xóa ảnh, bấm ngoài drawer để đóng và đổi tài khoản. |
+| Phạm vi kỹ thuật | PASS | Thay đổi giới hạn ở frontend, test trình duyệt và tài liệu. Migration 01–30 và nguồn backend dùng đúng bản V3.3.1 trước polish. |
+| Kiểm thử màn hình đọc, GPU thiết bị thật, trình duyệt ngoài Edge | NOT RUN | Focus và reduced motion được kiểm tra bằng Edge với bàn phím và các viewport đã nêu. |
+
+Các lượt trọng tâm ban đầu đã phát hiện hai điều kiện chạy test. Ca tài khoản rỗng cần browser context riêng để tránh guard phiên cũ. Ca tooltip cần chờ rail hoàn tất 240 ms trước khi đo. Lượt cuối dùng các điều kiện này. Toàn bộ ảnh và JSON bằng chứng nằm ngoài Git.
+
+Lệnh browser dùng `node scripts/test-enterprise-browser-qa.mjs --polish`. Dùng `--polish-focused` để chạy phần trọng tâm. Cả hai cần build production, Playwright Core, tài khoản tổng hợp và fixture QA V3.3.

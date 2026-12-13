@@ -47,7 +47,7 @@
         <thead><tr><th>Nhân viên</th><th>Kỹ năng</th><th>Tự đánh giá</th><th>Đánh giá và lịch sử</th><th>Gửi lúc</th><th>Thao tác</th></tr></thead>
         <tbody>
           <tr *ngFor="let request of pending()">
-            <td><strong>{{ request.employeeName }}</strong><small>Nhân viên #{{ request.employeeId }}</small>
+            <td><div class="sp-person"><sp-avatar [userId]="request.employeeId" [name]="request.employeeName" /><span><strong>{{ request.employeeName }}</strong><small>Nhân viên #{{ request.employeeId }}</small></span></div>
               @if (!isManager) { <small>{{ departmentName(request.id) }}</small> }</td>
             <td><strong>{{ request.skillName }}</strong><small>{{ request.skillCode }}</small>
               <app-evidence [readonly]="true" [requestId]="request.id" />

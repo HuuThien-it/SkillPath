@@ -1,3 +1,4 @@
+import { DashboardHubComponent } from '../dashboard/dashboard-hub.component';
 import { MetricComponent } from '../../shared/metric.component';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ interface Overview {
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [DepartmentCompetenciesComponent, MetricComponent, DatePipe, RouterLink],
+  imports: [DepartmentCompetenciesComponent, MetricComponent, DatePipe, RouterLink, DashboardHubComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['../users/user-management.component.css', './admin-reporting.css']
 })

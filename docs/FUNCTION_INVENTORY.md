@@ -2,7 +2,7 @@
 
 Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và mức thực thi của từng bộ test nằm trong [TEST_REPORT.md](TEST_REPORT.md).
 
-**38 route có màn hình**, **138 phương thức và đường dẫn API**, **281 binding thao tác**. Binding có thể dùng lại cùng handler trên nhiều màn hình.
+**38 route có màn hình**, **142 phương thức và đường dẫn API**, **288 binding thao tác**. Binding có thể dùng lại cùng handler trên nhiều màn hình.
 
 | Vai trò | Nhóm chức năng | Route có màn hình |
 | --- | ---: | ---: |
@@ -160,8 +160,12 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | GET /api/positions/{id}/gap | [PositionController.java:45](../backend/src/main/java/com/skilldevelopment/position/PositionController.java#L45) | gap | hasRole('EMPLOYEE') | SOURCE |
 | GET /api/positions/{id}/gap/courses | [CourseController.java:115](../backend/src/main/java/com/skilldevelopment/position/CourseController.java#L115) | gapCourses | hasRole('EMPLOYEE') | SOURCE |
 | GET /api/positions/recommendations | [PositionController.java:24](../backend/src/main/java/com/skilldevelopment/position/PositionController.java#L24) | recommendations | hasRole('EMPLOYEE') | SOURCE |
+| POST /api/profile/avatar-thumbnails | [AvatarController.java:54](../backend/src/main/java/com/skilldevelopment/profile/AvatarController.java#L54) | thumbnails | hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE') | SOURCE |
 | GET /api/profile/me | [UserProfileController.java:46](../backend/src/main/java/com/skilldevelopment/profile/UserProfileController.java#L46) | me | SecurityConfig / phương thức | SOURCE |
 | PUT /api/profile/me | [UserProfileController.java:52](../backend/src/main/java/com/skilldevelopment/profile/UserProfileController.java#L52) | save | SecurityConfig / phương thức | SOURCE |
+| DELETE /api/profile/me/avatar | [AvatarController.java:48](../backend/src/main/java/com/skilldevelopment/profile/AvatarController.java#L48) | delete | hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE') | SOURCE |
+| GET /api/profile/me/avatar | [AvatarController.java:35](../backend/src/main/java/com/skilldevelopment/profile/AvatarController.java#L35) | own | hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE') | SOURCE |
+| PUT /api/profile/me/avatar | [AvatarController.java:42](../backend/src/main/java/com/skilldevelopment/profile/AvatarController.java#L42) | upload | hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE') | SOURCE |
 | GET /api/roadmaps | [RoadmapController.java:22](../backend/src/main/java/com/skilldevelopment/position/RoadmapController.java#L22) | mine | hasRole('EMPLOYEE') | SOURCE |
 | POST /api/roadmaps | [RoadmapController.java:26](../backend/src/main/java/com/skilldevelopment/position/RoadmapController.java#L26) | create | hasRole('EMPLOYEE') | SOURCE |
 | GET /api/roadmaps/{id} | [RoadmapController.java:32](../backend/src/main/java/com/skilldevelopment/position/RoadmapController.java#L32) | get | hasAnyRole('EMPLOYEE','MANAGER','HR') | SOURCE |
@@ -297,12 +301,14 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [evidence.component.ts:79](../frontend/src/app/features/evidence/evidence.component.ts#L79) | click | download(file) | SOURCE |
 | [hr-employees.component.html:11](../frontend/src/app/features/hr/hr-employees.component.html#L11) | click | loadOptions() | SOURCE |
 | [hr-employees.component.html:14](../frontend/src/app/features/hr/hr-employees.component.html#L14) | ngSubmit | search() | SOURCE |
-| [hr-employees.component.html:57](../frontend/src/app/features/hr/hr-employees.component.html#L57) | click | open(employee.id) | SOURCE |
-| [hr-employees.component.html:66](../frontend/src/app/features/hr/hr-employees.component.html#L66) | click | load(page - 1) | SOURCE |
-| [hr-employees.component.html:68](../frontend/src/app/features/hr/hr-employees.component.html#L68) | click | load(page + 1) | SOURCE |
-| [hr-employees.component.html:76](../frontend/src/app/features/hr/hr-employees.component.html#L76) | click | selected.set(null) | SOURCE |
-| [hr-employees.component.html:103](../frontend/src/app/features/hr/hr-employees.component.html#L103) | click | certificate(file) | SOURCE |
-| [hr-employees.component.html:127](../frontend/src/app/features/hr/hr-employees.component.html#L127) | click | roadmap(target.id) | SOURCE |
+| [hr-employees.component.html:45](../frontend/src/app/features/hr/hr-employees.component.html#L45) | click | reset() | SOURCE |
+| [hr-employees.component.html:48](../frontend/src/app/features/hr/hr-employees.component.html#L48) | click | load(page) | SOURCE |
+| [hr-employees.component.html:62](../frontend/src/app/features/hr/hr-employees.component.html#L62) | click | open(employee.id) | SOURCE |
+| [hr-employees.component.html:79](../frontend/src/app/features/hr/hr-employees.component.html#L79) | click | load(page - 1) | SOURCE |
+| [hr-employees.component.html:81](../frontend/src/app/features/hr/hr-employees.component.html#L81) | click | load(page + 1) | SOURCE |
+| [hr-employees.component.html:90](../frontend/src/app/features/hr/hr-employees.component.html#L90) | click | selected.set(null) | SOURCE |
+| [hr-employees.component.html:118](../frontend/src/app/features/hr/hr-employees.component.html#L118) | click | certificate(file) | SOURCE |
+| [hr-employees.component.html:142](../frontend/src/app/features/hr/hr-employees.component.html#L142) | click | roadmap(target.id) | SOURCE |
 | [hr-reports.component.html:13](../frontend/src/app/features/hr/hr-reports.component.html#L13) | click | loadOptions() | SOURCE |
 | [hr-reports.component.html:16](../frontend/src/app/features/hr/hr-reports.component.html#L16) | ngSubmit | load() | SOURCE |
 | [hr-reports.component.html:27](../frontend/src/app/features/hr/hr-reports.component.html#L27) | click | export() | SOURCE |
@@ -310,7 +316,7 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [manager-report.component.html:15](../frontend/src/app/features/manager/manager-report.component.html#L15) | click | loadOptions() | SOURCE |
 | [manager-report.component.html:17](../frontend/src/app/features/manager/manager-report.component.html#L17) | ngSubmit | load() | SOURCE |
 | [manager-report.component.html:27](../frontend/src/app/features/manager/manager-report.component.html#L27) | click | download() | SOURCE |
-| [manager-report.component.html:39](../frontend/src/app/features/manager/manager-report.component.html#L39) | click | load() | SOURCE |
+| [manager-report.component.html:41](../frontend/src/app/features/manager/manager-report.component.html#L41) | click | load() | SOURCE |
 | [my-skills.component.html:8](../frontend/src/app/features/my-skills/my-skills.component.html#L8) | click | reload() | SOURCE |
 | [my-skills.component.html:37](../frontend/src/app/features/my-skills/my-skills.component.html#L37) | ngSubmit | submit() | SOURCE |
 | [my-skills.component.html:67](../frontend/src/app/features/my-skills/my-skills.component.html#L67) | click | historyId = 0 | SOURCE |
@@ -333,11 +339,15 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [positions.component.html:32](../frontend/src/app/features/positions/positions.component.html#L32) | ngSubmit | save() | SOURCE |
 | [positions.component.html:50](../frontend/src/app/features/positions/positions.component.html#L50) | click | draft.skills.splice(i, 1) | SOURCE |
 | [positions.component.html:56](../frontend/src/app/features/positions/positions.component.html#L56) | click | draft.skills.push({skillId: null, level: 1}) | SOURCE |
+| [avatar-editor.component.ts:30](../frontend/src/app/features/profile/avatar-editor.component.ts#L30) | change | select($event) | SOURCE |
+| [avatar-editor.component.ts:33](../frontend/src/app/features/profile/avatar-editor.component.ts#L33) | click | save() | SOURCE |
+| [avatar-editor.component.ts:34](../frontend/src/app/features/profile/avatar-editor.component.ts#L34) | click | cancel() | SOURCE |
+| [avatar-editor.component.ts:36](../frontend/src/app/features/profile/avatar-editor.component.ts#L36) | click | remove() | SOURCE |
 | [profile.component.html:4](../frontend/src/app/features/profile/profile.component.html#L4) | click | load() | SOURCE |
 | [profile.component.html:15](../frontend/src/app/features/profile/profile.component.html#L15) | click | beginEdit() | SOURCE |
-| [profile.component.html:32](../frontend/src/app/features/profile/profile.component.html#L32) | ngSubmit | save() | SOURCE |
-| [profile.component.html:45](../frontend/src/app/features/profile/profile.component.html#L45) | click | cancelEdit() | SOURCE |
-| [profile.component.html:66](../frontend/src/app/features/profile/profile.component.html#L66) | click | loadEmployee() | SOURCE |
+| [profile.component.html:38](../frontend/src/app/features/profile/profile.component.html#L38) | ngSubmit | save() | SOURCE |
+| [profile.component.html:51](../frontend/src/app/features/profile/profile.component.html#L51) | click | cancelEdit() | SOURCE |
+| [profile.component.html:76](../frontend/src/app/features/profile/profile.component.html#L76) | click | loadEmployee() | SOURCE |
 | [roadmap.component.html:16](../frontend/src/app/features/roadmap/roadmap.component.html#L16) | click | create() | SOURCE |
 | [roadmap.component.html:34](../frontend/src/app/features/roadmap/roadmap.component.html#L34) | click | open(current.target.id) | SOURCE |
 | [roadmap.component.html:57](../frontend/src/app/features/roadmap/roadmap.component.html#L57) | click | save(step) | SOURCE |
@@ -379,19 +389,19 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [role-editor.component.ts:74](../frontend/src/app/features/staffing/role-editor.component.ts#L74) | click | draft.requirements.splice(index, 1) | SOURCE |
 | [role-editor.component.ts:78](../frontend/src/app/features/staffing/role-editor.component.ts#L78) | click | draft.requirements.push({skillId: null, minimumLevel: 1, weight: 1, type: 'PREFERRED'}) | SOURCE |
 | [role-editor.component.ts:89](../frontend/src/app/features/staffing/role-editor.component.ts#L89) | click | dismissed.emit() | SOURCE |
-| [staffing-assignments.component.ts:26](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L26) | ngSubmit | applyFilters() | SOURCE |
-| [staffing-assignments.component.ts:32](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L32) | click | clearEmployee() | SOURCE |
-| [staffing-assignments.component.ts:33](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L33) | click | resetFilters() | SOURCE |
-| [staffing-assignments.component.ts:39](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L39) | click | loadFilterOptions() | SOURCE |
-| [staffing-assignments.component.ts:104](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L104) | click | clearFocus() | SOURCE |
-| [staffing-assignments.component.ts:109](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L109) | click | load(0) | SOURCE |
-| [staffing-assignments.component.ts:132](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L132) | click | edit(entry, 'edit') | SOURCE |
-| [staffing-assignments.component.ts:134](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L134) | click | edit(entry, 'complete') | SOURCE |
-| [staffing-assignments.component.ts:135](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L135) | click | cancel(entry) | SOURCE |
-| [staffing-assignments.component.ts:141](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L141) | change | load($event) | SOURCE |
-| [staffing-assignments.component.ts:145](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L145) | dismissed | !saving() && editing.set(null) | SOURCE |
-| [staffing-assignments.component.ts:152](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L152) | ngSubmit | save(record) | SOURCE |
-| [staffing-assignments.component.ts:174](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L174) | click | editing.set(null) | SOURCE |
+| [staffing-assignments.component.ts:28](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L28) | ngSubmit | applyFilters() | SOURCE |
+| [staffing-assignments.component.ts:34](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L34) | click | clearEmployee() | SOURCE |
+| [staffing-assignments.component.ts:35](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L35) | click | resetFilters() | SOURCE |
+| [staffing-assignments.component.ts:41](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L41) | click | loadFilterOptions() | SOURCE |
+| [staffing-assignments.component.ts:106](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L106) | click | clearFocus() | SOURCE |
+| [staffing-assignments.component.ts:111](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L111) | click | load(0) | SOURCE |
+| [staffing-assignments.component.ts:134](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L134) | click | edit(entry, 'edit') | SOURCE |
+| [staffing-assignments.component.ts:136](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L136) | click | edit(entry, 'complete') | SOURCE |
+| [staffing-assignments.component.ts:137](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L137) | click | cancel(entry) | SOURCE |
+| [staffing-assignments.component.ts:143](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L143) | change | load($event) | SOURCE |
+| [staffing-assignments.component.ts:147](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L147) | dismissed | !saving() && editing.set(null) | SOURCE |
+| [staffing-assignments.component.ts:154](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L154) | ngSubmit | save(record) | SOURCE |
+| [staffing-assignments.component.ts:176](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L176) | click | editing.set(null) | SOURCE |
 | [staffing-candidates.component.html:2](../frontend/src/app/features/staffing/staffing-candidates.component.html#L2) | ngSubmit | apply() | SOURCE |
 | [staffing-candidates.component.html:39](../frontend/src/app/features/staffing/staffing-candidates.component.html#L39) | selectedChange | addComparison($event) | SOURCE |
 | [staffing-candidates.component.html:42](../frontend/src/app/features/staffing/staffing-candidates.component.html#L42) | click | removeComparison(person.id) | SOURCE |
@@ -474,22 +484,23 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [user-management.component.html:122](../frontend/src/app/features/users/user-management.component.html#L122) | click | load(page.page + 1) | SOURCE |
 | [app-shell.component.html:3](../frontend/src/app/layout/app-shell.component.html#L3) | click | closeNavigation() | SOURCE |
 | [app-shell.component.html:9](../frontend/src/app/layout/app-shell.component.html#L9) | click | closeNavigation() | SOURCE |
-| [app-shell.component.html:15](../frontend/src/app/layout/app-shell.component.html#L15) | click | toggleGroup(group.id) | SOURCE |
-| [app-shell.component.html:35](../frontend/src/app/layout/app-shell.component.html#L35) | click | openNavigation() | SOURCE |
-| [app-shell.component.html:43](../frontend/src/app/layout/app-shell.component.html#L43) | click | logout() | SOURCE |
+| [app-shell.component.html:14](../frontend/src/app/layout/app-shell.component.html#L14) | click | navigationCompact.set(!navigationCompact()) | SOURCE |
+| [app-shell.component.html:22](../frontend/src/app/layout/app-shell.component.html#L22) | click | toggleGroup(group.id) | SOURCE |
+| [app-shell.component.html:43](../frontend/src/app/layout/app-shell.component.html#L43) | click | openNavigation() | SOURCE |
+| [app-shell.component.html:53](../frontend/src/app/layout/app-shell.component.html#L53) | click | logout() | SOURCE |
 | [confirm-dialog.component.ts:39](../frontend/src/app/shared/confirm-dialog.component.ts#L39) | dismissed | service.finish(false) | SOURCE |
 | [confirm-dialog.component.ts:43](../frontend/src/app/shared/confirm-dialog.component.ts#L43) | click | service.finish(false) | SOURCE |
 | [confirm-dialog.component.ts:45](../frontend/src/app/shared/confirm-dialog.component.ts#L45) | click | service.finish(true) | SOURCE |
 | [notification-bell.component.ts:20](../frontend/src/app/shared/notification-bell.component.ts#L20) | click | menu.open = false | SOURCE |
 | [notification-bell.component.ts:24](../frontend/src/app/shared/notification-bell.component.ts#L24) | click | load() | SOURCE |
 | [notification-bell.component.ts:29](../frontend/src/app/shared/notification-bell.component.ts#L29) | click | open(item) | SOURCE |
-| [notification-center.component.ts:16](../frontend/src/app/shared/notification-center.component.ts#L16) | click | unread = false; load(0) | SOURCE |
-| [notification-center.component.ts:17](../frontend/src/app/shared/notification-center.component.ts#L17) | click | unread = true; load(0) | SOURCE |
-| [notification-center.component.ts:24](../frontend/src/app/shared/notification-center.component.ts#L24) | click | readAll() | SOURCE |
-| [notification-center.component.ts:30](../frontend/src/app/shared/notification-center.component.ts#L30) | click | load(0) | SOURCE |
-| [notification-center.component.ts:39](../frontend/src/app/shared/notification-center.component.ts#L39) | click | open(item) | SOURCE |
-| [notification-center.component.ts:41](../frontend/src/app/shared/notification-center.component.ts#L41) | click | read(item, false) | SOURCE |
-| [notification-center.component.ts:45](../frontend/src/app/shared/notification-center.component.ts#L45) | change | load($event) | SOURCE |
+| [notification-center.component.ts:17](../frontend/src/app/shared/notification-center.component.ts#L17) | click | unread = false; load(0) | SOURCE |
+| [notification-center.component.ts:18](../frontend/src/app/shared/notification-center.component.ts#L18) | click | unread = true; load(0) | SOURCE |
+| [notification-center.component.ts:25](../frontend/src/app/shared/notification-center.component.ts#L25) | click | readAll() | SOURCE |
+| [notification-center.component.ts:31](../frontend/src/app/shared/notification-center.component.ts#L31) | click | load(0) | SOURCE |
+| [notification-center.component.ts:44](../frontend/src/app/shared/notification-center.component.ts#L44) | click | open(item) | SOURCE |
+| [notification-center.component.ts:46](../frontend/src/app/shared/notification-center.component.ts#L46) | click | read(item, false) | SOURCE |
+| [notification-center.component.ts:52](../frontend/src/app/shared/notification-center.component.ts#L52) | change | load($event) | SOURCE |
 | [searchable-combobox.component.html:7](../frontend/src/app/shared/searchable-combobox.component.html#L7) | click | begin() | SOURCE |
 | [searchable-combobox.component.html:7](../frontend/src/app/shared/searchable-combobox.component.html#L7) | keydown | key($event) | SOURCE |
 | [searchable-combobox.component.html:9](../frontend/src/app/shared/searchable-combobox.component.html#L9) | click | clear() | SOURCE |
@@ -506,10 +517,10 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 
 ## Cấu phần nền tảng
 
-- 56 Angular components và 8 services.
+- 59 Angular components và 9 services.
 - 13 lớp kho dữ liệu theo tên file.
 - Bộ lịch gồm AssessmentReminders, NotificationPublisher và NotificationWorker. NotificationConsumers nhận hai kênh in-app và email.
-- 29 migration. Định nghĩa PK/FK/index/view/trigger nằm trong từng tệp SQL.
+- 30 migration. Định nghĩa PK/FK/index/view/trigger nằm trong từng tệp SQL.
 
 | Tệp migration | Đối tượng khai báo |
 | --- | --- |
@@ -542,7 +553,16 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [db/27_staffing_proposal_scope.sql](../db/27_staffing_proposal_scope.sql) | staffing_proposal_on_account_scope_change, staffing_proposal_on_manager_change, staffing_proposal_on_manager_removal |
 | [db/28_staffing_proposal_closure_history.sql](../db/28_staffing_proposal_closure_history.sql) | staffing_proposal_on_closed |
 | [db/29_advanced_matching_requirements.sql](../db/29_advanced_matching_requirements.sql) | staffing_requirements |
+| [db/30_user_avatars.sql](../db/30_user_avatars.sql) | user_avatars |
 
 ## Staffing V3.3
 
 Weighted policy, availability, so sánh, opportunity và snapshot quyết định dùng các màn hình Staffing hiện có. Xem [luồng và hướng dẫn](ADVANCED_MATCHING.md).
+
+## Enterprise UI V3.3.1
+
+Giữ 38 route. Có thêm 4 mapping avatar và 7 binding cho thao tác avatar, sidebar, reset và thử lại Directory. Username và skill tags là dữ liệu bổ sung trên API Directory. [Đối chiếu baseline](ENTERPRISE_UI_REDESIGN.md#đối-chiếu).
+
+## Final Enterprise UI và Motion
+
+Đối chiếu trước/sau giữ toàn bộ 38 màn hình, 142 mapping và 288 binding, gồm cùng route, handler, quyền và biểu thức thao tác.

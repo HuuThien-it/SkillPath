@@ -6,9 +6,11 @@ import { Observable, finalize } from 'rxjs';
 import { SearchableComboboxComponent, SearchOption } from '../../shared/searchable-combobox.component';
 import { AdminApi, Department, DepartmentDetails, adminError } from './admin-api.service';
 
+import { AvatarComponent } from '../../shared/avatar.component';
+
 @Component({
   selector: 'app-department-management',
-  imports: [DatePipe, FormsModule, SearchableComboboxComponent],
+  imports: [AvatarComponent, DatePipe, FormsModule, SearchableComboboxComponent],
   templateUrl: './department-management.component.html',
   styleUrl: './user-management.component.css'
 })

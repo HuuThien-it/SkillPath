@@ -103,3 +103,27 @@ Các trang phân bổ nhân sự dùng form, nút, thẻ, phân trang và hộp 
 ## Advanced Matching V3.3
 
 Giữ token Royal Violet, thẻ Staffing, thanh workload và modal chung. Bộ lọc ngày, tỷ lệ và dung lượng gom trong cùng form. Combobox dùng lại keyboard và focus hiện hành để thêm người so sánh. Thẻ so sánh đọc từ dòng kỹ năng tới dấu hiệu thời gian và nguồn kinh nghiệm. Khi màn hình hẹp, các thẻ xếp dọc. Giữ nguyên mục điều hướng.
+
+## Enterprise UI V3.3.1
+
+- Shell dùng sidebar trắng và nền lavender Royal Violet. Chọn màu chữ nổi rõ trên nền active, giữ icon SVG SkillPath. Rail desktop giữ tên truy cập của từng liên kết. Drawer mobile giữ focus, phím Escape và có nền chặn thao tác phía sau.
+- `sp-avatar` mặc định 36 px, bản hồ sơ 72 px và mục xem trước 88 px. Initials có nền lavender và chữ tím đậm. Avatar cạnh tên có thể ẩn khỏi trình đọc màn hình, avatar đứng riêng có accessible label.
+- `sp-person` dùng cho định danh có avatar trong bảng và thẻ. `sp-directory` dùng toolbar có tổng kết quả, cuộn riêng vùng bảng, kỹ năng có tag văn bản và trạng thái tài khoản.
+- Dashboard Employee dùng banner gradient tím và icon SkillPath. Hình bìa gợi ý khóa học dùng nền lavender và nhãn kỹ năng. Dashboard bốn vai trò chia sẻ thẻ công việc, shortcut đúng quyền và số liệu thuộc từng báo cáo.
+- Cài đặt tổ chức theo mục hồ sơ, avatar, bảo mật và thông báo. Mục avatar dùng shared card và cung cấp thông tin loại tệp, lỗi, đang tải và kết quả. Các màn hình còn lại dùng nút, bảng và dialog Royal Violet đã có.
+- CSS nền được tập trung trong `frontend/src/styles/enterprise.css`. Font ưu tiên Be Vietnam Pro nếu cài trên máy, rồi Segoe UI/Arial theo stack hiện hành. Build production giữ tối ưu JavaScript và CSS khi chạy offline.
+
+## Final polish và motion
+
+| Token | Giá trị | Mục đích |
+| --- | ---: | --- |
+| `--sp-motion-fast` | 140 ms | Hover, phản hồi nút, chỉ báo điều hướng và đóng dialog native còn mounted |
+| `--sp-motion-normal` | 220 ms | Mở popover, mở dialog và xuất hiện thẻ |
+| `--sp-motion-slow` | 380 ms | Skeleton hữu hạn và hiển thị mức tiến độ |
+| `--sp-motion-rail` | 240 ms | Chuyển độ rộng cột sidebar và drawer |
+
+Token nằm trong `frontend/src/styles/motion.css`. Các animation vào trang dùng opacity và dịch chuyển nhẹ. Thẻ shortcut chỉ nâng 2 px trên thiết bị có hover. Illustration Roadmap nổi nhẹ trong hai chu kỳ, skeleton chỉ pulse hai lần. Với `prefers-reduced-motion`, các transition về 0 ms và các animation trang trí bị tắt. Dialog vẫn dùng vòng đời native và trả focus ngay. Trình duyệt hỗ trợ discrete transitions có thể animate lúc dialog còn mounted.
+
+Nút panel ở vùng logo trên desktop, preference lưu riêng theo username trong local storage. Rail thu gọn chừa toàn bộ phần còn lại cho nội dung và có tooltip khi rê chuột hoặc Tab vào mục. Mobile dùng hamburger ở header và giữ hành vi Escape, backdrop, inert và trả focus.
+
+Dashboard dùng KPI gọn và card Bento xếp theo độ rộng nội dung. Card công việc giữ chiều cao theo nội dung khi rỗng. HR có đồ thị số kỹ năng đã xác nhận cho tối đa năm nhóm phòng ban có dữ liệu cao nhất trong tập đang lọc. Employee dùng vector local `illustrations/roadmap-steps.svg` và thanh tiến độ từ Roadmap hiện hành, với trạng thái riêng khi chưa có mục tiêu. Bảng, form và shortcut giữ nhãn, focus ring và vai trò tương tác hiện có.

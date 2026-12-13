@@ -3,8 +3,9 @@
     <h1 id="admin-overview-title">Tổng quan quản trị</h1>
     <button type="button" (click)="load()" [disabled]="loading()">Tải lại</button>
   </header>
+  <sp-dashboard-hub role="ADMIN" />
   @if (loading()) {
-    <p class="admin-state" role="status">Đang tải tổng quan…</p>
+    <div class="sp-bento-loading" role="status">Đang tải tổng quan… <span class="sp-skeleton" aria-hidden="true"></span></div>
   } @else if (failed()) {
     <p class="admin-error" role="alert">Không tải được tổng quan quản trị. Hãy thử lại.</p>
   } @else if (overview(); as data) {
@@ -22,7 +23,7 @@
           <div>
             <dt>{{ role.label }}</dt>
             <dd>{{ data.accounts[role.key] }}</dd>
-            <meter [attr.aria-label]="role.label" min="0" [max]="data.accounts.total || 1"
+            <meter class="sp-motion-progress" [attr.aria-label]="role.label" min="0" [max]="data.accounts.total || 1"
                    [value]="data.accounts[role.key]"></meter>
           </div>
         }
