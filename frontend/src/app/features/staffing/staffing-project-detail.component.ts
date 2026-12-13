@@ -10,17 +10,18 @@ import { ModalDirective } from '../../shared/modal.directive';
 import { ProjectEditorComponent } from './project-editor.component';
 import { RoleEditorComponent } from './role-editor.component';
 import { StaffingAssignmentsComponent } from './staffing-assignments.component';
+import { AdvancedBreakdown } from './staffing-advanced-breakdown.component';
 import { StaffingCandidatesComponent } from './staffing-candidates.component';
 import { StaffingApi, staffingError } from './staffing-api.service';
-import { AssignmentEvent, Page, PROJECT_STATUS, ProjectDetails, ProjectStatus, RoleDetails } from './staffing.models';
-import { StaffingPager } from './staffing-widgets';
+import { AssignmentEvent, DetailedMatch, Match, Page, PROJECT_STATUS, ProjectDetails, ProjectStatus, RoleDetails } from './staffing.models';
+import { StaffingMatch, StaffingPager } from './staffing-widgets';
 
 type Tab = 'overview' | 'roles' | 'candidates' | 'assignments' | 'history';
 
 @Component({
   imports: [DatePipe, RouterLink, FormsModule, CoverageBarComponent,
     ModalDirective, ProjectEditorComponent, RoleEditorComponent, StaffingAssignmentsComponent, StaffingCandidatesComponent,
-    StaffingPager],
+    StaffingPager, StaffingMatch, AdvancedBreakdown],
   styleUrl: './staffing.css',
   templateUrl: './staffing-project-detail.component.html'
 })
@@ -147,6 +148,10 @@ export class StaffingProjectDetailComponent {
       },
       error: err => { this.saving.set(false); this.operationError.set(staffingError(err)); }
     });
+  }
+
+  matchingSnapshot(event: AssignmentEvent): (Match & {advanced?: DetailedMatch}) | null {
+    return event.matching ? JSON.parse(event.matching) : null;
   }
 
   state(event: AssignmentEvent, side: 'beforeState' | 'afterState') {

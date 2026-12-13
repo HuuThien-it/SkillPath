@@ -162,7 +162,7 @@ public class ApprovalController {
     }
 
     @PostMapping("/{requestId}/hr-review")
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     @PreAuthorize("hasRole('HR')")
     public ApprovalDto reviewHr(@PathVariable Long requestId, @Valid @RequestBody HrReviewRequest body,
                                  @AuthenticationPrincipal Jwt jwt) {
@@ -179,6 +179,11 @@ public class ApprovalController {
         String comment = normalize(body.comment());
         if (comment == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần ghi lý do xác nhận hoặc từ chối");
+        }
+        if (body.confirm()) {
+            // Staffing takes the same account locks before reading the official skill snapshot.
+            java.util.stream.LongStream.of(hr.getId(), request.getEmployee().getId()).distinct().sorted()
+                    .forEach(users::findLockedById);
         }
         reviews.saveAndFlush(new SkillRequestReview(request, hr, ReviewStage.HR,
                 body.confirm() ? ReviewDecision.CONFIRMED : ReviewDecision.REJECTED, null, comment));

@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -74,6 +75,98 @@ class StaffingService {
                     Workload.peak(workload.getOrDefault(id, List.of()), role.startsOn(), role.endsOn()),
                     history.getOrDefault(id, List.of()));
         }).toList(), page.total());
+    }
+
+    public Page<Candidate> advancedCandidates(Jwt token, long roleId, String name, boolean shortlisted,
+                                              boolean proposed, MatchingWindow window, Paging paging) {
+        return advancedPage(token, roleId, name, shortlisted, proposed, window, paging, List.of());
+    }
+
+    public List<Candidate> compare(Jwt token, long roleId, MatchComparison input) {
+        var ids = input.employeeIds();
+        if (new java.util.HashSet<>(ids).size() != ids.size()) throw bad("Ứng viên so sánh bị trùng");
+        var requested = input.window();
+        var window = requested == null ? MatchingWindow.EMPTY
+                : new MatchingWindow(requested.from(), requested.to(), requested.allocation(), null, null);
+        var page = advancedPage(token, roleId, "", false, false, window, new Paging(0, 4), ids);
+        if (page.total() != ids.size()) throw missing();
+        return page.items();
+    }
+
+    private Page<Candidate> advancedPage(Jwt token, long roleId, String name, boolean shortlisted, boolean proposed,
+                                         MatchingWindow window, Paging paging, List<Long> compare) {
+        var actor = access.actor(token);
+        var target = target(roleId, false);
+        var role = target.role();
+        access.visible(actor, target.project(), role);
+        checkWindow(window, role);
+        var page = candidates.advanced(actor, role, open(target) && role.filled() < role.seats(),
+                name, shortlisted, proposed, window, compare, paging);
+        var employees = page.items().stream().map(CandidateRepository.RankedCandidate::employeeId).toList();
+        var requirements = projects.requirements(roleId);
+        var levels = levels(employees, requirements);
+        var experience = candidates.experience(employees, role).stream().collect(groupingBy(Experience::employeeId));
+        var roleWorkload = staffing.workload(employees, role.startsOn(), role.endsOn(), 0).stream()
+                .collect(groupingBy(Workload.Allocation::employeeId));
+        return paging.of(page.items().stream().map(row -> {
+            long id = row.employeeId();
+            var capacity = capacity(window, row.peak());
+            boolean duplicate = row.assignmentStatus() != null && row.assignmentStatus() != AssignmentStatus.CANCELLED;
+            var status = eligibility(target, duplicate, capacity);
+            var confirmed = levels.getOrDefault(id, Map.of());
+            return new Candidate(row.candidate(), matching.calculate(requirements, confirmed),
+                    Workload.peak(roleWorkload.getOrDefault(id, List.of()), role.startsOn(), role.endsOn()),
+                    experience.getOrDefault(id, List.of()),
+                    matching.explain(requirements, confirmed, role.version(), row.related(), capacity, status),
+                    row.proposalStatus());
+        }).toList(), page.total());
+    }
+
+    public PersonalMatch advancedSelf(Jwt token, long roleId, MatchingWindow window) {
+        var actor = access.actor(token);
+        var target = target(roleId, false);
+        var role = target.role();
+        access.visible(actor, target.project(), role);
+        checkWindow(window, role);
+        long employee = actor.id();
+        var requirements = projects.requirements(roleId);
+        var confirmed = levels(List.of(employee), requirements).getOrDefault(employee, Map.of());
+        var capacity = window.specified()
+                ? capacity(window, Workload.peak(staffing.workload(List.of(employee), window.from(), window.to(), 0),
+                                                window.from(), window.to()))
+                : null;
+        var detail = matching.explain(requirements, confirmed, role.version(), candidates.related(employee, role),
+                capacity, eligibility(target, staffing.hasDuplicate(roleId, employee), capacity));
+        return new PersonalMatch(matching.calculate(requirements, confirmed), detail, candidates.experience(List.of(employee), role),
+                candidates.courses(roleId, employee), candidates.roadmaps(roleId, employee));
+    }
+
+    private void checkWindow(MatchingWindow window, Role role) {
+        if (!window.isComplete()) throw bad("Nhập đủ ngày bắt đầu, ngày kết thúc và tỷ lệ phân bổ");
+        if (!window.specified()) return;
+        dates(window.from(), window.to());
+        if (!within(window.from(), window.to(), role.startsOn(), role.endsOn())) {
+            throw bad("Khoảng tham gia phải nằm trong thời gian vai trò");
+        }
+    }
+
+    private Capacity capacity(MatchingWindow window, int peak) {
+        return window.specified()
+                ? new Capacity(window.from(), window.to(), window.allocation(), peak, Math.max(0, 100 - peak))
+                : null;
+    }
+
+    private boolean open(Target target) {
+        return target.project().status().acceptsStaffing() && target.role().recruiting();
+    }
+
+    private Eligibility eligibility(Target target, boolean duplicate, Capacity capacity) {
+        if (!open(target)) return Eligibility.ROLE_CLOSED;
+        if (duplicate) return Eligibility.ALREADY_ASSIGNED;
+        if (target.role().filled() >= target.role().seats()) return Eligibility.ROLE_FULL;
+        if (capacity == null) return Eligibility.NOT_EVALUATED;
+        return capacity.requestedAllocation() <= capacity.remainingCapacity()
+                ? Eligibility.AVAILABLE : Eligibility.INSUFFICIENT_CAPACITY;
     }
 
     public Match selfMatch(Jwt token, long roleId) {
@@ -212,8 +305,19 @@ class StaffingService {
         access.employee(actor, employee);
         if (staffing.hasDuplicate(roleId, employee)) throw conflict("Nhân viên đã được phân công vào vai trò này");
         if (target.role().filled() >= target.role().seats()) throw conflict("Vai trò đã đủ người");
-        validateAllocation(target.role(), employee, input, 0);
-        Match current = match(employee, roleId);
+        var role = target.role();
+        if (input.policyVersion() != null) version(input.policyVersion(), role.version());
+        int peak = validateAllocation(role, employee, input, 0);
+        var requirements = projects.requirements(roleId);
+        var confirmed = levels(List.of(employee), requirements).getOrDefault(employee, Map.of());
+        Match current = matching.calculate(requirements, confirmed);
+        var interval = new Capacity(input.startsOn(), input.endsOn(), input.allocation(), peak, Math.max(0, 100 - peak));
+        var advanced = matching.explain(requirements, confirmed, role.version(), candidates.related(employee, role),
+                interval, Eligibility.AVAILABLE);
+        ObjectNode snapshot = json.valueToTree(current);
+        ObjectNode advancedNode = json.valueToTree(advanced);
+        if (role.templatePositionId() != null) advancedNode.put("templatePositionId", role.templatePositionId());
+        snapshot.set("advanced", advancedNode);
         String reason = text(input.reason());
         if (current.missing() > 0 && reason.isEmpty()) throw conflict("Cần ghi lý do ngoại lệ vì còn kỹ năng chưa đáp ứng");
         try {
@@ -222,7 +326,7 @@ class StaffingService {
                     VALUES (?,?,?,?,?,'ACTIVE',?)
                     """, roleId, employee, input.startsOn(), input.endsOn(), input.allocation(), actor.id());
             Assignment created = staffing.assignment(id);
-            event(actor, HistoryAction.ASSIGNED, reason, null, created, current);
+            event(actor, HistoryAction.ASSIGNED, reason, null, created, snapshot);
             for (var owner : proposals.assigned(actor, created)) {
                 var proposal = proposals.get(actor, owner.id());
                 notifyProposal(owner.id(), proposal.version(), employee, owner.managerId());
@@ -309,15 +413,17 @@ class StaffingService {
         return updated;
     }
 
-    private void validateAllocation(Role role, long employee, AssignmentInput input, long except) {
+    private int validateAllocation(Role role, long employee, AssignmentInput input, long except) {
         dates(input.startsOn(), input.endsOn());
         if (!within(input.startsOn(), input.endsOn(), role.startsOn(), role.endsOn())) {
             throw bad("Thời gian phân công phải nằm trong khoảng thời gian vai trò");
         }
         var existing = staffing.workload(List.of(employee), input.startsOn(), input.endsOn(), except);
-        if (Workload.peak(existing, input.startsOn(), input.endsOn()) + input.allocation() > 100) {
+        int peak = Workload.peak(existing, input.startsOn(), input.endsOn());
+        if (peak + input.allocation() > 100) {
             throw conflict("Phân bổ được ghi nhận vượt 100% trong khoảng thời gian giao nhau");
         }
+        return peak;
     }
 
     private Target target(long roleId, boolean lock) {
@@ -355,7 +461,7 @@ class StaffingService {
         notifications.workflow(Kind.STAFF_PROPOSAL_RESULT, id + ":" + version, employee, id, manager);
     }
 
-    private void event(Actor actor, HistoryAction action, String reason, Assignment before, Assignment after, Match match) {
+    private void event(Actor actor, HistoryAction action, String reason, Assignment before, Assignment after, ObjectNode match) {
         jdbc.update("""
                 INSERT INTO staffing_assignment_events(assignment_id,actor_id,action,reason,before_state,after_state,matching)
                 VALUES (?,?,?,?,?,?,?)

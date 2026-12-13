@@ -21,3 +21,14 @@ Quyền có hiệu lực do API xác minh JWT, phiên hiện tại, role và quy
 | Notification Center | Mục của mình | Mục của mình | Mục của mình và quyền hiện hành | Mục của mình |
 
 Các điểm xác nhận đặc biệt gồm phiên cũ khi account bị khóa, scope sau khi đổi phòng/Manager, ràng buộc một cấp chính thức, workflow phiên bản, và từ chối đọc thông báo người khác. Xem từng annotation và route tại [kiểm kê](FUNCTION_INVENTORY.md).
+
+## Quyền Advanced Matching V3.3
+
+| Vai trò | Đọc và thao tác |
+| --- | --- |
+| ADMIN | Dashboard Staffing tổng hợp theo quyền hiện hành |
+| HR | Đọc và sửa policy bằng version vai trò, lọc, so sánh, shortlist, phân công và xem snapshot audit |
+| MANAGER | Đọc và so sánh Employee đang trong scope, gửi đề xuất, theo dõi kết quả |
+| EMPLOYEE | Mức phù hợp và gợi ý phát triển của chính mình trên dự án đã công bố |
+
+API kiểm lại scope cho tất cả ID so sánh. Nếu có ID nằm ngoài phạm vi, trả 404 cho toàn bộ yêu cầu. [Chi tiết API](API_DOCUMENTATION.md).

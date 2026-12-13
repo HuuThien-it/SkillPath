@@ -173,3 +173,13 @@ Xem [quy tắc nghiệp vụ Project Staffing](PROJECT_STAFFING.md).
 `GET /api/my/skill-review-readiness` trả `managerAssigned` cho Employee theo session. API gửi đề xuất vẫn nhận yêu cầu khi Employee chưa có Manager. Khi ADMIN đổi phân công hợp lệ, các đề xuất `PENDING_MANAGER` được gửi đến Manager tiếp nhận qua Outbox.
 
 Lịch sử đề xuất Staffing có thể chứa dòng `CLOSED` với `actorId: null` và mã lý do hệ thống. Migration 28 ghi thời điểm của chuyển trạng thái mới trong giao dịch nguồn.
+
+## Advanced Matching V3.3
+
+- `GET /api/staffing/roles/{role}/matching` cho HR và Manager. Query hỗ trợ `name`, `shortlisted`, `proposed`, `page`, `size` (1–50), `from`/ `to` ISO, `allocation` (1–100), `availability` (ANY, AVAILABLE, UNAVAILABLE) và `minRemaining` (0–100). Filter khả năng tham gia yêu cầu đủ ba đầu vào. Trả trang ứng viên với match cũ, advanced breakdown và trạng thái đề xuất.
+- `POST /api/staffing/roles/{role}/matching/compare` cho HR và Manager. Body có `employeeIds` gồm 2–4 ID duy nhất và `window` tùy chọn. Kiểm tra quyền với toàn bộ ID tại lúc đọc.
+- `GET /api/staffing/roles/{role}/my-advanced-match` cho Employee xem dữ liệu của mình. Nhận ngày và allocation tùy chọn. Trả `match`, `advanced`, `experience`, `courses`, `roadmaps`.
+- Role input hỗ trợ `requirements[].weight` nguyên 1–100 và `requirements[].type` là PREFERRED hoặc MANDATORY. Trường tùy chọn bị bỏ qua giữ policy cho skill đã có. Tạo mới và sao chép Position Framework mặc định 1/PREFERRED.
+- Assignment input trực tiếp và qua proposal nhận `policyVersion` tùy chọn. Khi cung cấp, phiên bản lệch trả 409 ngay trong giao dịch. Snapshot `matching.advanced` bổ sung cho event ASSIGNED. API cũ `candidates` và `my-match` giữ điểm và thứ tự cũ.
+
+[Quy tắc và công thức](MATCHING_ALGORITHM.md).

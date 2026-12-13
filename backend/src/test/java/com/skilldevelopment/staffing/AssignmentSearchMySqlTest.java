@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 
-@EnabledIfEnvironmentVariable(named = "SKILLPATH_SEARCH_QA_SCHEMA", matches = "skillpath_v321_[a-z0-9_]+_qa_[0-9]+")
+@EnabledIfEnvironmentVariable(named = "SKILLPATH_SEARCH_QA_SCHEMA", matches = "skillpath_v(321|33)_[a-z0-9_]+_qa_[0-9]+")
 class AssignmentSearchMySqlTest {
     @Test
     void matchesVietnameseAndLiteralSearchBeforePaginationWithinScope() throws Exception {

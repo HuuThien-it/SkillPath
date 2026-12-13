@@ -10,7 +10,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 
-@EnabledIfEnvironmentVariable(named = "SKILLPATH_MESSAGING_QA_SCHEMA", matches = "skillpath_v321_fresh_qa_[0-9]+")
+@EnabledIfEnvironmentVariable(named = "SKILLPATH_MESSAGING_QA_SCHEMA", matches = "skillpath_v(321|33)_fresh_qa_[0-9]+")
 class ChannelDeliveryMySqlTest {
     @Test
     void fencesExpiredPublisherAndDeduplicatesAfterConsumerCommit() throws Exception {

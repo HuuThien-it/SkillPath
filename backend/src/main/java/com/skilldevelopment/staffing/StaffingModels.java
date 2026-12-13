@@ -29,7 +29,7 @@ public final class StaffingModels {
 
     public record Proposal(long id, long projectId, String projectName, long roleId, String roleName, long employeeId,
                            String employeeName, String username, long managerId, String managerName,
-                           LocalDateTime proposedAt, ProposalStatus status, String closureReason, long version,
+                           LocalDateTime proposedAt, ProposalStatus status, String closureReason, long version, long policyVersion,
                            Long assignmentId, boolean shortlisted, LocalDate startsOn, LocalDate endsOn) {}
     public record ProposalDetails(Proposal proposal, BigDecimal score, int peakAllocation) {}
     public record ProposalEvent(long id, ProposalStatus status, Long actorId, String reason, LocalDateTime recordedAt) {}
@@ -59,8 +59,16 @@ public final class StaffingModels {
     public record Project(long id, String code, String name, String description, LocalDate startsOn,
                           LocalDate endsOn, Long departmentId, String department, boolean published,
                           ProjectStatus status, long version, long seats, long filled) {}
-    public record RequirementInput(@Positive long skillId, @Min(1) @Max(5) int minimumLevel) {}
-    public record Requirement(long skillId, String name, int minimumLevel) {}
+    public enum RequirementType { PREFERRED, MANDATORY }
+    public record RequirementInput(@Positive long skillId, @Min(1) @Max(5) int minimumLevel,
+                                   @Min(1) @Max(100) @Digits(integer = 3, fraction = 0) BigDecimal weight, RequirementType type) {
+        public RequirementInput(long skillId, int minimumLevel) { this(skillId, minimumLevel, null, null); }
+    }
+    public record Requirement(long skillId, String name, int minimumLevel, int weight, RequirementType type) {
+        public Requirement(long skillId, String name, int minimumLevel) {
+            this(skillId, name, minimumLevel, 1, RequirementType.PREFERRED);
+        }
+    }
     public record RoleInput(@NotBlank @Size(max = 120) String name, @Size(max = 1000) String description,
                             @Min(1) @Max(500) int seats, @NotNull LocalDate startsOn, @NotNull LocalDate endsOn,
                             boolean recruiting, @Positive Long templatePositionId,
@@ -72,11 +80,43 @@ public final class StaffingModels {
     public record ProjectDetails(Project project, List<RoleDetails> roles) {}
     public record SkillMatch(long skillId, String name, int minimumLevel, Integer officialLevel, boolean met) {}
     public record Match(int met, int required, int missing, int levelGap, BigDecimal score, List<SkillMatch> skills) {}
-    public record CandidateRow(long employeeId, String name, String department, String position, boolean shortlisted,
+    public record CandidateRow(long employeeId, String name, String username, String department, String position, boolean shortlisted,
                                boolean proposed, Long assignmentId, AssignmentStatus assignmentStatus) {}
-    public record Candidate(CandidateRow employee, Match match, int peakAllocation, List<Experience> experience) {}
+    public record Candidate(CandidateRow employee, Match match, int peakAllocation,
+                            List<Experience> experience, DetailedMatch advanced, ProposalStatus proposalStatus) {
+        public Candidate(CandidateRow employee, Match match, int peakAllocation, List<Experience> experience) {
+            this(employee, match, peakAllocation, experience, null, null);
+        }
+    }
+    public enum AvailabilityFilter { ANY, AVAILABLE, UNAVAILABLE }
+    public enum Eligibility { AVAILABLE, INSUFFICIENT_CAPACITY, NOT_EVALUATED, ROLE_CLOSED, ROLE_FULL, ALREADY_ASSIGNED }
+    public record MatchingWindow(LocalDate from, LocalDate to, @Min(1) @Max(100) Integer allocation,
+                                 AvailabilityFilter availability, @Min(0) @Max(100) Integer minRemaining) {
+        static final MatchingWindow EMPTY = new MatchingWindow(null, null, null, null, null);
+
+        public boolean specified() { return allocation != null; }
+
+        @AssertTrue(message = "Nhập đủ ngày bắt đầu, ngày kết thúc và tỷ lệ để kiểm tra khả năng tham gia.")
+        public boolean isComplete() {
+            boolean filtered = minRemaining != null || availability != null && availability != AvailabilityFilter.ANY;
+            return allocation == null ? from == null && to == null && !filtered : from != null && to != null;
+        }
+    }
+    public record MatchComparison(@NotNull @Size(min = 2, max = 4) List<@NotNull @Positive Long> employeeIds,
+                                  @Valid MatchingWindow window) {}
+    public record Capacity(LocalDate from, LocalDate to, int requestedAllocation, int peakAllocation, int remainingCapacity) {}
+    public record SkillDeficit(long skillId, String name, int minimumLevel, int weight, RequirementType type,
+                               Integer officialLevel, boolean met, int deficit) {}
+    public record DetailedMatch(String algorithmVersion, long policyVersion, BigDecimal weightedCoverage,
+                                BigDecimal weightedAttainment, List<SkillDeficit> skills, List<SkillDeficit> mandatoryGaps,
+                                int relatedStaffingAssignments, Capacity availability, Eligibility eligibility) {}
+    public record CourseSuggestion(long id, long skillId, int targetLevel, String title, String resourceUrl) {}
+    public record RoadmapSuggestion(long roadmapId, String positionName, long skillId, String skillName,
+                                    int targetLevel, int progress) {}
+    public record PersonalMatch(Match match, DetailedMatch advanced, List<Experience> experience,
+                                List<CourseSuggestion> courses, List<RoadmapSuggestion> roadmaps) {}
     public record Experience(long employeeId, String projectName, String roleName, LocalDate startedOn,
-                             LocalDate endedOn, String source) {}
+                             LocalDate endedOn, String source, boolean related) {}
     public record AssignmentFilters(@Size(max = 150) String employee, @Positive Long assignmentId, @Positive Long projectId,
                                     @Positive Long departmentId, @Positive Long roleId, AssignmentStatus status,
                                     LocalDate from, LocalDate to, @Min(1) @Max(100) Integer minAllocation,
@@ -98,7 +138,7 @@ public final class StaffingModels {
     public record AssignmentRoleOption(long id, long projectId, String name) {}
     public record AssignmentInput(@NotNull LocalDate startsOn, @NotNull LocalDate endsOn,
                                   @Min(1) @Max(100) int allocation, @Size(max = 600) String reason,
-                                  @PositiveOrZero Long version) {}
+                                  @PositiveOrZero Long version, @PositiveOrZero Long policyVersion) {}
     public record AssignmentDecision(@NotNull AssignmentStatus status, @NotNull @PositiveOrZero Long version,
                                      @PastOrPresent LocalDate actualStart,
                                      @PastOrPresent LocalDate actualEnd, @Size(max = 600) String reason) {}

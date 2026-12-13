@@ -25,3 +25,7 @@ Staffing đọc cấp chính thức theo lô qua `OfficialSkillLevels`, áp dụ
 ## V3.2.1
 
 Outbox giao dịch dùng bảng hiện có với hàng giao độc lập theo kênh và RabbitMQ AMQP 0.9.1. Notification Center kiểm tra lại quyền khi đọc. Work Center tổng hợp trạng thái hiện hành trực tiếp từ từng module. Staffing bổ sung lịch sử quyết định, danh sách đề xuất và bộ lọc phân công. Quan hệ với FR-02, FR-07–09, FR-14, FR-16, UC-11 và các khác biệt so với SRS được ghi trong [ma trận truy vết](SRS_TRACEABILITY.md).
+
+## Advanced Matching V3.3
+
+Migration 29 và công thức weighted-v1 mở rộng module Staffing. Phạm vi gồm policy, availability, so sánh, cơ hội Employee và snapshot quyết định. Giữ modular monolith, phạm vi Manager, quyền quyết định của HR và hạ tầng notification V3.2.1. [Thiết kế](ADVANCED_MATCHING.md) · [Thuật toán](MATCHING_ALGORITHM.md).

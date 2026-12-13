@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   Assignment, AssignmentEvent, AssignmentFilterOptions, AssignmentFilters, AssignmentInput, AssignmentStatus, Candidate, Catalog, Dashboard,
-  Match, Page, Project, ProjectDetails, ProjectInput, ProjectStatus, Proposal, ProposalDetails,
+  Match, MatchingWindow, Page, PersonalMatch, Project, ProjectDetails, ProjectInput, ProjectStatus, Proposal, ProposalDetails,
   ProposalEvent, ProposalStatus, RoleDetails, RoleInput
 } from './staffing.models';
 
@@ -36,6 +36,31 @@ export class StaffingApi {
     return this.http.get<Page<Candidate>>(this.root + '/roles/' + role + '/candidates', {
       params: {page, name, shortlisted, proposed, size: 10}
     });
+  }
+
+  advancedCandidates(role: number, page: number, name: string, shortlisted: boolean, proposed: boolean, window: MatchingWindow) {
+    return this.http.get<Page<Candidate>>(this.root + '/roles/' + role + '/matching', {
+      params: {...this.windowParams(window), page, name, shortlisted, proposed, size: 10}
+    });
+  }
+
+  compare(role: number, employeeIds: number[], window: MatchingWindow) {
+    return this.http.post<Candidate[]>(this.root + '/roles/' + role + '/matching/compare', {
+      employeeIds, window: this.windowParams(window)
+    });
+  }
+
+  advancedSelf(role: number, window: MatchingWindow) {
+    return this.http.get<PersonalMatch>(this.root + '/roles/' + role + '/my-advanced-match',
+      {params: this.windowParams(window)});
+  }
+
+  private windowParams(window: MatchingWindow): Record<string, string | number> {
+    const params: Record<string, string | number> = {};
+    for (const [key, value] of Object.entries(window)) {
+      if (value != null && value !== '') params[key] = value;
+    }
+    return params;
   }
 
   myMatch(role: number) { return this.http.get<Match>(this.root + '/roles/' + role + '/my-match'); }
