@@ -142,9 +142,9 @@ class ProjectService {
             boolean outside = assignments.activeAssignments(projectId).stream().filter(row -> row.roleId() == old.id())
                     .anyMatch(row -> !within(row.startsOn(), row.endsOn(), input.startsOn(), input.endsOn()));
             if (outside) throw conflict("Thời gian vai trò phải bao gồm các phân công còn hiệu lực");
-            Map<Long, Integer> priorLevels = new HashMap<>();
-            previous.forEach(req -> priorLevels.put(req.skillId(), req.minimumLevel()));
-            if (old.filled() > 0 && !priorLevels.equals(requirements) && !Boolean.TRUE.equals(input.acknowledgeImpact())) {
+            var prior = new HashMap<Long, RequirementInput>();
+            previous.forEach(req -> prior.put(req.skillId(), new RequirementInput(req.skillId(), req.minimumLevel(), java.math.BigDecimal.valueOf(req.weight()), req.type())));
+            if (old.filled() > 0 && !prior.equals(requirements) && !Boolean.TRUE.equals(input.acknowledgeImpact())) {
                 throw conflict("Thay đổi yêu cầu ảnh hưởng vai trò đã có phân công. Hãy xác nhận sau khi xem lại.");
             }
         }
@@ -166,8 +166,9 @@ class ProjectService {
                 jdbc.update("DELETE FROM staffing_requirements WHERE role_id=?", roleId);
             }
             final long savedId = roleId;
-            jdbc.batchUpdate("INSERT INTO staffing_requirements(role_id,skill_id,minimum_level) VALUES (?,?,?)",
-                    requirements.entrySet().stream().map(req -> new Object[]{savedId, req.getKey(), req.getValue()}).toList());
+            jdbc.batchUpdate("INSERT INTO staffing_requirements(role_id,skill_id,minimum_level,weight,requirement_type) VALUES (?,?,?,?,?)",
+                    requirements.values().stream().map(req -> new Object[]{savedId, req.skillId(), req.minimumLevel(),
+                            req.weight().intValueExact(), req.type().name()}).toList());
             int below = assignments.requirementImpact(List.of(savedId)).stream().mapToInt(StaffingRepository.Impact::count).sum();
             return new RoleDetails(projects.role(savedId), projects.requirements(savedId), below);
         } catch (DuplicateKeyException e) {
@@ -175,19 +176,24 @@ class ProjectService {
         }
     }
 
-    private Map<Long, Integer> requirements(RoleInput input, List<Requirement> previous) {
+    private Map<Long, RequirementInput> requirements(RoleInput input, List<Requirement> previous) {
         if (input.templatePositionId() != null && !input.requirements().isEmpty()) {
             throw bad("Chọn mẫu vị trí hoặc nhập danh sách kỹ năng");
         }
         List<RequirementInput> chosen = input.templatePositionId() == null ? input.requirements()
                 : projects.template(input.templatePositionId());
         if (chosen.size() > 200) throw bad("Vai trò hỗ trợ tối đa 200 yêu cầu");
-        var result = new HashMap<Long, Integer>();
+        var existing = new HashMap<Long, Requirement>();
+        previous.forEach(req -> existing.put(req.skillId(), req));
+        var result = new HashMap<Long, RequirementInput>();
         for (var req : chosen) {
-            if (result.putIfAbsent(req.skillId(), req.minimumLevel()) != null) throw bad("Kỹ năng yêu cầu bị trùng");
+            var prior = input.templatePositionId() == null ? existing.get(req.skillId()) : null;
+            int weight = req.weight() != null ? req.weight().intValueExact() : prior != null ? prior.weight() : 1;
+            var type = req.type() != null ? req.type() : prior != null ? prior.type() : RequirementType.PREFERRED;
+            var policy = new RequirementInput(req.skillId(), req.minimumLevel(), java.math.BigDecimal.valueOf(weight), type);
+            if (result.putIfAbsent(req.skillId(), policy) != null) throw bad("Kỹ năng yêu cầu bị trùng");
         }
-        var existing = previous.stream().map(Requirement::skillId).collect(java.util.stream.Collectors.toSet());
-        if (!projects.allNewSkillsActive(result.keySet().stream().filter(id -> !existing.contains(id)).toList())) {
+        if (!projects.allNewSkillsActive(result.keySet().stream().filter(id -> !existing.containsKey(id)).toList())) {
             throw bad("Kỹ năng mới phải thuộc danh mục đang hoạt động");
         }
         return result;

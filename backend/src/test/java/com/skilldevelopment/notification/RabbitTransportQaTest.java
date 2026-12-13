@@ -19,6 +19,9 @@ class RabbitTransportQaTest {
     @Test
     void returnsAnUnroutableEnvelopeAndDeadLettersAMalformedEnvelope() throws Exception {
         var connection = new CachingConnectionFactory("127.0.0.1", 5675);
+        if ("skillpath_v33_matching".equals(System.getenv("SKILLPATH_RABBIT_QA_VHOST"))) {
+            connection.setVirtualHost("skillpath_v33_matching");
+        }
         connection.setUsername("guest");
         connection.setPassword("guest");
         connection.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.CORRELATED);

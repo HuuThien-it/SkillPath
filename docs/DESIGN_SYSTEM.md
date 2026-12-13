@@ -99,3 +99,7 @@ Các trang phân bổ nhân sự dùng form, nút, thẻ, phân trang và hộp 
 ## Combobox tài khoản
 
 `sp-searchable-combobox` nhận hàm tải trang kết quả và phát đối tượng đã chọn theo ID. Danh sách hiển thị tên, username, phòng ban và chữ viết tắt. Phím mũi tên di chuyển trong kết quả, Enter chọn mục đang được trỏ đến, Escape đóng và trả focus về input. Đi đến cuối danh sách bằng phím mũi tên hoặc dùng nút tải thêm để xem trang sau. Tên trùng được phân biệt bằng username và yêu cầu người dùng chọn một mục.
+
+## Advanced Matching V3.3
+
+Giữ token Royal Violet, thẻ Staffing, thanh workload và modal chung. Bộ lọc ngày, tỷ lệ và dung lượng gom trong cùng form. Combobox dùng lại keyboard và focus hiện hành để thêm người so sánh. Thẻ so sánh đọc từ dòng kỹ năng tới dấu hiệu thời gian và nguồn kinh nghiệm. Khi màn hình hẹp, các thẻ xếp dọc. Giữ nguyên mục điều hướng.

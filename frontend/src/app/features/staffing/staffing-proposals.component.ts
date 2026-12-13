@@ -93,7 +93,7 @@ export class StaffingProposalsComponent {
     this.history.set(null);
     this.reason = '';
     this.mutationError.set('');
-    this.draft = {startsOn: proposal.startsOn, endsOn: proposal.endsOn, allocation: 100, reason: ''};
+    this.draft = {startsOn: proposal.startsOn, endsOn: proposal.endsOn, allocation: 100, reason: '', policyVersion: proposal.policyVersion};
     this.editing.set({proposal, action});
     if (action === 'history') {
       this.historyRequest = this.api.proposalHistory(proposal.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({

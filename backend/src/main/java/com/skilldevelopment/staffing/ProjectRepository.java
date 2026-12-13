@@ -71,11 +71,11 @@ class ProjectRepository {
     List<RoleRequirement> requirements(List<Long> roles) {
         if (roles.isEmpty()) return List.of();
         return db.sql("""
-                SELECT req.role_id,s.id,s.name,req.minimum_level
+                SELECT req.role_id,s.id,s.name,req.minimum_level,req.weight,req.requirement_type
                 FROM staffing_requirements req JOIN skills s ON s.id=req.skill_id
                 WHERE req.role_id IN (:roles) ORDER BY req.role_id,s.name,s.id
                 """).param("roles", roles).query((r, i) -> new RoleRequirement(r.getLong(1),
-                new Requirement(r.getLong(2), r.getString(3), r.getInt(4)))).list();
+                new Requirement(r.getLong(2), r.getString(3), r.getInt(4), r.getInt(5), RequirementType.valueOf(r.getString(6))))).list();
     }
 
     List<Requirement> requirements(long roleId) {
@@ -87,7 +87,7 @@ class ProjectRepository {
         return db.sql("""
                 SELECT req.skill_id,req.required_level AS minimum_level
                 FROM position_skill_requirements req WHERE req.position_id=:id ORDER BY req.skill_id LIMIT 201
-                """).param("id", id).query(RequirementInput.class).list();
+                """).param("id", id).query((row, n) -> new RequirementInput(row.getLong(1), row.getInt(2))).list();
     }
 
     void requireActive(String table, long id) {

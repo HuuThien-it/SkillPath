@@ -72,3 +72,7 @@ HR xử lý đề xuất tập trung qua `/staffing/proposals`. Manager xem lị
 | Candidate Matching | Danh sách ứng viên dùng lọc tên theo vai trò dự án và điểm kỹ năng đã xác nhận. |
 | Đề xuất nhân sự | Tìm tập trung theo nhân viên, username, Manager, dự án hoặc vai trò. |
 | Phân công nhân sự | Tìm không dấu trong họ tên/username bằng collation rõ ràng, hỗ trợ một ký tự. Các bộ lọc phối hợp chạy trước phân trang. |
+
+## Advanced Matching V3.3
+
+Trang Ứng viên hỗ trợ xếp hạng theo nguồn cấp chính thức, trọng số, kỹ năng bắt buộc và workload theo cửa sổ ngày. API ứng viên và điểm Staffing hiện hành vẫn dùng công thức cũ. HR có thể sửa policy bằng version vai trò và so sánh ứng viên trước khi quyết định. Manager so sánh trong scope và gửi đề xuất. HR là vai trò xác nhận phân công. Một lần phân công mới ghi snapshot kết quả vào event ASSIGNED. [Luồng và giới hạn V3.3](ADVANCED_MATCHING.md).

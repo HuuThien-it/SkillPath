@@ -5,9 +5,9 @@ import {resolve} from 'node:path';
 
 assert.ok(process.env.SKILLPATH_QA_ADMIN_PASSWORD);
 const port = Number(process.env.SKILLPATH_FULL_AUDIT_QA_PORT ?? 18092);
-const target = resolve(port===18095?'backend/target/release-qa':'backend/target/full-system-audit');
+const target = resolve(port===18100?'backend/target/v33-qa/clean-regression':port===18099?'backend/target/v33-qa':port===18095?'backend/target/release-qa':'backend/target/full-system-audit');
 await mkdir(target, {recursive:true});
-assert.ok([18092,18093,18094,18095].includes(port),'Use only a dedicated full-system QA port');
+assert.ok([18092,18093,18094,18095,18099,18100].includes(port),'Use only a dedicated full-system QA port');
 const origin = 'http://127.0.0.1:' + port;
 const suites = process.argv.slice(2);
 assert.ok(suites.length);

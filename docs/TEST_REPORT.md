@@ -685,3 +685,45 @@ node scripts/test-full-system-browser-qa.mjs --pr17
 ```
 
 Evidence lưu ở `backend/target/pr17-qa`, gồm JSON browser trước/sau, ảnh và trạng thái delivery ngoài Git. Migration 01–28 giữ nguyên.
+
+## SkillPath V3.3 — Advanced Matching — 13/12/2026
+
+Worktree `F:\SkillPath_V3_ADVANCED_MATCHING`, nhánh `feature/skillpath-v3-advanced-matching`, baseline `4adab41`. QA dùng schema `skillpath_v33_matching_qa_20261213` và `skillpath_v33_fresh_qa_20261213`, API 18099/18100, Edge 14219 và vhost RabbitMQ `skillpath_v33_matching` trên broker QA 5675. Fixture dùng tài khoản tổng hợp. [Phạm vi và hướng dẫn](ADVANCED_MATCHING.md).
+
+| Kiểm tra | Trạng thái | Evidence |
+| --- | --- | --- |
+| Maven verify | PASS 61/61 | 0 fail, 0 error, 0 skip. Có công thức weighted-v1, scope, auth, MySQL và RabbitMQ QA. |
+| Angular production build | PASS | Initial bundle 378,74 kB. Lazy chunk Staffing project detail 75,91 kB. |
+| MySQL migration | PASS | Fresh 01–29 và upgrade từ 28. Fixture trước nâng cấp giữ cấp tối thiểu 3, nhận weight 1 và PREFERRED. |
+| Business E2E | PASS | HR đặt trọng số, Manager xem ứng viên và gửi đề xuất, HR đối chiếu, ghi lý do ngoại lệ và phân công, Employee nhận in-app và xem cơ hội. So sánh chặn ID ngoài scope. Pending skill không đổi điểm chính thức. |
+| Kinh nghiệm và phát triển | PASS | Assignment hoàn thành từ cùng template được tính là kinh nghiệm có nguồn. Employee thấy khóa đúng cấp, khóa ngừng hoạt động bị loại và hiển thị bước Roadmap liên quan. |
+| Concurrency, snapshot, và version | PASS | Hai HR tranh suất cuối và workload xuyên dự án trong suite Staffing. E2E từ chối version cũ và tài khoản bị khóa, cho giảm phân bổ theo REV-01. Ca song song xác nhận kỹ năng và phân công cho snapshot cấp null và điểm 0%, điểm hiện hành 100% sau commit. Snapshot giữ nguyên sau chỉnh policy/kỹ năng. |
+| Hồi quy API | PASS 8/8 | Roadmap, Competency, Evidence, HR V2, Manager V2, SRS Completion, Project Staffing và Skill Matrix. ADMIN Onboarding và Work Center PASS thêm trên QA riêng. |
+| Edge production | PASS 12/12 | ADMIN, HR, Manager, Employee ở 1440/768/360. Kiểm tra quyền trang, nhập trọng số không hợp lệ, bộ lọc availability, combobox, modal Escape, mở hộp phân công, breakdown và link phát triển. 24 ảnh trong `edge`. |
+| Gmail thật và tải production | NOT RUN | QA dùng in-app. Benchmark giới hạn trong localhost. |
+
+Lượt hồi quy đầu trên schema đã có fixture phát hiện các suite đếm tuyệt đối dùng giả định schema sạch. Đã chạy lại trên schema riêng theo đúng thứ tự và giữ assertion. Lượt E2E về Roadmap đã sửa fixture đọc ID tại `target.id`. Lượt E2E về khóa học đã tách fixture khỏi khóa học cũ bị giới hạn top 3. Sau đợt chạy gộp, MySQL xác nhận notification đến sau thời gian chờ cũ. Kiểm thử QA chờ có giới hạn cho lần replay và vẫn yêu cầu notification đúng ID.
+
+### Benchmark localhost
+
+1.000 Employee tổng hợp có cấp Java và Spring, 250 assignment ACTIVE do fixture tạo. Mỗi request đọc và parse JSON. 60 mẫu mỗi nhóm đo, tối đa 8 request song song.
+
+| Truy vấn | Median | P95 | Lỗi |
+| --- | ---: | ---: | ---: |
+| Xếp hạng | 336 ms | 401 ms | 0/60 |
+| Lọc availability | 337 ms | 470 ms | 0/60 |
+| So sánh | 129 ms | 170 ms | 0/60 |
+
+### Chạy lại và evidence
+
+Cấu hình QA bằng biến môi trường, Apply migration 29 vào schema QA sau 28. Dùng loopback và tắt email. Đặt `SKILLPATH_QA_ADMIN_PASSWORD` trong tiến trình test.
+
+```powershell
+mvn.cmd -o -f backend/pom.xml verify
+npm.cmd --prefix frontend run build -- --configuration production
+node.exe scripts/test-advanced-matching-qa.mjs
+node.exe scripts/test-full-system-browser-qa.mjs --v33
+node.exe scripts/benchmark-advanced-matching-qa.mjs
+```
+
+Benchmark đọc fixture từ E2E và yêu cầu 1.000 hồ sơ QA. `backend/target/v33-qa` lưu dữ liệu đo, log, ảnh, status Git, diff stat và kiểm tra concurrency ngoài Git. Trigger dữ liệu chính, migration 01–28 và HEAD của worktree V3.3 giữ nguyên.

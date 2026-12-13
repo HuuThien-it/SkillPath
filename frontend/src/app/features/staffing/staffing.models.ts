@@ -12,7 +12,8 @@ export interface ProjectInput {
 export interface Project extends ProjectInput {
   id: number; department: string | null; status: ProjectStatus; version: number; seats: number; filled: number;
 }
-export interface RequirementInput { skillId: number | null; minimumLevel: number }
+export type RequirementType = 'PREFERRED' | 'MANDATORY';
+export interface RequirementInput { skillId: number | null; minimumLevel: number; weight: number; type: RequirementType }
 export interface Requirement extends RequirementInput { skillId: number; name: string }
 export interface RoleInput {
   name: string; description: string; seats: number; startsOn: string; endsOn: string;
@@ -25,16 +26,48 @@ export interface Role extends Omit<RoleInput, 'requirements' | 'acknowledgeImpac
 export interface RoleDetails { role: Role; requirements: Requirement[]; assignmentsBelowRequirements: number }
 export interface ProjectDetails { project: Project; roles: RoleDetails[] }
 
-export interface SkillMatch extends Requirement { officialLevel: number | null; met: boolean }
+export interface SkillMatch extends Pick<Requirement, 'skillId' | 'name' | 'minimumLevel'> { officialLevel: number | null; met: boolean }
 export interface Match { met: number; required: number; missing: number; levelGap: number; score: number | null; skills: SkillMatch[] }
+export interface MatchingWindow {
+  from?: string;
+  to?: string;
+  allocation?: number | null;
+  availability?: 'ANY' | 'AVAILABLE' | 'UNAVAILABLE';
+  minRemaining?: number | null;
+}
+export interface SkillDeficit extends SkillMatch { weight: number; type: RequirementType; deficit: number }
+export type Eligibility = 'AVAILABLE' | 'INSUFFICIENT_CAPACITY' | 'NOT_EVALUATED'
+  | 'ROLE_CLOSED' | 'ROLE_FULL' | 'ALREADY_ASSIGNED';
+export interface DetailedMatch {
+  algorithmVersion: string;
+  policyVersion: number;
+  weightedCoverage: number | null;
+  weightedAttainment: number | null;
+  skills: SkillDeficit[];
+  mandatoryGaps: SkillDeficit[];
+  relatedStaffingAssignments: number;
+  availability: {from: string; to: string; requestedAllocation: number; peakAllocation: number; remainingCapacity: number} | null;
+  eligibility: Eligibility;
+}
+export interface CourseSuggestion { id: number; skillId: number; targetLevel: number; title: string; resourceUrl: string | null }
+export interface RoadmapSuggestion { roadmapId: number; positionName: string; skillId: number; skillName: string; targetLevel: number; progress: number }
+export interface PersonalMatch {
+  match: Match;
+  advanced: DetailedMatch;
+  experience: Candidate['experience'];
+  courses: CourseSuggestion[];
+  roadmaps: RoadmapSuggestion[];
+}
 export interface Candidate {
   employee: {
-    employeeId: number; name: string; department: string | null; position: string | null;
+    employeeId: number; name: string; username: string; department: string | null; position: string | null;
     shortlisted: boolean; proposed: boolean; assignmentId: number | null; assignmentStatus: AssignmentStatus | null;
   };
   match: Match;
   peakAllocation: number;
-  experience: { projectName: string; roleName: string; startedOn: string; endedOn: string | null; source: 'SELF_REPORTED' | 'STAFFING' }[];
+  advanced: DetailedMatch | null;
+  proposalStatus: ProposalStatus | null;
+  experience: { projectName: string; roleName: string; startedOn: string; endedOn: string | null; source: 'SELF_REPORTED' | 'STAFFING'; related: boolean }[];
 }
 export type ProposalStatus = 'PENDING' | 'UNDER_REVIEW' | 'NOT_SELECTED' | 'ASSIGNED' | 'CLOSED';
 
@@ -50,6 +83,7 @@ export interface Proposal {
   managerName: string;
   proposedAt: string;
   status: ProposalStatus;
+  policyVersion: number;
   closureReason: string | null;
   version: number;
   shortlisted: boolean;
@@ -93,7 +127,7 @@ export interface AssignmentFilterOptions {
   roles: {id: number; name: string; projectId: number}[];
 }
 
-export interface AssignmentInput { startsOn: string; endsOn: string; allocation: number; reason: string; version?: number }
+export interface AssignmentInput { startsOn: string; endsOn: string; allocation: number; reason: string; version?: number; policyVersion?: number }
 export interface Assignment extends Omit<AssignmentInput, 'reason'> {
   employeeActive: boolean;
   id: number; roleId: number; employeeId: number; employeeName: string; projectId: number; projectName: string;

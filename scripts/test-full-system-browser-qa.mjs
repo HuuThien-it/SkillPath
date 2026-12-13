@@ -7,13 +7,15 @@ import {extname,join,resolve,sep} from 'node:path';
 import {routes} from './generate-system-inventory.mjs';
 import {verifyReleaseBrowser} from './test-release-browser-qa.mjs';
 import {verifyPr17Browser} from './test-pr17-browser-qa.mjs';
+import {verifyV33Browser} from './test-advanced-matching-browser-qa.mjs';
 
+const v33=process.argv.includes('--v33');
 const release=process.argv.includes('--release');
 const pr17=process.argv.includes('--pr17');
 const pr17Before=process.argv.includes('--pr17-before');
-const qaPath=resolve(pr17||pr17Before?'backend/target/pr17-qa':release?'backend/target/release-qa':'backend/target/full-system-audit');
-const apiPort=pr17?18097:pr17Before||release?18095:18092;
-const webPort=pr17||pr17Before?14217:release?14215:14212;
+const qaPath=resolve(v33?'backend/target/v33-qa':pr17||pr17Before?'backend/target/pr17-qa':release?'backend/target/release-qa':'backend/target/full-system-audit');
+const apiPort=v33?18099:pr17?18097:pr17Before||release?18095:18092;
+const webPort=v33?14219:pr17||pr17Before?14217:release?14215:14212;
 const base='http://127.0.0.1:'+webPort;
 const web=resolve('frontend/dist/skill-development-web/browser');
 const fixture=JSON.parse(await readFile(join(pr17Before?resolve('backend/target/release-qa'):qaPath,'fixture.json'),'utf8'));
@@ -83,7 +85,8 @@ async function inspect(page,role,width,path,expectedTitle) {
 }
 
 try {
-  if (pr17||pr17Before) await verifyPr17Browser(browser,base,password,fixture,output,results,pr17Before);
+  if (v33) await verifyV33Browser(browser,base,password,fixture,output,results);
+  else if (pr17||pr17Before) await verifyPr17Browser(browser,base,password,fixture,output,results,pr17Before);
   else if (release) await verifyReleaseBrowser(browser,base,password,fixture,output,results);
   else for (const width of [1440,768,360]) {
     const guest=await browser.newPage({viewport:{width,height:900},locale:'vi-VN'});
@@ -119,5 +122,5 @@ try {
 }
 const passed=results.filter(row=>row.state==='PASS').length;
 const failed=results.filter(row=>row.state==='FAIL');
-console.log(JSON.stringify({passed,failed,screenshots:release||pr17||pr17Before?passed:passed-12},null,2));
+console.log(JSON.stringify({passed,failed,screenshots:v33?undefined:release||pr17||pr17Before?passed:passed-12},null,2));
 if (failed.length) process.exitCode=1;

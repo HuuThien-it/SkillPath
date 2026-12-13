@@ -2,7 +2,7 @@
 
 Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và mức thực thi của từng bộ test nằm trong [TEST_REPORT.md](TEST_REPORT.md).
 
-**38 route có màn hình**, **135 phương thức và đường dẫn API**, **275 binding thao tác**. Binding có thể dùng lại cùng handler trên nhiều màn hình.
+**38 route có màn hình**, **138 phương thức và đường dẫn API**, **281 binding thao tác**. Binding có thể dùng lại cùng handler trên nhiều màn hình.
 
 | Vai trò | Nhóm chức năng | Route có màn hình |
 | --- | ---: | ---: |
@@ -79,15 +79,15 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 
 | Thao tác | Nguồn | Handler | Quyền controller | Trạng thái kiểm kê |
 | --- | --- | --- | --- | --- |
-| GET /api/admin/audit | [AdminAuditController.java:53](../backend/src/main/java/com/skilldevelopment/admin/AdminAuditController.java#L53) | list | hasRole('ADMIN') | SOURCE |
+| GET /api/admin/audit | [AdminAuditController.java:54](../backend/src/main/java/com/skilldevelopment/admin/AdminAuditController.java#L54) | list | hasRole('ADMIN') | SOURCE |
 | GET /api/admin/dashboard | [AdminDashboardController.java:25](../backend/src/main/java/com/skilldevelopment/dashboard/AdminDashboardController.java#L25) | overview | hasRole('ADMIN') | SOURCE |
-| GET /api/approvals | [ApprovalController.java:50](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L50) | pending | hasAnyRole('MANAGER','HR') | SOURCE |
-| POST /api/approvals/{requestId}/hr-review | [ApprovalController.java:162](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L162) | reviewHr | hasRole('HR') | SOURCE |
-| POST /api/approvals/{requestId}/manager-review | [ApprovalController.java:129](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L129) | reviewManager | hasRole('MANAGER') | SOURCE |
-| POST /api/approvals/{requestId}/request-evidence | [ApprovalController.java:198](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L198) | requestEvidence | hasAnyRole('MANAGER','HR') | SOURCE |
-| GET /api/approvals/hr | [ApprovalController.java:72](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L72) | hrQueue | hasRole('HR') | SOURCE |
-| GET /api/approvals/hr/skills | [ApprovalController.java:122](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L122) | hrSkills | hasRole('HR') | SOURCE |
-| GET /api/approvals/manager | [ApprovalController.java:88](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L88) | managerQueue | hasRole('MANAGER') | SOURCE |
+| GET /api/approvals | [ApprovalController.java:51](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L51) | pending | hasAnyRole('MANAGER','HR') | SOURCE |
+| POST /api/approvals/{requestId}/hr-review | [ApprovalController.java:163](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L163) | reviewHr | hasRole('HR') | SOURCE |
+| POST /api/approvals/{requestId}/manager-review | [ApprovalController.java:130](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L130) | reviewManager | hasRole('MANAGER') | SOURCE |
+| POST /api/approvals/{requestId}/request-evidence | [ApprovalController.java:204](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L204) | requestEvidence | hasAnyRole('MANAGER','HR') | SOURCE |
+| GET /api/approvals/hr | [ApprovalController.java:73](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L73) | hrQueue | hasRole('HR') | SOURCE |
+| GET /api/approvals/hr/skills | [ApprovalController.java:123](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L123) | hrSkills | hasRole('HR') | SOURCE |
+| GET /api/approvals/manager | [ApprovalController.java:89](../backend/src/main/java/com/skilldevelopment/approval/ApprovalController.java#L89) | managerQueue | hasRole('MANAGER') | SOURCE |
 | GET /api/assessment-cycles | [AssessmentController.java:28](../backend/src/main/java/com/skilldevelopment/assessment/AssessmentController.java#L28) | list | hasAnyRole('HR','MANAGER') | SOURCE |
 | POST /api/assessment-cycles | [AssessmentController.java:21](../backend/src/main/java/com/skilldevelopment/assessment/AssessmentController.java#L21) | create | hasRole('HR') | SOURCE |
 | GET /api/assessment-cycles/{id}/members | [AssessmentController.java:42](../backend/src/main/java/com/skilldevelopment/assessment/AssessmentController.java#L42) | members | hasAnyRole('HR','MANAGER') | SOURCE |
@@ -106,11 +106,11 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | PUT /api/courses/{id} | [CourseController.java:47](../backend/src/main/java/com/skilldevelopment/position/CourseController.java#L47) | update | hasRole('HR') | SOURCE |
 | GET /api/dashboard/competencies | [CompetencyDashboardController.java:31](../backend/src/main/java/com/skilldevelopment/dashboard/CompetencyDashboardController.java#L31) | competencies | hasAnyRole('HR','MANAGER') | SOURCE |
 | GET /api/dashboard/competencies/departments | [CompetencyDashboardController.java:23](../backend/src/main/java/com/skilldevelopment/dashboard/CompetencyDashboardController.java#L23) | departments | hasAnyRole('HR','MANAGER') | SOURCE |
-| GET /api/departments | [DepartmentController.java:72](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L72) | list | hasRole('ADMIN') | SOURCE |
-| POST /api/departments | [DepartmentController.java:108](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L108) | create | hasRole('ADMIN') | SOURCE |
-| GET /api/departments/{id} | [DepartmentController.java:80](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L80) | details | hasRole('ADMIN') | SOURCE |
-| PUT /api/departments/{id} | [DepartmentController.java:124](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L124) | update | hasRole('ADMIN') | SOURCE |
-| PUT /api/departments/members/{accountId} | [DepartmentController.java:143](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L143) | move | hasRole('ADMIN') | SOURCE |
+| GET /api/departments | [DepartmentController.java:76](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L76) | list | hasRole('ADMIN') | SOURCE |
+| POST /api/departments | [DepartmentController.java:112](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L112) | create | hasRole('ADMIN') | SOURCE |
+| GET /api/departments/{id} | [DepartmentController.java:84](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L84) | details | hasRole('ADMIN') | SOURCE |
+| PUT /api/departments/{id} | [DepartmentController.java:128](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L128) | update | hasRole('ADMIN') | SOURCE |
+| PUT /api/departments/members/{accountId} | [DepartmentController.java:147](../backend/src/main/java/com/skilldevelopment/department/DepartmentController.java#L147) | move | hasRole('ADMIN') | SOURCE |
 | GET /api/employee-positions | [CourseController.java:76](../backend/src/main/java/com/skilldevelopment/position/CourseController.java#L76) | employeePositions | hasRole('HR') | SOURCE |
 | PUT /api/employee-positions/{employee} | [CourseController.java:87](../backend/src/main/java/com/skilldevelopment/position/CourseController.java#L87) | assign | hasRole('HR') | SOURCE |
 | GET /api/employee-positions/me | [CourseController.java:104](../backend/src/main/java/com/skilldevelopment/position/CourseController.java#L104) | mine | hasRole('EMPLOYEE') | SOURCE |
@@ -130,9 +130,9 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | PUT /api/manager-assignments/{employeeId} | [ManagerAssignmentController.java:62](../backend/src/main/java/com/skilldevelopment/approval/ManagerAssignmentController.java#L62) | assign | hasRole('ADMIN') | SOURCE |
 | GET /api/manager/employees | [ManagerEmployeesController.java:18](../backend/src/main/java/com/skilldevelopment/people/ManagerEmployeesController.java#L18) | list | hasRole('MANAGER') | SOURCE |
 | GET /api/manager/employees/{id} | [ManagerEmployeesController.java:30](../backend/src/main/java/com/skilldevelopment/people/ManagerEmployeesController.java#L30) | profile | hasRole('MANAGER') | SOURCE |
-| GET /api/manager/reports | [ManagerReportsController.java:95](../backend/src/main/java/com/skilldevelopment/dashboard/ManagerReportsController.java#L95) | report | hasRole('MANAGER') | SOURCE |
-| GET /api/manager/reports.csv | [ManagerReportsController.java:132](../backend/src/main/java/com/skilldevelopment/dashboard/ManagerReportsController.java#L132) | csv | hasRole('MANAGER') | SOURCE |
-| GET /api/manager/training-needs | [ManagerReportsController.java:104](../backend/src/main/java/com/skilldevelopment/dashboard/ManagerReportsController.java#L104) | training | hasRole('MANAGER') | SOURCE |
+| GET /api/manager/reports | [ManagerReportsController.java:98](../backend/src/main/java/com/skilldevelopment/dashboard/ManagerReportsController.java#L98) | report | hasRole('MANAGER') | SOURCE |
+| GET /api/manager/reports.csv | [ManagerReportsController.java:135](../backend/src/main/java/com/skilldevelopment/dashboard/ManagerReportsController.java#L135) | csv | hasRole('MANAGER') | SOURCE |
+| GET /api/manager/training-needs | [ManagerReportsController.java:107](../backend/src/main/java/com/skilldevelopment/dashboard/ManagerReportsController.java#L107) | training | hasRole('MANAGER') | SOURCE |
 | GET /api/my/dashboard | [EmployeeDashboardController.java:51](../backend/src/main/java/com/skilldevelopment/profile/EmployeeDashboardController.java#L51) | dashboard | hasRole('EMPLOYEE') | SOURCE |
 | GET /api/my/employment | [EmployeeDashboardController.java:45](../backend/src/main/java/com/skilldevelopment/profile/EmployeeDashboardController.java#L45) | employment | hasRole('EMPLOYEE') | SOURCE |
 | GET /api/my/projects | [MyProjectsController.java:20](../backend/src/main/java/com/skilldevelopment/people/MyProjectsController.java#L20) | list | hasRole('EMPLOYEE') | SOURCE |
@@ -177,43 +177,46 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | POST /api/skills | [SkillWriteController.java:15](../backend/src/main/java/com/skilldevelopment/skill/SkillWriteController.java#L15) | create | hasAnyRole('ADMIN','HR') | SOURCE |
 | DELETE /api/skills/{id} | [SkillWriteController.java:26](../backend/src/main/java/com/skilldevelopment/skill/SkillWriteController.java#L26) | deactivate | hasAnyRole('ADMIN','HR') | SOURCE |
 | PUT /api/skills/{id} | [SkillWriteController.java:21](../backend/src/main/java/com/skilldevelopment/skill/SkillWriteController.java#L21) | update | hasAnyRole('ADMIN','HR') | SOURCE |
-| GET /api/staffing/assignments | [StaffingController.java:144](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L144) | teamAssignments | hasAnyRole('HR','MANAGER') | SOURCE |
-| PUT /api/staffing/assignments/{id} | [StaffingController.java:123](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L123) | editAssignment | hasRole('HR') | SOURCE |
-| PUT /api/staffing/assignments/{id}/status | [StaffingController.java:130](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L130) | finishAssignment | hasRole('HR') | SOURCE |
-| GET /api/staffing/assignments/filter-options | [StaffingController.java:151](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L151) | assignmentFilterOptions | hasAnyRole('HR','MANAGER') | SOURCE |
+| GET /api/staffing/assignments | [StaffingController.java:169](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L169) | teamAssignments | hasAnyRole('HR','MANAGER') | SOURCE |
+| PUT /api/staffing/assignments/{id} | [StaffingController.java:148](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L148) | editAssignment | hasRole('HR') | SOURCE |
+| PUT /api/staffing/assignments/{id}/status | [StaffingController.java:155](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L155) | finishAssignment | hasRole('HR') | SOURCE |
+| GET /api/staffing/assignments/filter-options | [StaffingController.java:176](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L176) | assignmentFilterOptions | hasAnyRole('HR','MANAGER') | SOURCE |
 | GET /api/staffing/catalog | [StaffingController.java:29](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L29) | catalog | hasRole('HR') | SOURCE |
-| GET /api/staffing/dashboard | [StaffingController.java:171](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L171) | dashboard | hasAnyRole('ADMIN','HR') | SOURCE |
-| GET /api/staffing/me | [StaffingController.java:157](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L157) | myAssignments | hasRole('EMPLOYEE') | SOURCE |
-| GET /api/staffing/my-proposals | [StaffingController.java:83](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L83) | myProposals | hasRole('MANAGER') | SOURCE |
+| GET /api/staffing/dashboard | [StaffingController.java:196](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L196) | dashboard | hasAnyRole('ADMIN','HR') | SOURCE |
+| GET /api/staffing/me | [StaffingController.java:182](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L182) | myAssignments | hasRole('EMPLOYEE') | SOURCE |
+| GET /api/staffing/my-proposals | [StaffingController.java:108](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L108) | myProposals | hasRole('MANAGER') | SOURCE |
 | GET /api/staffing/projects | [ProjectController.java:23](../backend/src/main/java/com/skilldevelopment/staffing/ProjectController.java#L23) | list | hasAnyRole('HR','MANAGER','EMPLOYEE') | SOURCE |
 | POST /api/staffing/projects | [ProjectController.java:37](../backend/src/main/java/com/skilldevelopment/staffing/ProjectController.java#L37) | create | hasRole('HR') | SOURCE |
 | GET /api/staffing/projects/{id} | [ProjectController.java:31](../backend/src/main/java/com/skilldevelopment/staffing/ProjectController.java#L31) | details | hasAnyRole('HR','MANAGER','EMPLOYEE') | SOURCE |
 | PUT /api/staffing/projects/{id} | [ProjectController.java:44](../backend/src/main/java/com/skilldevelopment/staffing/ProjectController.java#L44) | update | hasRole('HR') | SOURCE |
-| GET /api/staffing/projects/{id}/assignments | [StaffingController.java:137](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L137) | projectAssignments | hasAnyRole('HR','MANAGER') | SOURCE |
-| GET /api/staffing/projects/{id}/history | [StaffingController.java:164](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L164) | history | hasRole('HR') | SOURCE |
+| GET /api/staffing/projects/{id}/assignments | [StaffingController.java:162](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L162) | projectAssignments | hasAnyRole('HR','MANAGER') | SOURCE |
+| GET /api/staffing/projects/{id}/history | [StaffingController.java:189](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L189) | history | hasRole('HR') | SOURCE |
 | POST /api/staffing/projects/{id}/roles | [ProjectController.java:58](../backend/src/main/java/com/skilldevelopment/staffing/ProjectController.java#L58) | createRole | hasRole('HR') | SOURCE |
 | PUT /api/staffing/projects/{id}/roles/{role} | [ProjectController.java:66](../backend/src/main/java/com/skilldevelopment/staffing/ProjectController.java#L66) | updateRole | hasRole('HR') | SOURCE |
 | PUT /api/staffing/projects/{id}/status | [ProjectController.java:51](../backend/src/main/java/com/skilldevelopment/staffing/ProjectController.java#L51) | transition | hasRole('HR') | SOURCE |
-| GET /api/staffing/proposals | [StaffingController.java:73](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L73) | proposals | hasRole('HR') | SOURCE |
-| POST /api/staffing/proposals/{id}/assignment | [StaffingController.java:107](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L107) | assignProposal | hasRole('HR') | SOURCE |
-| PUT /api/staffing/proposals/{id}/decision | [StaffingController.java:100](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L100) | decideProposal | hasRole('HR') | SOURCE |
-| GET /api/staffing/proposals/{id}/history | [StaffingController.java:93](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L93) | proposalHistory | hasAnyRole('HR','MANAGER') | SOURCE |
-| POST /api/staffing/roles/{role}/assignments/{employee} | [StaffingController.java:115](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L115) | assign | hasRole('HR') | SOURCE |
+| GET /api/staffing/proposals | [StaffingController.java:98](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L98) | proposals | hasRole('HR') | SOURCE |
+| POST /api/staffing/proposals/{id}/assignment | [StaffingController.java:132](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L132) | assignProposal | hasRole('HR') | SOURCE |
+| PUT /api/staffing/proposals/{id}/decision | [StaffingController.java:125](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L125) | decideProposal | hasRole('HR') | SOURCE |
+| GET /api/staffing/proposals/{id}/history | [StaffingController.java:118](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L118) | proposalHistory | hasAnyRole('HR','MANAGER') | SOURCE |
+| POST /api/staffing/roles/{role}/assignments/{employee} | [StaffingController.java:140](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L140) | assign | hasRole('HR') | SOURCE |
 | GET /api/staffing/roles/{role}/candidates | [StaffingController.java:33](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L33) | candidates | hasAnyRole('HR','MANAGER') | SOURCE |
-| GET /api/staffing/roles/{role}/my-match | [StaffingController.java:43](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L43) | selfMatch | hasRole('EMPLOYEE') | SOURCE |
-| PUT /api/staffing/roles/{role}/proposals/{employee} | [StaffingController.java:65](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L65) | propose | hasRole('MANAGER') | SOURCE |
-| DELETE /api/staffing/roles/{role}/shortlist/{employee} | [StaffingController.java:57](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L57) | remove | hasRole('HR') | SOURCE |
-| PUT /api/staffing/roles/{role}/shortlist/{employee} | [StaffingController.java:49](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L49) | shortlist | hasRole('HR') | SOURCE |
-| GET /api/users | [UserAdminController.java:49](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L49) | list | hasRole('ADMIN') | SOURCE |
-| POST /api/users | [UserAdminController.java:77](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L77) | create | hasRole('ADMIN') | SOURCE |
-| PUT /api/users/{id} | [UserAdminController.java:98](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L98) | update | hasRole('ADMIN') | SOURCE |
-| PUT /api/users/{id}/role | [UserAdminController.java:118](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L118) | updateRole | hasRole('ADMIN') | SOURCE |
-| POST /api/users/{id}/sessions/revoke | [UserAdminController.java:138](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L138) | revokeSessions | hasRole('ADMIN') | SOURCE |
-| PUT /api/users/{id}/status | [UserAdminController.java:112](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L112) | updateStatus | hasRole('ADMIN') | SOURCE |
+| GET /api/staffing/roles/{role}/matching | [StaffingController.java:43](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L43) | advancedCandidates | hasAnyRole('HR','MANAGER') | SOURCE |
+| POST /api/staffing/roles/{role}/matching/compare | [StaffingController.java:54](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L54) | compare | hasAnyRole('HR','MANAGER') | SOURCE |
+| GET /api/staffing/roles/{role}/my-advanced-match | [StaffingController.java:61](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L61) | advancedSelf | hasRole('EMPLOYEE') | SOURCE |
+| GET /api/staffing/roles/{role}/my-match | [StaffingController.java:68](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L68) | selfMatch | hasRole('EMPLOYEE') | SOURCE |
+| PUT /api/staffing/roles/{role}/proposals/{employee} | [StaffingController.java:90](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L90) | propose | hasRole('MANAGER') | SOURCE |
+| DELETE /api/staffing/roles/{role}/shortlist/{employee} | [StaffingController.java:82](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L82) | remove | hasRole('HR') | SOURCE |
+| PUT /api/staffing/roles/{role}/shortlist/{employee} | [StaffingController.java:74](../backend/src/main/java/com/skilldevelopment/staffing/StaffingController.java#L74) | shortlist | hasRole('HR') | SOURCE |
+| GET /api/users | [UserAdminController.java:50](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L50) | list | hasRole('ADMIN') | SOURCE |
+| POST /api/users | [UserAdminController.java:68](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L68) | create | hasRole('ADMIN') | SOURCE |
+| PUT /api/users/{id} | [UserAdminController.java:89](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L89) | update | hasRole('ADMIN') | SOURCE |
+| PUT /api/users/{id}/role | [UserAdminController.java:109](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L109) | updateRole | hasRole('ADMIN') | SOURCE |
+| POST /api/users/{id}/sessions/revoke | [UserAdminController.java:133](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L133) | revokeSessions | hasRole('ADMIN') | SOURCE |
+| PUT /api/users/{id}/status | [UserAdminController.java:103](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L103) | updateStatus | hasRole('ADMIN') | SOURCE |
 | GET /api/users/picker | [AdminDirectory.java:26](../backend/src/main/java/com/skilldevelopment/admin/AdminDirectory.java#L26) | search | hasRole('ADMIN') | SOURCE |
-| GET /api/users/search | [UserAdminController.java:55](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L55) | search | hasRole('ADMIN') | SOURCE |
-| GET /api/work-center | [WorkCenterController.java:134](../backend/src/main/java/com/skilldevelopment/notification/WorkCenterController.java#L134) | page | hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE') | SOURCE |
-| GET /api/work-center/messaging | [WorkCenterController.java:162](../backend/src/main/java/com/skilldevelopment/notification/WorkCenterController.java#L162) | health | hasRole('ADMIN') | SOURCE |
+| GET /api/users/search | [UserAdminController.java:56](../backend/src/main/java/com/skilldevelopment/auth/UserAdminController.java#L56) | search | hasRole('ADMIN') | SOURCE |
+| GET /api/work-center | [WorkCenterController.java:143](../backend/src/main/java/com/skilldevelopment/notification/WorkCenterController.java#L143) | page | hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE') | SOURCE |
+| GET /api/work-center/messaging | [WorkCenterController.java:171](../backend/src/main/java/com/skilldevelopment/notification/WorkCenterController.java#L171) | health | hasRole('ADMIN') | SOURCE |
 
 ## Thao tác giao diện
 
@@ -373,31 +376,37 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [project-editor.component.ts:49](../frontend/src/app/features/staffing/project-editor.component.ts#L49) | click | dismissed.emit() | SOURCE |
 | [role-editor.component.ts:14](../frontend/src/app/features/staffing/role-editor.component.ts#L14) | dismissed | !busy() && dismissed.emit() | SOURCE |
 | [role-editor.component.ts:18](../frontend/src/app/features/staffing/role-editor.component.ts#L18) | ngSubmit | save() | SOURCE |
-| [role-editor.component.ts:65](../frontend/src/app/features/staffing/role-editor.component.ts#L65) | click | draft.requirements.splice(index, 1) | SOURCE |
-| [role-editor.component.ts:69](../frontend/src/app/features/staffing/role-editor.component.ts#L69) | click | draft.requirements.push({skillId: null, minimumLevel: 1}) | SOURCE |
-| [role-editor.component.ts:80](../frontend/src/app/features/staffing/role-editor.component.ts#L80) | click | dismissed.emit() | SOURCE |
+| [role-editor.component.ts:74](../frontend/src/app/features/staffing/role-editor.component.ts#L74) | click | draft.requirements.splice(index, 1) | SOURCE |
+| [role-editor.component.ts:78](../frontend/src/app/features/staffing/role-editor.component.ts#L78) | click | draft.requirements.push({skillId: null, minimumLevel: 1, weight: 1, type: 'PREFERRED'}) | SOURCE |
+| [role-editor.component.ts:89](../frontend/src/app/features/staffing/role-editor.component.ts#L89) | click | dismissed.emit() | SOURCE |
 | [staffing-assignments.component.ts:26](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L26) | ngSubmit | applyFilters() | SOURCE |
 | [staffing-assignments.component.ts:32](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L32) | click | clearEmployee() | SOURCE |
 | [staffing-assignments.component.ts:33](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L33) | click | resetFilters() | SOURCE |
 | [staffing-assignments.component.ts:39](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L39) | click | loadFilterOptions() | SOURCE |
 | [staffing-assignments.component.ts:104](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L104) | click | clearFocus() | SOURCE |
 | [staffing-assignments.component.ts:109](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L109) | click | load(0) | SOURCE |
-| [staffing-assignments.component.ts:128](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L128) | click | edit(entry, 'edit') | SOURCE |
-| [staffing-assignments.component.ts:129](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L129) | click | edit(entry, 'complete') | SOURCE |
-| [staffing-assignments.component.ts:130](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L130) | click | cancel(entry) | SOURCE |
-| [staffing-assignments.component.ts:136](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L136) | change | load($event) | SOURCE |
-| [staffing-assignments.component.ts:140](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L140) | dismissed | !saving() && editing.set(null) | SOURCE |
-| [staffing-assignments.component.ts:144](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L144) | ngSubmit | save(record) | SOURCE |
-| [staffing-assignments.component.ts:161](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L161) | click | editing.set(null) | SOURCE |
-| [staffing-candidates.component.html:6](../frontend/src/app/features/staffing/staffing-candidates.component.html#L6) | ngSubmit | apply() | SOURCE |
-| [staffing-candidates.component.html:22](../frontend/src/app/features/staffing/staffing-candidates.component.html#L22) | click | load(0) | SOURCE |
-| [staffing-candidates.component.html:70](../frontend/src/app/features/staffing/staffing-candidates.component.html#L70) | click | shortlist(candidate) | SOURCE |
-| [staffing-candidates.component.html:77](../frontend/src/app/features/staffing/staffing-candidates.component.html#L77) | click | openAssignment(candidate) | SOURCE |
-| [staffing-candidates.component.html:80](../frontend/src/app/features/staffing/staffing-candidates.component.html#L80) | click | propose(candidate) | SOURCE |
-| [staffing-candidates.component.html:87](../frontend/src/app/features/staffing/staffing-candidates.component.html#L87) | change | load($event) | SOURCE |
-| [staffing-candidates.component.html:93](../frontend/src/app/features/staffing/staffing-candidates.component.html#L93) | dismissed | !saving() && assigning.set(null) | SOURCE |
-| [staffing-candidates.component.html:99](../frontend/src/app/features/staffing/staffing-candidates.component.html#L99) | ngSubmit | assign(candidate) | SOURCE |
-| [staffing-candidates.component.html:115](../frontend/src/app/features/staffing/staffing-candidates.component.html#L115) | click | assigning.set(null) | SOURCE |
+| [staffing-assignments.component.ts:132](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L132) | click | edit(entry, 'edit') | SOURCE |
+| [staffing-assignments.component.ts:134](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L134) | click | edit(entry, 'complete') | SOURCE |
+| [staffing-assignments.component.ts:135](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L135) | click | cancel(entry) | SOURCE |
+| [staffing-assignments.component.ts:141](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L141) | change | load($event) | SOURCE |
+| [staffing-assignments.component.ts:145](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L145) | dismissed | !saving() && editing.set(null) | SOURCE |
+| [staffing-assignments.component.ts:152](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L152) | ngSubmit | save(record) | SOURCE |
+| [staffing-assignments.component.ts:174](../frontend/src/app/features/staffing/staffing-assignments.component.ts#L174) | click | editing.set(null) | SOURCE |
+| [staffing-candidates.component.html:2](../frontend/src/app/features/staffing/staffing-candidates.component.html#L2) | ngSubmit | apply() | SOURCE |
+| [staffing-candidates.component.html:39](../frontend/src/app/features/staffing/staffing-candidates.component.html#L39) | selectedChange | addComparison($event) | SOURCE |
+| [staffing-candidates.component.html:42](../frontend/src/app/features/staffing/staffing-candidates.component.html#L42) | click | removeComparison(person.id) | SOURCE |
+| [staffing-candidates.component.html:46](../frontend/src/app/features/staffing/staffing-candidates.component.html#L46) | click | compare() | SOURCE |
+| [staffing-candidates.component.html:58](../frontend/src/app/features/staffing/staffing-candidates.component.html#L58) | click | load(0) | SOURCE |
+| [staffing-candidates.component.html:136](../frontend/src/app/features/staffing/staffing-candidates.component.html#L136) | click | toggleComparison(candidate) | SOURCE |
+| [staffing-candidates.component.html:139](../frontend/src/app/features/staffing/staffing-candidates.component.html#L139) | click | shortlist(candidate) | SOURCE |
+| [staffing-candidates.component.html:146](../frontend/src/app/features/staffing/staffing-candidates.component.html#L146) | click | openAssignment(candidate) | SOURCE |
+| [staffing-candidates.component.html:149](../frontend/src/app/features/staffing/staffing-candidates.component.html#L149) | click | propose(candidate) | SOURCE |
+| [staffing-candidates.component.html:156](../frontend/src/app/features/staffing/staffing-candidates.component.html#L156) | change | load($event) | SOURCE |
+| [staffing-candidates.component.html:162](../frontend/src/app/features/staffing/staffing-candidates.component.html#L162) | dismissed | closeComparison() | SOURCE |
+| [staffing-candidates.component.html:183](../frontend/src/app/features/staffing/staffing-candidates.component.html#L183) | click | closeComparison() | SOURCE |
+| [staffing-candidates.component.html:189](../frontend/src/app/features/staffing/staffing-candidates.component.html#L189) | dismissed | !saving() && assigning.set(null) | SOURCE |
+| [staffing-candidates.component.html:198](../frontend/src/app/features/staffing/staffing-candidates.component.html#L198) | ngSubmit | assign(candidate) | SOURCE |
+| [staffing-candidates.component.html:214](../frontend/src/app/features/staffing/staffing-candidates.component.html#L214) | click | assigning.set(null) | SOURCE |
 | [staffing-dashboard.component.ts:22](../frontend/src/app/features/staffing/staffing-dashboard.component.ts#L22) | click | load() | SOURCE |
 | [staffing-project-detail.component.html:5](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L5) | click | load() | SOURCE |
 | [staffing-project-detail.component.html:17](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L17) | click | editingProject.set(true) | SOURCE |
@@ -408,15 +417,15 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [staffing-project-detail.component.html:40](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L40) | click | show(item.id) | SOURCE |
 | [staffing-project-detail.component.html:63](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L63) | click | show('roles') | SOURCE |
 | [staffing-project-detail.component.html:72](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L72) | click | editingRole.set(true) | SOURCE |
-| [staffing-project-detail.component.html:100](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L100) | click | show('candidates', item.role.id) | SOURCE |
-| [staffing-project-detail.component.html:103](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L103) | click | editingRole.set(item) | SOURCE |
-| [staffing-project-detail.component.html:131](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L131) | click | loadHistory(0) | SOURCE |
-| [staffing-project-detail.component.html:158](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L158) | change | loadHistory($event) | SOURCE |
-| [staffing-project-detail.component.html:164](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L164) | dismissed | editingProject.set(false) | SOURCE |
-| [staffing-project-detail.component.html:169](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L169) | dismissed | editingRole.set(null) | SOURCE |
-| [staffing-project-detail.component.html:173](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L173) | dismissed | !saving() && completing.set(false) | SOURCE |
-| [staffing-project-detail.component.html:177](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L177) | ngSubmit | changeStatus('COMPLETED') | SOURCE |
-| [staffing-project-detail.component.html:185](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L185) | click | completing.set(false) | SOURCE |
+| [staffing-project-detail.component.html:101](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L101) | click | show('candidates', item.role.id) | SOURCE |
+| [staffing-project-detail.component.html:104](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L104) | click | editingRole.set(item) | SOURCE |
+| [staffing-project-detail.component.html:132](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L132) | click | loadHistory(0) | SOURCE |
+| [staffing-project-detail.component.html:166](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L166) | change | loadHistory($event) | SOURCE |
+| [staffing-project-detail.component.html:172](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L172) | dismissed | editingProject.set(false) | SOURCE |
+| [staffing-project-detail.component.html:177](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L177) | dismissed | editingRole.set(null) | SOURCE |
+| [staffing-project-detail.component.html:181](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L181) | dismissed | !saving() && completing.set(false) | SOURCE |
+| [staffing-project-detail.component.html:185](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L185) | ngSubmit | changeStatus('COMPLETED') | SOURCE |
+| [staffing-project-detail.component.html:193](../frontend/src/app/features/staffing/staffing-project-detail.component.html#L193) | click | completing.set(false) | SOURCE |
 | [staffing-projects.component.ts:20](../frontend/src/app/features/staffing/staffing-projects.component.ts#L20) | click | editing.set(true) | SOURCE |
 | [staffing-projects.component.ts:25](../frontend/src/app/features/staffing/staffing-projects.component.ts#L25) | ngSubmit | apply() | SOURCE |
 | [staffing-projects.component.ts:39](../frontend/src/app/features/staffing/staffing-projects.component.ts#L39) | click | apply() | SOURCE |
@@ -497,10 +506,10 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 
 ## Cấu phần nền tảng
 
-- 55 Angular components và 8 services.
+- 56 Angular components và 8 services.
 - 13 lớp kho dữ liệu theo tên file.
 - Bộ lịch gồm AssessmentReminders, NotificationPublisher và NotificationWorker. NotificationConsumers nhận hai kênh in-app và email.
-- 28 migration. Định nghĩa PK/FK/index/view/trigger nằm trong từng tệp SQL.
+- 29 migration. Định nghĩa PK/FK/index/view/trigger nằm trong từng tệp SQL.
 
 | Tệp migration | Đối tượng khai báo |
 | --- | --- |
@@ -532,3 +541,8 @@ Trích xuất từ source trong worktree. Phụ lục là kiểm kê tĩnh và m
 | [db/26_notification_channels.sql](../db/26_notification_channels.sql) | notification_outbox, notification_channel_delivery, in_app_notifications |
 | [db/27_staffing_proposal_scope.sql](../db/27_staffing_proposal_scope.sql) | staffing_proposal_on_account_scope_change, staffing_proposal_on_manager_change, staffing_proposal_on_manager_removal |
 | [db/28_staffing_proposal_closure_history.sql](../db/28_staffing_proposal_closure_history.sql) | staffing_proposal_on_closed |
+| [db/29_advanced_matching_requirements.sql](../db/29_advanced_matching_requirements.sql) | staffing_requirements |
+
+## Staffing V3.3
+
+Weighted policy, availability, so sánh, opportunity và snapshot quyết định dùng các màn hình Staffing hiện có. Xem [luồng và hướng dẫn](ADVANCED_MATCHING.md).

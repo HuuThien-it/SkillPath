@@ -154,3 +154,7 @@ FR-01/02, UC-15/16/18 và C-03 áp dụng cho bước tạo tài khoản, xếp 
 ## Full System Audit
 
 FR-05/07 và UC-03/05 có bước chuyển giao đề xuất chờ Manager khi ADMIN phân công. Employee có cảnh báo nếu chưa có Manager. FR-09 và UC-17 có lịch sử proposal tự đóng từ migration 28. FR-14 dùng tìm literal tên/username trong Directory, People Search, Skill Matrix và Candidate Matching. Xem [kiểm kê](FUNCTION_INVENTORY.md) và [gaps](FULL_SYSTEM_AUDIT.md). Bản SRS, Mini SRS và tiêu chí chấp nhận gốc không xuất hiện dưới dạng tệp riêng trong worktree.
+
+## V3.3 — Advanced Matching
+
+FR-04, FR-09/10/14/15 và UC-11/12/14/17 được mở rộng cho phân bổ nội bộ theo yêu cầu V3.3. Policy riêng dùng cấp chính thức và yêu cầu dự án. FR-13 giữ nguyên yêu cầu đạt chia tổng và ngưỡng 70% trước làm tròn. Bản SRS đầy đủ và Mini SRS gốc chưa có trong checkout, truy vết dựa trên các tệp hiện hành và đặc tả V3.3 do chủ dự án cung cấp. [Kiểm thử](TEST_REPORT.md).

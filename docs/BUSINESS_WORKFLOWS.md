@@ -25,3 +25,7 @@ Phân công kiểm tra cửa sổ thời gian, suất và tổng workload trong 
 ## Notification và ngoại lệ
 
 Ghi nghiệp vụ và Outbox trong giao dịch. Sau commit, publisher claim theo lease và chuyển đến queue đúng kênh. Consumer kiểm tra quyền, chống trùng và ACK. Broker lỗi thử lại theo chính sách. Lỗi format đi DLQ. Kênh email mơ hồ được lưu `UNKNOWN` để đối soát. Deep link phải qua guard/API, và đọc thông báo chỉ thay đổi thời điểm đọc.
+
+## V3.3 — Từ nhu cầu đến quyết định Staffing
+
+HR đặt trọng số và loại kỹ năng. Manager kiểm tra mức phù hợp trong scope rồi gửi đề xuất. HR so sánh 2–4 người, chọn khoảng ngày, xác nhận khả năng tham gia và ghi lý do ngoại lệ nếu cần. Phân công lưu căn cứ tại thời điểm giao dịch. Employee nhận thông báo nghiệp vụ rồi xem cơ hội và bước phát triển của riêng mình. Các lượt đọc và xếp hạng không tạo thông báo. [Quy trình V3.3](ADVANCED_MATCHING.md).

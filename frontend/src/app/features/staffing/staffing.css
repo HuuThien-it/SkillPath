@@ -14,9 +14,11 @@
 .staffing-tabs { display:flex; gap:.4rem; flex-wrap:wrap; }
 .staffing-tabs button[aria-current="true"] { background:var(--sp-primary-soft); color:var(--sp-link); }
 .staffing-dialog { inline-size:min(38rem,calc(100% - 1.5rem)); max-block-size:calc(100% - 2rem); overflow:auto; }
+.matching-comparison { inline-size:min(72rem,calc(100% - 1.5rem)); }
+.matching-skills { padding-inline-start:1.15rem; overflow-wrap:anywhere; }
 .staffing-dialog header h2 { margin-block:0 .65rem; }
 .staffing-dialog footer { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; margin-block-start:1rem; }
-.staffing-requirement { display:grid; grid-template-columns:minmax(0,2fr) minmax(5rem,1fr) auto; gap:.5rem; align-items:end; }
+.staffing-requirement { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); gap:.5rem; align-items:end; }
 .staffing-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.65rem; margin-block:.8rem; }
 .staffing-meta div { display:grid; gap:.2rem; min-inline-size:0; }
 .staffing-meta dt { font-size:var(--sp-text-small); color:var(--sp-muted); }

@@ -34,6 +34,7 @@ import { Catalog, Project, RoleDetails, RoleInput } from './staffing.models';
           </fieldset>
           <fieldset class="staffing-stack" [disabled]="busy()">
             <legend>Yêu cầu kỹ năng</legend>
+            <p class="staffing-muted">Trọng số tương đối từ 1–100. Hệ thống tự chuẩn hóa theo tổng. Kỹ năng bắt buộc còn thiếu cần có lý do ngoại lệ khi phân công.</p>
             <label class="sp-form-group">Sao chép từ khung vị trí
               <select name="template" [(ngModel)]="draft.templatePositionId">
                 <option [ngValue]="null">Nhập kỹ năng trực tiếp</option>
@@ -61,12 +62,20 @@ import { Catalog, Project, RoleDetails, RoleInput } from './staffing.models';
                       @for (level of [1,2,3,4,5]; track level) { <option [ngValue]="level">{{ level }}</option> }
                     </select>
                   </label>
+                  <label class="sp-form-group">Trọng số
+                    <input type="number" [name]="'weight' + index" [(ngModel)]="row.weight" min="1" max="100" step="1" required>
+                  </label>
+                  <label class="sp-form-group">Mức ưu tiên
+                    <select [name]="'type' + index" [(ngModel)]="row.type">
+                      <option value="PREFERRED">Ưu tiên</option><option value="MANDATORY">Bắt buộc</option>
+                    </select>
+                  </label>
                   <button class="sp-button" type="button" [attr.aria-label]="'Bỏ yêu cầu ' + (index + 1)"
                     (click)="draft.requirements.splice(index, 1)">Bỏ</button>
                 </div>
               }
               <button class="sp-button" type="button" [disabled]="draft.requirements.length >= 200"
-                (click)="draft.requirements.push({skillId: null, minimumLevel: 1})">Thêm kỹ năng</button>
+                (click)="draft.requirements.push({skillId: null, minimumLevel: 1, weight: 1, type: 'PREFERRED'})">Thêm kỹ năng</button>
             }
             <app-skill-taxonomy />
           </fieldset>
@@ -78,7 +87,7 @@ import { Catalog, Project, RoleDetails, RoleInput } from './staffing.models';
           }
           <footer>
             <button type="button" class="sp-button" [disabled]="busy()" (click)="dismissed.emit()">Đóng</button>
-            <button type="submit" class="sp-button sp-button--primary" [disabled]="form.invalid || busy()">Lưu vai trò</button>
+            <button type="submit" class="sp-button sp-button--primary" [disabled]="form.invalid || busy() || !validWeights()">Lưu vai trò</button>
           </footer>
         </form>
       } @else if (!error()) { <p role="status">Đang tải danh mục…</p> }
@@ -113,7 +122,12 @@ export class RoleEditorComponent {
     return this.current()?.requirements.find(skill => skill.skillId === id);
   }
 
+  validWeights() {
+    return !!this.draft.templatePositionId || this.draft.requirements.every(row => Number.isInteger(row.weight) && row.weight >= 1 && row.weight <= 100);
+  }
+
   save() {
+    if (!this.validWeights()) return;
     this.busy.set(true);
     this.error.set('');
     const input = {...this.draft, requirements: this.draft.templatePositionId ? [] : this.draft.requirements};

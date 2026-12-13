@@ -17,7 +17,7 @@ class ProposalRepository {
                      m.full_name AS manager_name, m.username AS manager_username, sp.proposed_at,
                      CASE WHEN %s AND (%s) IS NOT NULL THEN 'CLOSED' ELSE sp.status END AS status,
                      CASE WHEN %s THEN (%s) ELSE sp.closure_reason END AS closure_reason,
-                     sp.version, sp.assignment_id, r.starts_on, r.ends_on,
+                     sp.version, r.version AS policy_version, sp.assignment_id, r.starts_on, r.ends_on,
                      EXISTS (SELECT 1 FROM staffing_shortlist sl WHERE sl.role_id=sp.role_id
                              AND sl.employee_id=sp.employee_id) AS shortlisted
               %s

@@ -92,7 +92,8 @@
                   <summary>{{ item.requirements.length }} kỹ năng yêu cầu</summary>
                   <ul>
                     @for (requirement of item.requirements; track requirement.skillId) {
-                      <li>{{ requirement.name }} · Cấp tối thiểu {{ requirement.minimumLevel }}</li>
+                      <li>{{ requirement.name }} · Cấp tối thiểu {{ requirement.minimumLevel }} · Trọng số {{ requirement.weight }}
+                        · {{ requirement.type === 'MANDATORY' ? 'Bắt buộc' : 'Ưu tiên' }}</li>
                     } @empty { <li>Vai trò chưa có yêu cầu kỹ năng.</li> }
                   </ul>
                 </details>
@@ -148,6 +149,13 @@
                         {{ after?.allocation }}%
                         <br>{{ after?.startsOn | date:'dd/MM/yyyy' }} – {{ after?.endsOn | date:'dd/MM/yyyy' }}
                         @if (event.reason) { <p>{{ event.reason }}</p> }
+                        @if (matchingSnapshot(event); as snapshot) {
+                          <details class="sp-disclosure">
+                            <summary>Căn cứ lúc phân công</summary>
+                            <sp-staffing-match [match]="snapshot" />
+                            @if (snapshot.advanced; as basis) { <sp-advanced-breakdown [detail]="basis" /> }
+                          </details>
+                        }
                       </td>
                     </tr>
                   }

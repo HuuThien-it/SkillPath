@@ -41,6 +41,31 @@ public class StaffingController {
         return staffing.candidates(token, role, name, shortlisted, proposed, paging);
     }
 
+    @GetMapping("/roles/{role}/matching")
+    @PreAuthorize(TEAM)
+    public Page<Candidate> advancedCandidates(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role,
+                                               @RequestParam(defaultValue = "") @Size(max = 150) String name,
+                                               @RequestParam(defaultValue = "false") boolean shortlisted,
+                                               @RequestParam(defaultValue = "false") boolean proposed,
+                                               @Valid @ModelAttribute MatchingWindow window,
+                                               @Valid @ModelAttribute Paging paging) {
+        return staffing.advancedCandidates(token, role, name, shortlisted, proposed, window, paging);
+    }
+
+    @PostMapping("/roles/{role}/matching/compare")
+    @PreAuthorize(TEAM)
+    public java.util.List<Candidate> compare(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role,
+                                             @Valid @RequestBody MatchComparison input) {
+        return staffing.compare(token, role, input);
+    }
+
+    @GetMapping("/roles/{role}/my-advanced-match")
+    @PreAuthorize(EMPLOYEE)
+    public PersonalMatch advancedSelf(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role,
+                                      @Valid @ModelAttribute MatchingWindow window) {
+        return staffing.advancedSelf(token, role, window);
+    }
+
     @GetMapping("/roles/{role}/my-match")
     @PreAuthorize(EMPLOYEE)
     public Match selfMatch(@AuthenticationPrincipal Jwt token, @PathVariable @Positive long role) {
