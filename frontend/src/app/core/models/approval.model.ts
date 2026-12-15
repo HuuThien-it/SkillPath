@@ -18,6 +18,7 @@ export interface ApprovalRequest {
   submittedAt: string;
   managerLevel: number | null;
   managerComment: string | null;
+  trainingEnrollmentId?: number | null;
 }
 
 export interface ManagerReviewPayload {

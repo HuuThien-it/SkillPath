@@ -31,7 +31,18 @@ public class NotificationOutbox {
         ORG_MANAGER_RESPONSIBILITY("ACCOUNT", "Danh sách nhân viên bạn quản lý đã thay đổi"),
         ORG_MANAGER_CHANGED("ACCOUNT", "Quản lý trực tiếp của bạn đã thay đổi"),
         ORG_DEPARTMENT_CHANGED("ACCOUNT", "Phòng ban của bạn đã thay đổi"),
-        SECURITY_SESSIONS_REVOKED("ACCOUNT", "Các phiên đăng nhập của bạn đã bị thu hồi");
+        SECURITY_SESSIONS_REVOKED("ACCOUNT", "Các phiên đăng nhập của bạn đã bị thu hồi"),
+        TRAIN_ASSIGNED("EMPLOYEE", "Bạn được phân công đào tạo"),
+        TRAIN_MANAGER_ASSIGNED("MANAGER", "Nhân viên được phân công đào tạo"),
+        TRAIN_TASK_SUBMITTED("MANAGER", "Có nhiệm vụ đào tạo cần đánh giá"),
+        TRAIN_HR_ACTIVITY("HR", "Nhân viên có cập nhật kết quả đào tạo"),
+        TRAIN_TASK_ACCEPTED("EMPLOYEE", "Manager đã chấp nhận kết quả học tập"),
+        TRAIN_TASK_RETURNED("EMPLOYEE", "Cần bổ sung kết quả đào tạo"),
+        TRAIN_COMPLETION_REQUEST("MANAGER", "Có lượt đào tạo cần xác nhận hoàn thành"),
+        TRAIN_COMPLETED("EMPLOYEE", "Manager đã xác nhận hoàn thành đào tạo"),
+        TRAIN_HR_COMPLETED("HR", "Nhân viên đã hoàn thành đào tạo"),
+        TRAIN_CANCELLED("STAFF", "Lượt đào tạo đã bị hủy"),
+        TRAIN_HR_CANCELLED("HR", "Lượt đào tạo đã bị hủy");
 
         final String role;
         final String message;

@@ -70,6 +70,7 @@ export class NotificationCenterComponent {
   ngOnInit() { this.load(0); }
 
   iconFor(kind: string): string {
+    if (kind.startsWith('TRAIN_')) return 'graduation-cap';
     if (kind.startsWith('STAFF_')) return 'briefcase-business';
     if (kind.startsWith('CYCLE_')) return 'clipboard-list';
     if (kind.startsWith('ORG_')) return 'network';

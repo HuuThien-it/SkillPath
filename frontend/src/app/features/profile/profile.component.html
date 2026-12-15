@@ -108,6 +108,7 @@
         @empty { <li>Chưa có mô tả kinh nghiệm trong đề xuất kỹ năng.</li> }
       </ul>
     </section>
+    <sp-training-recognition />
     <section class="employee-card">
       <h2>Lịch sử dự án</h2>
       @for (project of projects(); track project.id) { <app-project-summary [project]="project" /> }

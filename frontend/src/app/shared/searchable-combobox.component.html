@@ -1,7 +1,7 @@
 <label class="picker-label" [for]="uid">{{ label() }}</label>
 <div class="picker-field">
   <input #field [id]="uid" type="text" role="combobox" aria-autocomplete="list" autocomplete="off" maxlength="120"
-    placeholder="Nhập họ tên hoặc username" [disabled]="disabled()" [attr.aria-controls]="uid + '-list'"
+    [placeholder]="itemKind() === 'course' ? 'Nhập tên khóa học hoặc kỹ năng' : 'Nhập họ tên hoặc username'" [disabled]="disabled()" [attr.aria-controls]="uid + '-list'"
     [attr.aria-expanded]="open()" [attr.aria-activedescendant]="active() < 0 ? null : optionId(active())"
     [value]="open() ? term() : selected() ? selected()?.fullName + ' (' + selected()?.username + ')' : ''"
     (focus)="begin()" (click)="begin()" (input)="query(field.value)" (keydown)="key($event)">
@@ -16,14 +16,14 @@
         [class.focused]="index === active()" (mousedown)="$event.preventDefault()" (click)="select(option)">
         <span class="picker-avatar" aria-hidden="true">{{ initials(option.fullName) }}</span>
         <span><strong>{{ option.fullName }}</strong>
-          <small>{{ option.username }} · {{ option.departmentName || 'Chưa xếp phòng' }}</small></span>
+          <small>{{ option.username }}@if (itemKind() === 'person' && showDepartment()) { · {{ option.departmentName || 'Chưa xếp phòng' }} }</small></span>
       </li>
     }
   </ul>
-  @if (busy()) { <p role="status">Đang tìm tài khoản…</p> }
+  @if (busy()) { <p role="status">{{ itemKind() === 'course' ? 'Đang tìm khóa học…' : 'Đang tìm tài khoản…' }}</p> }
   @else if (failed()) {
     <p role="alert">Không tải được kết quả.</p>
     <button class="sp-button" type="button" (click)="nextPage()">Thử lại</button>
-  } @else if (!options().length) { <p role="status">Không tìm thấy tài khoản phù hợp.</p> }
+  } @else if (!options().length) { <p role="status">{{ itemKind() === 'course' ? 'Không tìm thấy khóa học phù hợp.' : 'Không tìm thấy tài khoản phù hợp.' }}</p> }
   @else if (more()) { <button class="sp-button" type="button" (click)="nextPage()">Tải thêm kết quả</button> }
 </div>

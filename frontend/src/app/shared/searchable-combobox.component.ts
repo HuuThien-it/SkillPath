@@ -18,6 +18,8 @@ let nextId = 0;
 })
 export class SearchableComboboxComponent {
   readonly label = input.required<string>();
+  readonly itemKind = input<'person' | 'course'>('person');
+  readonly showDepartment = input(true);
   readonly search = input.required<(query: string, page: number) => Observable<SearchPage>>();
   readonly selected = input<SearchOption | null>(null);
   readonly disabled = input(false);

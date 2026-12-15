@@ -1,0 +1,208 @@
+<header class="sp-page-header">
+  <div><h1>{{ title() }}</h1><p>Phân công, theo dõi và đánh giá kết quả học tập theo năng lực.</p></div>
+  <button class="sp-button" type="button" (click)="refreshNow()" [disabled]="loading() || mutating()">Tải lại</button>
+</header>
+@if (error()) { <p class="training-error" role="alert">{{ error() }}</p> }
+@if (notice()) { <p class="training-notice" role="status">{{ notice() }}</p> }
+@if (loading()) { <p role="status">Đang tải dữ liệu đào tạo…</p> }
+@if (lastSync(); as synced) { <p class="training-sync"><span class="training-sync-dot" [class.training-sync-stale]="!!liveError()" aria-hidden="true"></span>Tự đồng bộ · {{ synced | date:'HH:mm:ss' }}</p> }
+@if (liveError()) { <p class="training-error" role="status">{{ liveError() }}</p> }
+@if (summary(); as s) {
+  <dl class="sp-metrics" aria-label="Chỉ số đào tạo">
+    <div spMetric icon="graduation-cap" label="Tổng lượt học" [value]="s.total"></div>
+    <div spMetric icon="list-checks" label="Đã phân công" [value]="s.assigned"></div>
+    <div spMetric icon="clock" label="Đang học" [value]="s.inProgress"></div>
+    <div spMetric icon="clipboard-check" label="Chờ xác nhận" [value]="s.pendingCompletion"></div>
+    <div spMetric icon="award" label="Đã hoàn thành" [value]="s.completed" [detail]="'Tỷ lệ: ' + completionRate()"></div>
+    <div spMetric icon="calendar" label="Quá hạn" [value]="s.overdue"></div>
+  </dl>
+  <details class="training-metric-note"><summary>Cách tính chỉ số</summary><p class="training-caption">Tỷ lệ hoàn thành = số lượt hoàn thành / tổng lượt không bị hủy. Quá hạn tính theo ngày Việt Nam, chỉ tính lượt chưa kết thúc. Chỉ số không áp dụng bộ lọc danh sách.</p></details>
+}
+@if (canAssign()) {
+  <details class="sp-card training-section training-assign-panel">
+    <summary class="training-disclosure training-assign-summary">
+      <span class="training-disclosure-icon" aria-hidden="true">+</span>
+      <span><strong>Phân công khóa học</strong><small>Chọn nhân viên, khóa học và thiết lập nhiệm vụ.</small></span>
+      <span class="training-disclosure-hint">Mở biểu mẫu</span>
+    </summary>
+    <div class="training-assign-content">
+      @if (role()==='HR') { <div class="training-catalog-link"><a class="sp-button" routerLink="/positions" fragment="course-catalog">Quản lý danh mục khóa học</a></div> }
+    <form class="training-assignment" (ngSubmit)="assign()" #assignForm="ngForm">
+      <h3 class="training-assignment-heading"><span class="training-step-number">1</span> Thông tin phân công</h3>
+      <div class="training-field">
+        <sp-searchable-combobox label="Nhân viên có Manager còn hiệu lực" itemKind="person" [showDepartment]="false" [search]="searchEmployees"
+          [selected]="selectedEmployee()" (selectedChange)="selectEmployee($event)" [disabled]="mutating()" />
+        <small>Tìm theo họ tên hoặc username. Tối đa 50 kết quả mỗi truy vấn.</small>
+      </div>
+      <div class="training-field">
+        <sp-searchable-combobox label="Khóa học đang hoạt động" itemKind="course" [search]="searchCourses"
+          [selected]="selectedCourse()" (selectedChange)="selectCourse($event)" [disabled]="mutating()" />
+        <small>Tìm theo tên khóa học hoặc kỹ năng. Tối đa 50 kết quả mỗi truy vấn.</small>
+      </div>
+      <div class="training-field"><label for="training-due">Hạn hoàn thành (không bắt buộc)</label><input type="date" id="training-due" name="dueOn" [(ngModel)]="dueOn" [disabled]="mutating()"></div>
+      <div class="training-field"><label for="training-assign-reason">Ghi chú phân công</label><textarea id="training-assign-reason" name="assignReason" [(ngModel)]="assignReason" maxlength="500" rows="2" [disabled]="mutating()"></textarea></div>
+      <div class="training-task-definitions">
+        <h3><span class="training-step-number">2</span> Lộ trình học tập</h3><p class="training-caption">Nhập 2–12 nhiệm vụ cụ thể và yêu cầu đầu ra. Nội dung được lưu cùng lượt học; Manager trực tiếp sẽ kiểm tra từng kết quả.</p>
+        @for (task of taskDefinitions; track task; let i=$index) {
+          <div class="training-task-definition">
+            <label> Nhiệm vụ {{ i+1 }} <input [name]="'taskTitle'+i" [(ngModel)]="task.title" maxlength="150" required placeholder="Tên bài học hoặc bài thực hành" [disabled]="mutating()"></label>
+            <label> Yêu cầu đầu ra <textarea [name]="'taskObjective'+i" [(ngModel)]="task.objective" maxlength="500" required rows="2" placeholder="Nêu rõ sản phẩm, kiến thức hoặc bài tập cần báo cáo" [disabled]="mutating()"></textarea></label>
+            <button class="sp-button" type="button" (click)="removeDefinition(i)" [disabled]="mutating()||taskDefinitions.length<=2">Xóa</button>
+          </div>
+        }
+        <button class="sp-button" type="button" (click)="addDefinition()" [disabled]="mutating()||taskDefinitions.length>=12">Thêm nhiệm vụ</button>
+      </div>
+      <div><button class="sp-button sp-button--primary" type="submit" [disabled]="assignForm.invalid || loading() || mutating() || !employeeId || !courseId || !definitionsValid()">Phân công đào tạo</button></div>
+    </form>
+    </div>
+  </details>
+}
+@if (role()==='EMPLOYEE') {
+  <section class="sp-card training-banner"><div><h2>Phát triển năng lực từng bước</h2><p>Hoàn thành khóa học không tự động tăng cấp kỹ năng. Sau đào tạo, bạn có thể nộp minh chứng để Manager và HR xét duyệt năng lực.</p></div><div class="training-links"><a class="sp-button" routerLink="/roadmap">Lộ trình phát triển</a><a class="sp-button" routerLink="/positions">Xem Skill Gap</a><a class="sp-button" routerLink="/my-skills">Đề xuất kỹ năng</a></div></section>
+}
+@if (role()!=='ADMIN') {
+  <section class="sp-card training-section" aria-labelledby="training-list-title">
+    <h2 id="training-list-title">{{ role()==='EMPLOYEE' ? 'Khóa học của tôi' : 'Danh sách lượt học' }}</h2>
+    <form class="training-filters" (ngSubmit)="applyFilters()">
+      <label>Tìm kiếm <input name="q" type="search" [(ngModel)]="q" maxlength="120" placeholder="Khóa học, kỹ năng, nhân viên"></label>
+      <label>Trạng thái <select name="status" [(ngModel)]="status"><option value="">Tất cả</option>@for (state of statuses; track state) { <option [value]="state">{{ statusLabels[state] }}</option> }</select></label>
+      <button class="sp-button" type="submit" [disabled]="loading() || mutating()">Áp dụng</button>
+    </form>
+    @if (data(); as page) {
+      @if (!page.items.length) { <p class="sp-empty">Không có lượt học phù hợp.</p> }
+      @else if (role()==='EMPLOYEE') {
+        <div class="training-cards">@for (item of page.items; track item.id) {
+          <article class="sp-card training-course" [class.training-selected]="selected()?.id===item.id">
+            <div class="sp-learning-cover"><sp-icon name="graduation-cap" />{{ item.skillName }} · Cấp {{ item.targetLevel }}/5</div>
+            <h3>{{ item.courseTitle }}</h3>
+            <p><span class="training-status" [attr.data-status]="item.status==='IN_PROGRESS' && item.progress===100 ? 'READY' : item.status">{{ statusLabel(item) }}</span> @if (item.overdue) { <span class="training-overdue">Quá hạn</span> }</p>
+            <div class="training-progress"><progress [value]="item.progress" max="100" [attr.aria-label]="'Tiến độ ' + item.courseTitle"></progress><strong>{{ item.progress }}%</strong></div>
+            <p>Hạn học: {{ item.dueOn ? (item.dueOn | date:'dd/MM/yyyy') : 'Không giới hạn' }}</p>
+            <div class="training-links">@if (item.resourceUrl) { <a class="sp-button" [href]="item.resourceUrl" target="_blank" rel="noopener noreferrer">Mở tài liệu</a> }<button class="sp-button sp-button--primary" type="button" (click)="openDetails(item)" [disabled]="mutating() || loading()">Chi tiết và tiến độ</button></div>
+          </article>
+        }</div>
+      } @else {
+        <div class="training-scroll" tabindex="0" aria-label="Danh sách đào tạo"><table>
+          <thead><tr><th scope="col">Nhân viên</th><th scope="col">Khóa học</th><th scope="col">Trạng thái</th><th scope="col">Tiến độ</th><th scope="col">Hạn học</th><th scope="col">Thao tác</th></tr></thead>
+          <tbody>@for (item of page.items; track item.id) {
+            <tr [class.training-selected-row]="selected()?.id===item.id"><td><div class="sp-person"><sp-avatar [userId]="item.employeeId" [name]="item.employeeName" [size]="32"/><span>{{ item.employeeName }} @if (!item.employeeActive) { <small>Đã khóa</small> }</span></div></td><td>{{ item.courseTitle }}<small>{{ item.skillName }} · {{ item.targetLevel }}/5</small></td><td><span class="training-status" [attr.data-status]="item.status==='IN_PROGRESS' && item.progress===100 ? 'READY' : item.status">{{ statusLabel(item) }}</span>@if (item.overdue) { <small class="training-overdue">Quá hạn</small> }</td><td><div class="training-progress"><progress [value]="item.progress" max="100" [attr.aria-label]="'Tiến độ ' + item.courseTitle"></progress>{{ item.progress }}%</div></td><td>{{ item.dueOn ? (item.dueOn | date:'dd/MM/yyyy') : '—' }}</td><td><button type="button" class="sp-button" (click)="openDetails(item)" [disabled]="loading() || mutating()">{{ canAssign() ? 'Xem và xử lý' : 'Xem' }}</button></td></tr>
+          }</tbody>
+        </table></div>
+      }
+      @if (selected()) { <ng-container *ngTemplateOutlet="details" /> }
+      <div class="training-pagination"><small>{{ page.total }} lượt · Trang {{ page.page+1 }}</small><button class="sp-button" type="button" (click)="load(page.page-1)" [disabled]="loading() || mutating() || page.page===0">Trước</button><button class="sp-button" type="button" (click)="load(page.page+1)" [disabled]="loading() || mutating() || (page.page+1)*page.size>=page.total">Sau</button></div>
+    }
+  </section>
+}
+<ng-template #details>
+@if (selected(); as item) {
+  <section class="training-details" aria-label="Chi tiết lượt học">
+    <header class="training-detail-header">
+      <div class="training-detail-title"><small>Chi tiết đào tạo · #{{ item.id }}</small><h3>{{ item.courseTitle }}</h3><p>{{ item.employeeName }} · {{ item.skillName }} · Cấp mục tiêu {{ item.targetLevel }}/5</p></div>
+      <button class="sp-button" type="button" (click)="closeDetails()" [disabled]="mutating()">Đóng</button>
+    </header>
+    <div class="training-detail-overview">
+      <div class="training-detail-progress">
+        <small>Tiến độ đã được chấp nhận</small>
+        <div class="training-progress"><strong>{{ item.progress }}%</strong><progress [value]="item.progress" max="100" aria-label="Tiến độ đã được chấp nhận"></progress></div>
+        @if (taskPage(); as plan) { @if (plan.items.length) { <small>{{ approvedTasks().length }}/{{ plan.items.length }} nhiệm vụ đạt yêu cầu</small> } }
+      </div>
+      <div class="training-detail-meta"><small>Trạng thái lượt học</small><span class="training-status" [attr.data-status]="item.status==='IN_PROGRESS' && item.progress===100 ? 'READY' : item.status">{{ statusLabel(item) }}</span></div>
+      <div class="training-detail-meta"><small>Hạn hoàn thành</small><strong>{{ item.dueOn ? (item.dueOn | date:'dd/MM/yyyy') : 'Không giới hạn' }}</strong>@if (item.overdue) { <span class="training-overdue">Quá hạn</span> }</div>
+    </div>
+    @if (item.completedAt) { <p class="training-completed-note">Đã xác nhận hoàn thành: {{ item.completedAt | date:'dd/MM/yyyy HH:mm' }}</p> }
+    @if (item.status==='COMPLETED') { <sp-training-recognition [enrollmentId]="item.id" [version]="item.version" /> }
+    <p class="training-caption">Tiến độ tính theo nhiệm vụ được Manager chấp nhận, không tự động thay đổi kỹ năng chính thức.</p>
+    @if (remoteChange()) {
+      <p class="training-error" role="alert">Lượt học vừa thay đổi ở phiên khác. Nội dung đang nhập được giữ lại; hãy tải lại chi tiết trước khi gửi thao tác.</p>
+      <button class="sp-button" type="button" (click)="refreshNow()" [disabled]="mutating()">Tải lại chi tiết</button>
+    }
+    @if (item.status==='IN_PROGRESS' && item.progress===100) {
+      <p class="training-ready" role="status">Đã đạt 100% nhiệm vụ. @if (role()==='EMPLOYEE') { Hãy gửi yêu cầu hoàn thành cho Manager ở phần thao tác bên dưới. } @else { Đang chờ Employee gửi yêu cầu hoàn thành; Manager mới có thể xác nhận sau khi nhận yêu cầu. HR theo dõi kết quả, không duyệt thay Manager. }</p>
+    } @else if (item.status==='PENDING_COMPLETION') {
+      <p class="training-ready" role="status">@if (role()==='MANAGER') { Employee đã gửi yêu cầu. Hãy xác nhận hoàn thành hoặc trả lại nhiệm vụ cần bổ sung. } @else { Đang chờ Manager trực tiếp xác nhận hoàn thành. HR chỉ theo dõi kết quả đào tạo. }</p>
+    }
+    @if (actions().includes('submit') || actions().includes('confirm')) { <ng-container *ngTemplateOutlet="enrollmentActions" /> }
+    <div class="training-block-heading"><h3>Lộ trình học tập và kết quả</h3><small>Đánh giá theo từng nhiệm vụ</small></div>
+    @if (tasksLoading()) { <p role="status">Đang tải lộ trình…</p> }
+    @if (tasksError()) { <p class="training-error" role="alert">{{ tasksError() }}</p> }
+    @if (taskPage(); as plan) {
+      @if (!plan.items.length) { <p class="training-caption">Lượt học phiên bản cũ, không có lộ trình minh chứng. Giữ nguyên lịch sử và tiến độ cũ; lượt chưa kết thúc cần hủy và phân công lại theo lộ trình mới.</p> }
+      @else {
+        <div class="training-task-summary"><span><strong>{{ approvedTasks().length }}</strong>/{{ plan.items.length }} đã chấp nhận</span><span><strong>{{ pendingReviewCount() }}</strong> chờ đánh giá</span><span><strong>{{ returnedCount() }}</strong> cần bổ sung</span></div>
+        <div class="training-task-list">
+          @for (task of plan.items; track task.id) {
+            <article class="training-task" [attr.data-task-status]="task.status">
+              <header><h4><span class="training-step-number">{{ task.sequenceNo }}</span> {{ task.title }}</h4><span class="training-status" [attr.data-status]="task.status">{{ taskLabels[task.status] }}</span></header>
+              <div class="training-objective-box"><small>Yêu cầu đầu ra</small><p class="training-objective">{{ task.objective }}</p></div>
+              @if (task.resultText) { <div class="training-result-box"><strong>Kết quả học tập</strong><p class="training-result">{{ task.resultText }}</p></div> }
+              @if (task.evidenceUrl) { <a [href]="task.evidenceUrl" target="_blank" rel="noopener noreferrer">Mở liên kết minh chứng</a> }
+              @if (task.reviewReason) { <p class="training-review-note"><strong>Nhận xét của Manager:</strong> {{ task.reviewReason }}</p> }
+              <div class="training-links">
+                @if (learningOpen() && role()==='EMPLOYEE' && (task.status==='PENDING'||task.status==='RETURNED')) { <button class="sp-button sp-button--primary" type="button" (click)="editTask(task)" [disabled]="mutating()||remoteChange()">Báo cáo kết quả</button> }
+                @if (learningOpen() && role()==='MANAGER' && task.status==='SUBMITTED') { <button class="sp-button sp-button--primary" type="button" (click)="editTask(task)" [disabled]="mutating()||remoteChange()">Đánh giá nhiệm vụ</button> }
+                <button class="sp-button training-history-button" type="button" (click)="toggleTaskEvents(task)" [attr.aria-expanded]="taskEventsId()===task.id" [disabled]="mutating()">{{ taskEventsId()===task.id ? 'Thu gọn lịch sử' : 'Lịch sử nhiệm vụ' }}</button>
+              </div>
+              @if (taskEditor()?.id===task.id && learningOpen()) {
+                <div class="training-task-editor">
+                  @if (role()==='EMPLOYEE') {
+                    <label for="task-result">Báo cáo nội dung đã học và kết quả đạt được (20–2000 ký tự)</label>
+                    <textarea id="task-result" [(ngModel)]="taskResult" maxlength="2000" rows="4" [disabled]="mutating()" aria-describedby="task-result-count"></textarea>
+                    <small id="task-result-count" [class.training-error]="taskResult.trim().length<20">{{ taskResult.trim().length }}/2000 ký tự. @if (taskResult.trim().length<20) { Cần thêm {{ 20-taskResult.trim().length }} ký tự. }</small>
+                    <label for="task-evidence">Liên kết HTTPS tới sản phẩm hoặc minh chứng (nếu có)</label>
+                    <input id="task-evidence" type="url" [(ngModel)]="taskEvidence" maxlength="500" [disabled]="mutating()">
+                    <button class="sp-button sp-button--primary" type="button" (click)="saveTask()" [disabled]="mutating()||remoteChange()||taskResult.trim().length<20">Gửi Manager đánh giá</button>
+                  } @else if (role()==='MANAGER') {
+                    <label for="task-review-reason">Nhận xét (bắt buộc khi trả lại)</label>
+                    <textarea id="task-review-reason" [(ngModel)]="taskReviewReason" maxlength="500" rows="3" [disabled]="mutating()"></textarea>
+                    <div class="training-links"><button class="sp-button sp-button--primary" type="button" (click)="reviewTask(true)" [disabled]="mutating()||remoteChange()">Chấp nhận kết quả</button><button class="sp-button" type="button" (click)="reviewTask(false)" [disabled]="mutating()||remoteChange()||!taskReviewReason.trim()">Yêu cầu bổ sung</button></div>
+                  }
+                  <button class="sp-button" type="button" (click)="taskEditor.set(null)" [disabled]="mutating()">Đóng thao tác</button>
+                </div>
+              }
+              @if (taskEventsId()===task.id) {
+                <section class="training-history-panel" aria-label="Lịch sử nhiệm vụ">
+                @if (taskEventsLoading()) { <p role="status">Đang tải lịch sử nhiệm vụ…</p> }
+                @else if (taskEventsError()) { <p class="training-error" role="alert">{{ taskEventsError() }}</p> }
+                @else { <ul class="training-history" tabindex="0" aria-label="Danh sách nhật ký">@for (event of taskEvents(); track event.id) { <li><strong>{{ event.actorName }}</strong> · {{ taskStatusLabel(event.newStatus) }}<small>{{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }}</small>@if(event.resultText){<p>{{ event.resultText }}</p>}@if(event.evidenceUrl){<a [href]="event.evidenceUrl" target="_blank" rel="noopener noreferrer">Minh chứng</a>}@if(event.reason){<p>{{ event.reason }}</p>}</li> } @empty { <li>Chưa có thao tác.</li> }</ul>
+                <div class="training-pagination"><small>Trang {{ taskEventsPage()+1 }}</small><button class="sp-button" type="button" (click)="loadTaskEvents(task,taskEventsPage()-1)" [disabled]="taskEventsPage()===0 || taskEventsLoading()">Trước</button><button class="sp-button" type="button" (click)="loadTaskEvents(task,taskEventsPage()+1)" [disabled]="taskEvents().length<50 || taskEventsLoading()">Sau</button></div> }
+                </section>
+              }
+            </article>
+          }
+        </div>
+      }
+    }
+    @if (actions().length && !actions().includes('submit') && !actions().includes('confirm')) { <ng-container *ngTemplateOutlet="enrollmentActions" /> }
+    <ng-template #enrollmentActions>
+      <form class="training-action training-action-panel" (ngSubmit)="perform()" #actionForm="ngForm">
+        <h3>Xử lý lượt học</h3>
+        <label>Thao tác lượt học<select name="action" [(ngModel)]="action" required [disabled]="mutating()||remoteChange()"><option value="">Chọn thao tác</option>@for (choice of actions(); track choice) { <option [value]="choice">{{ actionLabels[choice] }}</option> }</select></label>
+        @if (action==='return') { <label>Nhiệm vụ cần bổ sung<select name="returnTask" [(ngModel)]="returnTaskId" required><option [ngValue]="null">Chọn nhiệm vụ</option>@for (task of approvedTasks(); track task.id) { <option [ngValue]="task.id">{{ task.title }}</option> }</select></label> }
+        <label>Lý do / ghi chú<textarea name="reason" [(ngModel)]="reason" rows="2" maxlength="500" [required]="action==='return'||action==='cancel'" [disabled]="mutating()"></textarea></label>
+        @if (action==='confirm') { <p class="training-caption">Xác nhận hoàn thành đồng thời đề xuất công nhận cấp mục tiêu {{ item.targetLevel }}/5 nếu đủ điều kiện. HR quyết định công nhận; kỹ năng chính thức chưa thay đổi.</p> }
+        <button type="submit" class="sp-button" [class.sp-button--primary]="action!=='cancel'" [class.sp-button--danger]="action==='cancel'" [disabled]="actionForm.invalid || mutating() || loading() || remoteChange() || !action">{{ action ? actionLabels[action] : 'Thực hiện' }}</button>
+      </form>
+    </ng-template>
+    <section class="training-history-disclosure" aria-label="Lịch sử đào tạo">
+      <button class="training-disclosure training-history-toggle" type="button" (click)="toggleHistory()" [attr.aria-expanded]="historyOpen()" aria-controls="training-history-content">
+        <span class="training-disclosure-icon" aria-hidden="true">{{ historyOpen() ? '−' : '+' }}</span>
+        <span><strong>Lịch sử đào tạo</strong><small>Nhật ký phân công, cập nhật và xét duyệt.</small></span>
+        <span class="training-disclosure-hint">{{ historyOpen() ? 'Thu gọn' : 'Xem lịch sử' }}</span>
+      </button>
+      <div id="training-history-content" [hidden]="!historyOpen()">
+      @if (historyOpen()) {
+    @if (historyLoading()) { <p role="status">Đang tải lịch sử…</p> }
+    @else if (historyError()) { <p class="training-error" role="alert">{{ historyError() }}</p> }
+    @else {
+      <ul class="training-history" tabindex="0" aria-label="Danh sách nhật ký">@for (event of history(); track event.id) {
+        <li><strong>{{ historyLabels[event.action] || event.action }}</strong> · {{ event.actorName }} <small>{{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }} · {{ event.newProgress }}%</small>@if (event.reason) { <p>{{ event.reason }}</p> }</li>
+      } @empty { <li>Chưa có lịch sử.</li> }</ul>
+      <div class="training-pagination"><small>Trang {{ historyPage()+1 }}</small><button class="sp-button" type="button" (click)="loadHistory(historyPage()-1)" [disabled]="historyPage()===0 || historyLoading()">Trước</button><button class="sp-button" type="button" (click)="loadHistory(historyPage()+1)" [disabled]="history().length<50 || historyLoading()">Sau</button></div>
+    }
+      }
+      </div>
+    </section>
+  </section>
+}
+</ng-template>

@@ -120,6 +120,7 @@
         }</ul>
       } @else { <p>Chưa có chứng chỉ hoặc minh chứng.</p> }
     </section>
+    <sp-training-recognition [employeeId]="item.employee.id" />
     <section class="hr-card">
       <h2>Lịch sử dự án</h2>
       @for (project of item.projects; track project.id) { <app-project-summary [project]="project" /> }

@@ -41,14 +41,14 @@ public final class ApprovalModels {
     public record ApprovalDto(Long id, Long employeeId, String employeeName, String skillName,
                               String skillCode, int selfLevel, String experience, String evidenceUrl,
                               SkillRequestStatus status, LocalDateTime submittedAt,
-                              Integer managerLevel, String managerComment) {
+                              Integer managerLevel, String managerComment, Long trainingEnrollmentId) {
         public static ApprovalDto from(SkillUpdateRequest request, SkillRequestReview managerReview) {
             return new ApprovalDto(request.getId(), request.getEmployee().getId(),
                     request.getEmployee().getFullName(), request.getSkill().getName(),
                     request.getSkill().getCode(), request.getSelfLevel(), request.getExperience(),
                     request.getEvidenceUrl(), request.getStatus(), request.getSubmittedAt(),
                     managerReview == null ? null : managerReview.getEvaluatedLevel(),
-                    managerReview == null ? null : managerReview.getComment());
+                    managerReview == null ? null : managerReview.getComment(), request.getTrainingEnrollmentId());
         }
     }
 }

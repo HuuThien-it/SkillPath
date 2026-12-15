@@ -31,7 +31,18 @@ export const NOTIFICATION_TYPES: ReadonlyArray<readonly [string, string]> = [
   ['STAFF_ASSIGN_COMPLETED', 'Hoàn thành phân công'], ['CYCLE_ASSIGNED', 'Phân công đánh giá'],
   ['CYCLE_REMINDER', 'Nhắc hạn đánh giá'], ['POSITION_MATCH', 'Gợi ý vị trí'],
   ['ORG_MANAGER_RESPONSIBILITY', 'Thay đổi danh sách quản lý'], ['ORG_MANAGER_CHANGED', 'Thay đổi quản lý trực tiếp'], ['ORG_DEPARTMENT_CHANGED', 'Thay đổi phòng ban'],
-  ['SECURITY_SESSIONS_REVOKED', 'Thu hồi phiên đăng nhập']
+  ['SECURITY_SESSIONS_REVOKED', 'Thu hồi phiên đăng nhập'],
+  ['TRAIN_ASSIGNED', 'Bạn được phân công đào tạo'],
+  ['TRAIN_MANAGER_ASSIGNED', 'Nhân viên được phân công đào tạo'],
+  ['TRAIN_TASK_SUBMITTED', 'Có nhiệm vụ đào tạo cần đánh giá'],
+  ['TRAIN_HR_ACTIVITY', 'Nhân viên có cập nhật kết quả đào tạo'],
+  ['TRAIN_TASK_ACCEPTED', 'Manager đã chấp nhận kết quả học tập'],
+  ['TRAIN_TASK_RETURNED', 'Cần bổ sung kết quả đào tạo'],
+  ['TRAIN_COMPLETION_REQUEST', 'Có lượt đào tạo cần xác nhận hoàn thành'],
+  ['TRAIN_COMPLETED', 'Manager đã xác nhận hoàn thành đào tạo'],
+  ['TRAIN_HR_COMPLETED', 'Nhân viên đã hoàn thành đào tạo'],
+  ['TRAIN_CANCELLED', 'Lượt đào tạo đã bị hủy'],
+  ['TRAIN_HR_CANCELLED', 'Lượt đào tạo đã bị hủy']
 ];
 
 @Injectable({providedIn: 'root'})

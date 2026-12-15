@@ -185,6 +185,16 @@ public class ApprovalController {
             java.util.stream.LongStream.of(hr.getId(), request.getEmployee().getId()).distinct().sorted()
                     .forEach(users::findLockedById);
         }
+        if (body.confirm() && request.getTrainingEnrollmentId() != null) {
+            boolean eligible = db.sql("""
+                SELECT EXISTS (SELECT 1 FROM user_accounts e JOIN skills s ON s.id=:skill
+                   JOIN training_enrollments t ON t.id=:training AND t.employee_id=e.id AND t.skill_id=s.id
+                   JOIN user_accounts h ON h.id=:hr AND h.active AND h.role='HR'
+                   WHERE e.id=:employee AND e.active AND e.role='EMPLOYEE' AND s.active AND t.status='COMPLETED')
+                """).param("skill",request.getSkill().getId()).param("training",request.getTrainingEnrollmentId())
+                .param("hr",hr.getId()).param("employee",request.getEmployee().getId()).query(Boolean.class).single();
+            if (!eligible) throw new ResponseStatusException(HttpStatus.CONFLICT,"Nhân viên, kỹ năng hoặc lượt học không còn hợp lệ");
+        }
         reviews.saveAndFlush(new SkillRequestReview(request, hr, ReviewStage.HR,
                 body.confirm() ? ReviewDecision.CONFIRMED : ReviewDecision.REJECTED, null, comment));
 
@@ -192,7 +202,8 @@ public class ApprovalController {
             EmployeeSkill current = confirmed.findByEmployeeAndSkill(request.getEmployee(), request.getSkill())
                     .orElseGet(() -> new EmployeeSkill(request.getEmployee(), request.getSkill(),
                             managerReview.getEvaluatedLevel()));
-            current.confirm(managerReview.getEvaluatedLevel());
+            int evaluated = managerReview.getEvaluatedLevel();
+            if (request.getTrainingEnrollmentId() == null || evaluated > current.getLevel()) current.confirm(evaluated);
             confirmed.saveAndFlush(current);
             notifications.queuePositionMatches(null, request.getEmployee().getId());
         }

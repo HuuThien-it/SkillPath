@@ -1,3 +1,4 @@
+import { TrainingRecognitionComponent } from '../training/training-recognition.component';
 import { EmployeeProject } from '../employee/employee.models';
 import { ProjectSummaryComponent } from '../employee/project-summary.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -38,7 +39,7 @@ interface Roadmap {
 }
 
 @Component({
-  imports: [FormsModule, DatePipe, RouterLink, ProjectSummaryComponent, AvatarComponent],
+  imports: [FormsModule, DatePipe, RouterLink, ProjectSummaryComponent, AvatarComponent, TrainingRecognitionComponent],
   templateUrl: './hr-employees.component.html',
   styleUrl: './hr.css'
 })
