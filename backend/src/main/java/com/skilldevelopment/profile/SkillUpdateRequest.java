@@ -41,6 +41,10 @@ public class SkillUpdateRequest {
     @Column(name = "evidence_count_at_return", nullable = false)
     private long evidenceCountAtReturn;
 
+    @Column(name = "training_enrollment_id")
+    private Long trainingEnrollmentId;
+    public Long getTrainingEnrollmentId() { return trainingEnrollmentId; }
+
     public long getEvidenceCountAtReturn() { return evidenceCountAtReturn; }
     public void returnForEvidence(SkillRequestStatus status, long evidenceCount) {
         this.status = status;

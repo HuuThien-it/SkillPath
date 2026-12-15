@@ -1,3 +1,4 @@
+import { RouterLink as TrainingRouterLink } from '@angular/router';
 import { ModalDirective } from '../../shared/modal.directive';
 import { SkillService } from '../../core/services/skill.service';
 import { EvidenceComponent } from '../evidence/evidence.component';
@@ -19,7 +20,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [AvatarComponent, EvidenceComponent, CommonModule, FormsModule, ModalDirective, SkillTaxonomyComponent],
+  imports: [AvatarComponent, EvidenceComponent, CommonModule, FormsModule, ModalDirective, SkillTaxonomyComponent, TrainingRouterLink],
   templateUrl: './approvals.component.html',
   styleUrls: ['./approvals.component.css', '../hr/hr.css']
 })

@@ -44,17 +44,21 @@
     </div>
     <div class="ap-table-wrap" tabindex="0" aria-label="Bảng đề xuất" *ngIf="!loading() && pending().length">
       <table>
-        <thead><tr><th>Nhân viên</th><th>Kỹ năng</th><th>Tự đánh giá</th><th>Đánh giá và lịch sử</th><th>Gửi lúc</th><th>Thao tác</th></tr></thead>
+        <thead><tr><th>Nhân viên</th><th>Kỹ năng</th><th>Cấp đề xuất</th><th>Đánh giá và lịch sử</th><th>Gửi lúc</th><th>Thao tác</th></tr></thead>
         <tbody>
           <tr *ngFor="let request of pending()">
             <td><div class="sp-person"><sp-avatar [userId]="request.employeeId" [name]="request.employeeName" /><span><strong>{{ request.employeeName }}</strong><small>Nhân viên #{{ request.employeeId }}</small></span></div>
               @if (!isManager) { <small>{{ departmentName(request.id) }}</small> }</td>
             <td><strong>{{ request.skillName }}</strong><small>{{ request.skillCode }}</small>
               <app-evidence [readonly]="true" [requestId]="request.id" />
+              @if (request.trainingEnrollmentId; as trainingId) {
+                <small><strong>Nguồn: Đào tạo</strong></small>
+                <a [routerLink]="['/training']" [queryParams]="{enrollmentId: trainingId}">Xem lộ trình, báo cáo và minh chứng đào tạo #{{ trainingId }}</a>
+              }
               <small *ngIf="request.experience">{{ request.experience }}</small>
               <a *ngIf="request.evidenceUrl" [href]="request.evidenceUrl" target="_blank" rel="noopener noreferrer">Xem minh chứng</a>
             </td>
-            <td>{{ request.selfLevel }}/5</td>
+            <td>{{ request.selfLevel }}/5 @if (request.trainingEnrollmentId) { <small>Mục tiêu đào tạo</small> } @else { <small>Tự đánh giá</small> }</td>
             <td>{{ request.managerLevel === null ? '—' : request.managerLevel + '/5' }}
               <small>{{ statusLabels[request.status] }}</small>
               <details class="sp-disclosure">
@@ -97,7 +101,7 @@
     <form class="ap-dialog-form" (ngSubmit)="submit()">
       <h2 id="ap-dialog-title">{{ selectedEvidence() ? 'Yêu cầu bổ sung minh chứng' : selectedApprove() ? (isManager ? 'Duyệt đánh giá kỹ năng' : 'HR xác nhận kỹ năng') : 'Từ chối đề xuất' }}</h2>
       <p *ngIf="isManager && selectedApprove()">Chọn mức đánh giá thực tế. Mức này sẽ được HR xác nhận ở bước tiếp theo.</p>
-      <p *ngIf="!isManager && selectedApprove()">Khi xác nhận, mức Manager đánh giá sẽ được cập nhật vào hồ sơ chính thức.</p>
+      <p *ngIf="!isManager && selectedApprove()">Khi xác nhận, mức Manager đánh giá sẽ được cập nhật vào hồ sơ chính thức. Đề xuất từ đào tạo không làm giảm cấp hiện có.</p>
       @if (isManager && selectedApprove()) { <app-skill-taxonomy /> }
       <label *ngIf="isManager && selectedApprove()" for="ap-level">Mức đánh giá của Manager</label>
       <select *ngIf="isManager && selectedApprove()" id="ap-level" name="evaluatedLevel" [(ngModel)]="evaluatedLevel">

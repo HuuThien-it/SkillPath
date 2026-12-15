@@ -163,6 +163,7 @@ export class AppShellComponent implements OnDestroy {
   }
 
   private titleFor(path: string): string {
+    if (path.startsWith('/training')) return ({ADMIN: 'Tổng quan đào tạo', HR: 'Quản lý đào tạo', MANAGER: 'Đào tạo đội ngũ', EMPLOYEE: 'Học tập của tôi'}[this.auth.user()?.role ?? 'EMPLOYEE']);
     if (path.startsWith('/admin/dashboard')) return 'Tổng quan quản trị';
     if (path.startsWith('/admin/audit')) return 'Nhật ký hoạt động';
     if (path.startsWith('/admin/security')) return 'Bảo mật tài khoản';

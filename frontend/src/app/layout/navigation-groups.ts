@@ -59,6 +59,10 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
     {path: '/projects', label: 'Lịch sử dự án', icon: 'briefcase-business', roles: employee}
   ]},
   {id: 'development', label: 'Đào tạo và phát triển', links: [
+    {path: '/training', label: 'Tổng quan đào tạo', icon: 'graduation-cap', roles: admin},
+    {path: '/training', label: 'Quản lý đào tạo', icon: 'graduation-cap', roles: hr},
+    {path: '/training', label: 'Đào tạo đội ngũ', icon: 'graduation-cap', roles: manager},
+    {path: '/training', label: 'Học tập của tôi', icon: 'graduation-cap', roles: employee},
     {path: '/manager/development', label: 'Phát triển năng lực', icon: 'trending-up', roles: manager},
     {path: '/hr/training', label: 'Nhu cầu đào tạo', icon: 'graduation-cap', roles: hr},
     {path: '/roadmap', label: 'Lộ trình phát triển', icon: 'route', roles: employee},

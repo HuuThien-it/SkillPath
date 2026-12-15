@@ -100,6 +100,7 @@ class NotificationCenterController {
             case STAFF_PROPOSAL_CREATED, STAFF_PROPOSAL_RESULT, STAFF_SHORTLIST -> "STAFFING_PROPOSAL";
             case STAFF_ASSIGN_CREATED, STAFF_ASSIGN_UPDATED, STAFF_ASSIGN_CANCELLED, STAFF_ASSIGN_COMPLETED -> "STAFFING_ASSIGNMENT";
             case CYCLE_ASSIGNED, CYCLE_REMINDER -> "ASSESSMENT_CYCLE";
+            case TRAIN_ASSIGNED, TRAIN_MANAGER_ASSIGNED, TRAIN_TASK_SUBMITTED, TRAIN_HR_ACTIVITY, TRAIN_TASK_ACCEPTED, TRAIN_TASK_RETURNED, TRAIN_COMPLETION_REQUEST, TRAIN_COMPLETED, TRAIN_HR_COMPLETED, TRAIN_CANCELLED, TRAIN_HR_CANCELLED -> "TRAINING_ENROLLMENT";
             case POSITION_MATCH -> "POSITION";
             case ORG_MANAGER_RESPONSIBILITY -> "MANAGER_DIRECTORY";
             case ORG_MANAGER_CHANGED, ORG_DEPARTMENT_CHANGED, SECURITY_SESSIONS_REVOKED -> "ACCOUNT";
@@ -113,6 +114,7 @@ class NotificationCenterController {
             case "STAFFING_ASSIGNMENT" -> ("EMPLOYEE".equals(role) ? "/staffing/me" : "/staffing/assignments") + "?assignmentId=" + resourceId;
             case "ASSESSMENT_CYCLE" -> ("EMPLOYEE".equals(role) ? "/assessment-cycles/mine" : "/assessment-cycles")
                     + "?cycleId=" + resourceId;
+            case "TRAINING_ENROLLMENT" -> "/training?enrollmentId=" + resourceId;
             case "POSITION" -> "/job-recommendations";
             case "ACCOUNT" -> "/profile";
             case "MANAGER_DIRECTORY" -> "/manager/employees";

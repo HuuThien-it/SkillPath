@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/work-center")
 @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')")
 class WorkCenterController {
-    enum Area { STAFFING, SKILLS, EVIDENCE, ASSESSMENT, DEVELOPMENT, OPERATIONS, ONBOARDING }
+    enum Area { STAFFING, SKILLS, EVIDENCE, ASSESSMENT, DEVELOPMENT, OPERATIONS, ONBOARDING, TRAINING }
     enum State { ACTION, FOLLOW_UP }
     record Filter(@Min(0) @Max(10000) Integer page, @Min(1) @Max(50) Integer size, Area area, State state, @Size(max=120) String q) {}
     record Work(long id, Area area, State state, String title, String detail, String path, LocalDateTime occurredAt) {}
@@ -114,6 +114,35 @@ class WorkCenterController {
             WHERE roadmap.employee_id=:actor AND step.progress<100 AND es.level>=step.target_level
             GROUP BY roadmap.id,roadmap.position_name
             """;
+    private static final String TRAINING_TEAM = """
+            SELECT t.id,'TRAINING',CASE WHEN :role='MANAGER' AND (t.status='PENDING_COMPLETION' OR EXISTS (
+                   SELECT 1 FROM training_learning_tasks lt WHERE lt.enrollment_id=t.id AND lt.status='SUBMITTED'))
+                   THEN 'ACTION' ELSE 'FOLLOW_UP' END,
+                   CASE WHEN :role='MANAGER' AND t.status='PENDING_COMPLETION' THEN 'Xác nhận hoàn thành đào tạo'
+                        WHEN :role='MANAGER' AND EXISTS (SELECT 1 FROM training_learning_tasks lt WHERE lt.enrollment_id=t.id AND lt.status='SUBMITTED')
+                        THEN 'Đánh giá kết quả học tập' ELSE 'Theo dõi đào tạo' END,
+                   CONCAT(e.full_name,' · ',(t.course_title COLLATE utf8mb4_unicode_ci)),CONCAT('/training?enrollmentId=',t.id),t.updated_at
+            FROM training_enrollments t JOIN user_accounts e ON e.id=t.employee_id AND e.active AND e.role='EMPLOYEE'
+            WHERE t.status IN ('ASSIGNED','IN_PROGRESS','PENDING_COMPLETION')
+              AND EXISTS (SELECT 1 FROM training_learning_tasks lt WHERE lt.enrollment_id=t.id)
+              AND (:role='HR' OR EXISTS (SELECT 1 FROM manager_employee_scope ms
+                    WHERE ms.employee_id=e.id AND ms.manager_id=:actor))
+            """;
+    private static final String TRAINING_EMPLOYEE = """
+            SELECT t.id,'TRAINING',CASE WHEN t.status='PENDING_COMPLETION' OR (
+                   EXISTS (SELECT 1 FROM training_learning_tasks lt WHERE lt.enrollment_id=t.id AND lt.status='SUBMITTED')
+                   AND NOT EXISTS (SELECT 1 FROM training_learning_tasks lt WHERE lt.enrollment_id=t.id AND lt.status IN ('PENDING','RETURNED')))
+                   THEN 'FOLLOW_UP' ELSE 'ACTION' END,
+                   CASE WHEN t.status='PENDING_COMPLETION' THEN 'Chờ xác nhận đào tạo'
+                        WHEN NOT EXISTS (SELECT 1 FROM training_learning_tasks lt WHERE lt.enrollment_id=t.id AND lt.status<>'ACCEPTED') THEN 'Gửi yêu cầu hoàn thành đào tạo'
+                        WHEN EXISTS (SELECT 1 FROM training_learning_tasks lt WHERE lt.enrollment_id=t.id AND lt.status IN ('PENDING','RETURNED')) THEN 'Thực hiện nhiệm vụ học tập'
+                        ELSE 'Chờ đánh giá kết quả học tập' END,
+                   (t.course_title COLLATE utf8mb4_unicode_ci),CONCAT('/training?enrollmentId=',t.id),t.updated_at
+            FROM training_enrollments t
+            WHERE t.employee_id=:actor AND t.status IN ('ASSIGNED','IN_PROGRESS','PENDING_COMPLETION')
+              AND EXISTS (SELECT 1 FROM training_learning_tasks lt WHERE lt.enrollment_id=t.id)
+            """;
+
     private static final String ADMIN = """
             SELECT 0 AS id,'OPERATIONS' AS area,'ACTION' AS state,
                    'Kiểm tra các lượt giao thông báo lỗi' AS title,
@@ -148,9 +177,9 @@ class WorkCenterController {
         long actor = db.sql("SELECT id FROM user_accounts WHERE username=:username AND active AND role=:role")
                 .param("username", token.getSubject()).param("role", role).query(Long.class).single();
         String select = switch (role) {
-            case "HR" -> join(APPROVALS, PROPOSALS, CYCLES, OPEN_ROLES, LOCKED_ASSIGNMENTS);
-            case "MANAGER" -> join(APPROVALS, PROPOSALS, CYCLES);
-            case "EMPLOYEE" -> EMPLOYEE;
+            case "HR" -> join(APPROVALS, PROPOSALS, CYCLES, OPEN_ROLES, LOCKED_ASSIGNMENTS, TRAINING_TEAM);
+            case "MANAGER" -> join(APPROVALS, PROPOSALS, CYCLES, TRAINING_TEAM);
+            case "EMPLOYEE" -> join(EMPLOYEE, TRAINING_EMPLOYEE);
             case "ADMIN" -> join(ADMIN, ONBOARDING);
             default -> throw new IllegalArgumentException("Unsupported work-center role");
         };

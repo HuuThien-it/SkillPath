@@ -26,6 +26,19 @@ class NotificationRecipients {
                 WHERE n.id=:id AND
                 """ + eligibility() + " AND " + actionableSkillRequest() + """
                 AND CASE n.kind
+                    WHEN 'TRAIN_TASK_SUBMITTED' THEN EXISTS (
+                        SELECT 1 FROM training_enrollments t JOIN training_learning_tasks task ON task.enrollment_id=t.id
+                        WHERE t.id=n.subject_id AND t.employee_id=n.employee_id
+                            AND t.status IN ('ASSIGNED','IN_PROGRESS') AND task.status='SUBMITTED')
+                    WHEN 'TRAIN_COMPLETION_REQUEST' THEN EXISTS (
+                        SELECT 1 FROM training_enrollments t WHERE t.id=n.subject_id AND t.employee_id=n.employee_id
+                            AND t.status='PENDING_COMPLETION')
+                    WHEN 'TRAIN_MANAGER_ASSIGNED' THEN EXISTS (
+                        SELECT 1 FROM training_enrollments t WHERE t.id=n.subject_id AND t.employee_id=n.employee_id
+                            AND t.status IN ('ASSIGNED','IN_PROGRESS','PENDING_COMPLETION'))
+                    WHEN 'TRAIN_ASSIGNED' THEN EXISTS (
+                        SELECT 1 FROM training_enrollments t WHERE t.id=n.subject_id AND t.employee_id=n.employee_id
+                            AND t.status IN ('ASSIGNED','IN_PROGRESS','PENDING_COMPLETION'))
                     WHEN 'STAFF_PROPOSAL_CREATED' THEN
                 """ + StaffingProposalEligibility.ACTIONABLE_FOR_NOTIFICATION + """
                     WHEN 'STAFF_SHORTLIST' THEN EXISTS (
@@ -70,6 +83,16 @@ class NotificationRecipients {
                         THEN EXISTS (SELECT 1 FROM staffing_assignments a WHERE a.id=n.subject_id AND a.employee_id=n.employee_id)
                              AND ((u.role='EMPLOYEE' AND u.id=n.employee_id) OR (u.role='MANAGER' AND EXISTS (
                                 SELECT 1 FROM manager_employee_scope ms WHERE ms.manager_id=u.id AND ms.employee_id=n.employee_id)))
+                    WHEN n.kind IN ('TRAIN_ASSIGNED','TRAIN_TASK_ACCEPTED','TRAIN_TASK_RETURNED','TRAIN_COMPLETED',
+                                    'TRAIN_MANAGER_ASSIGNED','TRAIN_TASK_SUBMITTED','TRAIN_COMPLETION_REQUEST',
+                                    'TRAIN_HR_ACTIVITY','TRAIN_HR_COMPLETED','TRAIN_CANCELLED','TRAIN_HR_CANCELLED')
+                        THEN EXISTS (SELECT 1 FROM training_enrollments t WHERE t.id=n.subject_id AND t.employee_id=n.employee_id)
+                            AND ((n.kind IN ('TRAIN_ASSIGNED','TRAIN_TASK_ACCEPTED','TRAIN_TASK_RETURNED','TRAIN_COMPLETED','TRAIN_CANCELLED')
+                                    AND u.role='EMPLOYEE' AND u.id=n.employee_id)
+                                OR (n.kind IN ('TRAIN_MANAGER_ASSIGNED','TRAIN_TASK_SUBMITTED','TRAIN_COMPLETION_REQUEST','TRAIN_CANCELLED')
+                                    AND u.role='MANAGER' AND EXISTS (SELECT 1 FROM manager_employee_scope ms
+                                        WHERE ms.manager_id=u.id AND ms.employee_id=n.employee_id))
+                                OR (n.kind IN ('TRAIN_HR_ACTIVITY','TRAIN_HR_COMPLETED','TRAIN_HR_CANCELLED') AND u.role='HR'))
                     WHEN n.kind='CYCLE_ASSIGNED' THEN u.role='EMPLOYEE' AND u.id=n.employee_id AND EXISTS (
                         SELECT 1 FROM assessment_cycle_members cm JOIN assessment_cycles c ON c.id=cm.cycle_id
                         WHERE cm.cycle_id=n.subject_id AND cm.employee_id=n.employee_id AND :day<=c.ends_on)

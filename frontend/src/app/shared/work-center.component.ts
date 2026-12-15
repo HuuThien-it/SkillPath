@@ -9,7 +9,7 @@ import { AuthService } from '../core/services/auth.service';
 import { StaffingPager } from '../features/staffing/staffing-widgets';
 
 const AREA_LABELS = {
-  STAFFING: 'Phân bổ nhân sự', SKILLS: 'Kỹ năng', EVIDENCE: 'Minh chứng',
+  TRAINING: 'Đào tạo', STAFFING: 'Phân bổ nhân sự', SKILLS: 'Kỹ năng', EVIDENCE: 'Minh chứng',
   ASSESSMENT: 'Chu kỳ đánh giá', DEVELOPMENT: 'Phát triển năng lực', OPERATIONS: 'Vận hành', ONBOARDING: 'Tiếp nhận nhân viên'
 } as const;
 
@@ -172,7 +172,7 @@ export class WorkCenterComponent {
 
   private validAreas(): Array<keyof typeof AREA_LABELS> {
     if (this.admin) return ['ONBOARDING', 'OPERATIONS'];
-    if (this.role === 'EMPLOYEE') return ['EVIDENCE', 'STAFFING', 'DEVELOPMENT'];
-    return ['STAFFING', 'SKILLS', 'EVIDENCE', 'ASSESSMENT'];
+    if (this.role === 'EMPLOYEE') return ['EVIDENCE', 'STAFFING', 'DEVELOPMENT', 'TRAINING'];
+    return ['STAFFING', 'SKILLS', 'EVIDENCE', 'ASSESSMENT', 'TRAINING'];
   }
 }

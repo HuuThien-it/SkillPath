@@ -1,3 +1,4 @@
+import { TrainingRecognitionComponent } from '../training/training-recognition.component';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -28,7 +29,7 @@ type EditableProfile = Pick<UserProfile, 'fullName' | 'email' | 'phone' | 'locat
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProjectSummaryComponent, AvatarComponent, AvatarEditorComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ProjectSummaryComponent, AvatarComponent, AvatarEditorComponent, TrainingRecognitionComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css', '../employee/employee.css']
 })
