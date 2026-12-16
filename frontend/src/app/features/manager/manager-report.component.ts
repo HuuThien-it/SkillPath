@@ -3,6 +3,7 @@ import { MetricComponent } from '../../shared/metric.component';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { DashboardHubComponent } from '../dashboard/dashboard-hub.component';
+import { SmartInsightsComponent } from '../../shared/smart-insights.component';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom, forkJoin, of } from 'rxjs';
@@ -38,7 +39,7 @@ interface Need {
 
 @Component({
   selector: 'app-manager-report',
-  imports: [DashboardDonutsComponent, DashboardHubComponent, FormsModule, RouterLink, MetricComponent],
+  imports: [DashboardDonutsComponent, SmartInsightsComponent, DashboardHubComponent, FormsModule, RouterLink, MetricComponent],
   templateUrl: './manager-report.component.html',
   styleUrl: '../hr/hr.css'
 })

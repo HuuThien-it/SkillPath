@@ -1,0 +1,148 @@
+/* Royal Violet: explicit dark palette. Light selectors and chart series retain their original colors. */
+:root[data-sp-theme="light"] { color-scheme:light; }
+:root[data-sp-theme="dark"] {
+  color-scheme:dark;
+  --sp-bg:#181321;
+  --sp-card:#241d30;
+  --sp-surface:var(--sp-card);
+  --sp-background:var(--sp-bg);
+  --sp-text:#f1ecfa;
+  --sp-muted:#b7abc9;
+  --sp-text-muted:var(--sp-muted);
+  --sp-link:#c4b2ff;
+  --sp-accent:#bda7ff;
+  --sp-primary:#7651e4;
+  --sp-primary-hover:#6440c9;
+  --sp-primary-soft:#382b53;
+  --sp-primary-ring:#bda7ff40;
+  --sp-border:#443850;
+  --sp-control-border:#796b91;
+  --sp-control-hover:#bda7ff;
+  --sp-sidebar:#211a2d;
+  --sp-sidebar-hover:#322744;
+  --sp-sidebar-active:#42305e;
+  --sp-success:#8ce1b5;
+  --sp-success-bg:#203d33;
+  --sp-warning:#ffd18a;
+  --sp-warning-bg:#49341f;
+  --sp-danger:#ffadbb;
+  --sp-danger-bg:#4a2736;
+  --sp-shadow:0 9px 26px #09060f55;
+  --sp-shadow-soft:0 4px 16px #09060f38;
+  --sp-raised:#2e253d;
+  --sp-track:#4d3f62;
+  --sp-info:#a9d5ff;
+  --sp-info-bg:#243b54;
+}
+.sp-auth-theme {display:flex;justify-content:flex-end;margin-block-end:12px;}
+/* Shell: no change to navigation width, compact mode or focus handling. */
+html[data-sp-theme="dark"] body .shell .sidebar,
+html[data-sp-theme="dark"] body .shell .topbar {background:var(--sp-sidebar);color:var(--sp-text);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell :is(.sp-sidebar-brand,.sp-account-panel,.sp-rail-tooltip) {border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell .sidebar .sp-brand,
+html[data-sp-theme="dark"] body .shell .sidebar .nav-link {color:var(--sp-text);}
+html[data-sp-theme="dark"] body .shell .sidebar :is(.sp-brand small,.sp-nav-group-trigger,.sp-sidebar-ink) {color:var(--sp-muted);}
+html[data-sp-theme="dark"] body .shell .sidebar :is(.nav-link:hover,.sp-nav-group-trigger:hover) {background:var(--sp-sidebar-hover);color:var(--sp-text);}
+html[data-sp-theme="dark"] body .shell .sidebar .nav-link.active {background:var(--sp-sidebar-active);color:var(--sp-link);}
+html[data-sp-theme="dark"] body .shell .sp-sidebar-brand .sp-mark {background:#7651e4;}
+html[data-sp-theme="dark"] body .shell .sp-rail-tooltip {background:var(--sp-raised);color:var(--sp-text);}
+html[data-sp-theme="dark"] body .shell .sidebar {scrollbar-color:var(--sp-border) transparent;}
+html[data-sp-theme="dark"] body .shell :is(.logout-btn,.refresh-button,.my-refresh,.ap-button.secondary,.cancel-btn,.chips button,.row-actions button,.close-btn) {background:var(--sp-surface);color:var(--sp-link);border-color:var(--sp-control-border);}
+html[data-sp-theme="dark"] body .shell :is(.logout-btn,.refresh-button,.my-refresh,.ap-button.secondary,.cancel-btn,.chips button,.row-actions button,.close-btn):hover {background:var(--sp-primary-soft);color:var(--sp-link);}
+/* Explicit selectors for old feature cards and controls that predate shared tokens. */
+html[data-sp-theme="dark"] body :is(.admin-panel,.my-card,.ap-card,.table-panel,.users-panel,.position-card,.roadmap-card,.dashboard-card,.employee-card,.hr-card,.people-search-card,.ps-card,.rv-profile-card,.modal,.ap-dialog,.sp-dialog) {background:var(--sp-surface);color:var(--sp-text);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell .content :is(.admin-panel.sp-dashboard-overview) {background:transparent;border-color:transparent;}
+html[data-sp-theme="dark"] body :is(.my-page,.ap-page,.rv-profile-page,.rv-profile-intro h1,.rv-card-head h2,.rv-tip strong,.my-card h2,.modal-heading h2,.ap-card-heading h2) {color:var(--sp-text);}
+html[data-sp-theme="dark"] body :is(.rv-profile-intro p:not(.rv-overline),.rv-card-head p,.rv-read-field span,.rv-form-group label,.rv-form-group small,.rv-account-row span,.rv-tip p,.rv-google-security-tip,.my-heading p,.my-caption,.my-card label,.my-card small,.my-review-note,.ap-header p,.ap-card-heading span,.ap-table-wrap td small,.ap-empty,.ap-dialog-form p,.field label,.modal-heading p,.metric-caption,.description,.code,.loading,.empty,.read-only,.hub-work .hub-empty) {color:var(--sp-muted);}
+html[data-sp-theme="dark"] body :is(.shell footer,.shell .section-overline,.shell .lead,.shell .page-heading p) {color:var(--sp-muted);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell :is(.eyebrow,.my-eyebrow,.ap-label,.rv-overline,.section-overline,.my-confirmed-item b,.ap-table-wrap a,.row-actions .edit-btn,.hub-link:not(.hub-work .hub-link),.hub-shortcut-arrow,.rv-form-group input + small,.self-link,.self-more summary,.self-skill-name span,.self-work-facts sp-icon,.self-card-heading h2 sp-icon,.ep-name .ep-eyebrow,.ep-kpis dd,.ep-skill-top span,.si-count,.si-label,.si-arrow,.training-disclosure-hint,.training-detail-progress .training-progress strong) {color:var(--sp-link);}
+html[data-sp-theme="dark"] body .shell .my-eyebrow {color:var(--sp-link)!important;}
+html[data-sp-theme="dark"] body .shell :is(a:not([class]),.sp-text-link,.sp-disclosure > summary) {color:var(--sp-link);}
+html[data-sp-theme="dark"] body .shell :is(.sp-icon-button,.sp-button:not(.sp-button--primary,.sp-button--danger)) {--button-color:var(--sp-link);}
+html[data-sp-theme="dark"] body .shell :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="hidden"],[type="image"]),select,textarea) {background-color:var(--sp-surface);color:var(--sp-text);border-color:var(--sp-control-border);}
+html[data-sp-theme="dark"] body .shell :is(input,textarea)::placeholder {color:var(--sp-muted);opacity:1;}
+html[data-sp-theme="dark"] body .shell :is(input,select,textarea):focus-visible {outline-color:var(--sp-link);}
+html[data-sp-theme="dark"] body .shell :is(input,select,textarea):disabled {background-color:var(--sp-bg);color:var(--sp-muted);}
+html[data-sp-theme="dark"] body :is(button,a,select,input,textarea):focus-visible {outline-color:var(--sp-link);}
+html[data-sp-theme="dark"] body .shell :is(thead,thead th,.table-heading,.admin-table th,.admin-table th[scope="row"],.training-scroll th,.my-history th,.ap-table-wrap th) {background:var(--sp-raised);color:var(--sp-muted);}
+html[data-sp-theme="dark"] body .shell :is(td,th) {border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell td strong {color:var(--sp-text);}
+html[data-sp-theme="dark"] body .shell tbody tr:hover {background:var(--sp-raised);}
+html[data-sp-theme="dark"] body .shell .training-scroll tr.training-selected-row td {background:var(--sp-primary-soft);}
+html[data-sp-theme="dark"] body .shell :is(.sp-empty,.my-empty,.read-only,.status-bar,.rv-note,.rv-confirm-email-password,.training-task-definition,.training-task .training-result,.training-task-editor,.training-action-panel,.training-history-disclosure,.training-detail-overview,.self-skill-grid li,.self-evidence-list li,.self-experience-list li,.self-project,.ep-skill,.cv-detail) {background:var(--sp-raised);border-color:var(--sp-border);color:var(--sp-text);}
+html[data-sp-theme="dark"] body .shell :is(.self-training-banner,.training-banner,.ep-hero,.cv-chart,.hub.hub--bento.hub--management-classic .hub-work,.hub-work) {background:linear-gradient(125deg,var(--sp-primary-soft),var(--sp-surface));border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell :is(.self-training-banner p,.ep-name p) {color:var(--sp-muted);}
+html[data-sp-theme="dark"] body .shell :is(.hub.hub--bento .hub-shortcut,.hub.hub--bento.hub--management-classic .hub-shortcut,.hub.hub--management-classic.hub--manager .hub-team > ul > li > a.sp-person,.hub-shortcut) {background:var(--sp-raised);border-color:var(--sp-border);color:var(--sp-text);}
+html[data-sp-theme="dark"] body .shell :is(.hub.hub--bento .hub-shortcut,.hub.hub--bento.hub--management-classic .hub-shortcut,.hub.hub--management-classic.hub--manager .hub-team > ul > li > a.sp-person):hover {background:var(--sp-primary-soft);border-color:var(--sp-control-hover);}
+html[data-sp-theme="dark"] body .shell :is(.metric-icon.purple,.skill-letter,.phase-pill,.category:not(.soft),.chips button.selected,.hub-icon,.hub-shortcut-icon,.rv-role-badge,.rv-profile-alert,.sp-google-email-notice,.my-message,.training-status,.training-ready,.training-disclosure-icon,.training-step-number,.self-kpi-icon,.self-card-heading > span,.self-project-skills dd span,.self-source,.si-action .si-icon,.picker-avatar,.si-heading-icon) {background-color:var(--sp-primary-soft);color:var(--sp-link);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell .self-training-banner > sp-icon {background:var(--sp-surface);color:var(--sp-link);border-color:var(--sp-border);}
+/* Status pairs: keep meanings and sufficient contrast. */
+html[data-sp-theme="dark"] body .shell .content :is(.admin-badge,.success-note,.my-success,.ap-message.success,.rv-profile-alert-success,.rv-tip > span,.ep-state,.self-kpi-icon.self-green,.self-project-state.self-state-completed,.training-status[data-status="COMPLETED"],.training-status[data-status="ACCEPTED"],.fp-success,.fp-checkmark) {background:var(--sp-success-bg);color:var(--sp-success);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell .content :is(.admin-success,.training-notice,.training-completed-note,.fp-rules .fp-rule-ok) {color:var(--sp-success);}
+html[data-sp-theme="dark"] body .shell .content :is(.admin-inactive,.training-status[data-status="CANCELLED"]) {background:var(--sp-raised);color:var(--sp-muted);}
+html[data-sp-theme="dark"] body .shell .content :is(.my-status,.category.soft,.training-status[data-status="PENDING_COMPLETION"],.training-status[data-status="SUBMITTED"],.training-status[data-status="READY"],.training-review-note,.risk.warning,.si-attention .si-icon) {background:var(--sp-warning-bg);color:var(--sp-warning);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell .content :is(.cv-notice,.si-attention .si-label) {color:var(--sp-warning);}
+html[data-sp-theme="dark"] body .shell .content :is(.admin-error,.hr-error,.training-overdue,.training-error,.analytics-error,.analytics-export-error,.rv-form-group label span,.my-card label span,.field label span,.field small,.fp-mismatch) {color:var(--sp-danger);}
+html[data-sp-theme="dark"] body .shell .content :is(.my-error,.ap-message.error,.ap-button.danger,.form-error,.rv-profile-alert-error,.rv-login-error,.ep-state.ep-locked,.self-project-state.self-state-cancelled,.training-status[data-status="RETURNED"],.risk.critical,.fp-error) {background:var(--sp-danger-bg);color:var(--sp-danger);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell .content :is(.self-kpi-icon.self-blue,.self-project-state:not(.self-state-completed,.self-state-cancelled)) {background:var(--sp-info-bg);color:var(--sp-info);}
+html[data-sp-theme="dark"] body :is(.rv-login-error,.fp-error) {background:var(--sp-danger-bg);color:var(--sp-danger);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body :is(.fp-success,.fp-checkmark) {background:var(--sp-success-bg);color:var(--sp-success);}
+html[data-sp-theme="dark"] body :is(.fp-mismatch) {color:var(--sp-danger);}
+html[data-sp-theme="dark"] body .fp-rules .fp-rule-ok {color:var(--sp-success);}
+html[data-sp-theme="dark"] body .shell :is(.admin-panel button:not(.admin-primary),.rv-btn-secondary,.training-task) {background:var(--sp-surface);color:var(--sp-text);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .shell :is(.admin-panel button:not(.admin-primary),.rv-btn-secondary):hover:not(:disabled) {background:var(--sp-primary-soft);color:var(--sp-link);}
+/* Chart labels, grid, track and calendar. Keep actual series and the purple hero illustration. */
+html[data-sp-theme="dark"] body sp-talent-analytics {--analytics-violet:var(--sp-link);--analytics-muted:var(--sp-muted);}
+html[data-sp-theme="dark"] body sp-talent-analytics .risk:not(.critical,.warning) {background:var(--sp-primary-soft);color:var(--sp-link);}
+html[data-sp-theme="dark"] body :is(.cv-controls button,.cv-selector button) {background:var(--sp-surface);border-color:var(--sp-control-border);color:var(--sp-text);}
+html[data-sp-theme="dark"] body :is(.cv-controls button[aria-pressed=true],.cv-selector button[aria-pressed=true]) {background:var(--sp-primary-soft);color:var(--sp-link);border-color:var(--sp-link);}
+html[data-sp-theme="dark"] body :is(.cv-radar-axis,.cv-radar-grid,.cv-orbit) {stroke:var(--sp-track);}
+html[data-sp-theme="dark"] body .cv-node-label {fill:var(--sp-text);}
+html[data-sp-theme="dark"] body .cv-progress {background:var(--sp-track);}
+html[data-sp-theme="dark"] body :is(.self-skill-grid,.ep-skill) meter::-webkit-meter-bar {background:var(--sp-track);}
+html[data-sp-theme="dark"] body sp-analytics-donut svg > circle:first-child {stroke:var(--sp-track);}
+html[data-sp-theme="dark"] body sp-analytics-donut .legend-row.highlight {background:var(--sp-primary-soft);border-color:var(--sp-control-border);}
+html[data-sp-theme="dark"] body sp-date-picker .day:not(:disabled):not(.chosen):hover {background:var(--sp-primary-soft);}
+html[data-sp-theme="dark"] body sp-date-picker .day.today {border-color:var(--sp-link);}
+html[data-sp-theme="dark"] body sp-date-picker .calendar-footer button {color:var(--sp-link);}
+/* Workspace: native dialog top layer, notifications and search. */
+html[data-sp-theme="dark"] body sp-command-palette .sp-command-dialog {background:var(--sp-surface);color:var(--sp-text);border-color:var(--sp-control-border);}
+html[data-sp-theme="dark"] body sp-command-palette :is(kbd,.sp-command-icon) {background:var(--sp-primary-soft);color:var(--sp-link);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body sp-command-palette .sp-command-search {border-color:var(--sp-control-border);color:var(--sp-link);}
+html[data-sp-theme="dark"] body sp-command-palette .sp-command-search input {background:transparent;border:0;}
+html[data-sp-theme="dark"] body sp-command-palette :is(.sp-command-trigger:hover,.sp-command-result:hover,.sp-command-selected) {background:var(--sp-primary-soft);color:var(--sp-link);border-color:var(--sp-control-border);}
+html[data-sp-theme="dark"] body .notification-panel .unread button {background:var(--sp-primary-soft);}
+html[data-sp-theme="dark"] body .notification-panel header a {color:var(--sp-link);}
+/* Login / OTP: form surface only; preserve the brand panel, primary action and external Google button. */
+html[data-sp-theme="dark"] body :is(.rv-auth-page,.fp-page) {background:var(--sp-bg);color:var(--sp-text);}
+html[data-sp-theme="dark"] body :is(.rv-auth-card,.fp-card) {color:var(--sp-text);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .rv-auth-card {background:var(--sp-surface);}
+html[data-sp-theme="dark"] body .fp-card {--fp-text:var(--sp-text);--fp-muted:var(--sp-muted);}
+html[data-sp-theme="dark"] body :is(.rv-auth-card h2,.rv-auth-card label,.fp-card h1,.fp-card label,.fp-rules p) {color:var(--sp-text);}
+html[data-sp-theme="dark"] body :is(.rv-intro,.rv-auth-tip,.rv-auth-copyright,.rv-google-divider,.fp-description,.fp-rules,.fp-complete p,.fp-foot) {color:var(--sp-muted);}
+html[data-sp-theme="dark"] body :is(.rv-login-label,.rv-forgot-link a,.fp-back,.fp-kicker,.fp-text-button) {color:var(--sp-link);}
+html[data-sp-theme="dark"] body :is(.rv-auth-card input,.fp-card input) {background:var(--sp-raised);color:var(--sp-text);border-color:var(--sp-control-border);}
+html[data-sp-theme="dark"] body :is(.rv-auth-card input,.fp-card input)::placeholder {color:var(--sp-muted);}
+html[data-sp-theme="dark"] body :is(.rv-auth-card .rv-password-toggle,.fp-eye,.fp-secondary,.fp-current-email,.fp-rules) {background:var(--sp-primary-soft);color:var(--sp-link);border-color:var(--sp-border);}
+html[data-sp-theme="dark"] body .rv-auth-card .rv-password-toggle:hover:not(:disabled) {background:var(--sp-raised);color:var(--sp-link);}
+html[data-sp-theme="dark"] body .rv-google-divider::before {background:var(--sp-border);}
+html[data-sp-theme="dark"] body .rv-google-divider span {background:var(--sp-surface);}
+/* Legacy People Search overrides originally use !important. Limit compatibility to that page. */
+html[data-sp-theme="dark"] body .shell .sp-people-polish :is(form:has(select),.result-item,.employee-item,.person-row,.search-result-item,ul > li,ol > li) {background:var(--sp-surface)!important;color:var(--sp-text)!important;border-color:var(--sp-border)!important;}
+html[data-sp-theme="dark"] body .shell .sp-people-polish :is(input,select) {background:var(--sp-surface)!important;color:var(--sp-text)!important;border-color:var(--sp-control-border)!important;}
+/* Preserve existing high-contrast hero CTAs in both themes. */
+html[data-sp-theme="dark"] body .shell .sp-learning-hero .sp-hero-links .sp-button,
+html[data-sp-theme="dark"] body .shell .rv-profile-hero .rv-btn-hero {background:#f3ecff;color:#432477;border-color:transparent;}
+html[data-sp-theme="dark"] body .shell .sp-learning-hero .sp-hero-links a:not(.sp-button) {color:#fff;}
+html[data-sp-theme="dark"] body .shell .sp-learning-hero .sp-person h2,
+html[data-sp-theme="dark"] body .shell .rv-profile-hero .rv-hero-details h2 {color:#fff;}
+/* Semantic overrides after generic badge backgrounds. */
+html[data-sp-theme="dark"] body .shell .content .training-status:is([data-status="COMPLETED"],[data-status="ACCEPTED"]),
+html[data-sp-theme="dark"] body .shell .content .self-project-state.self-state-completed,
+html[data-sp-theme="dark"] body .shell .content .self-kpi-icon.self-green {background:var(--sp-success-bg);color:var(--sp-success);}
+html[data-sp-theme="dark"] body .shell .content .training-status:is([data-status="PENDING_COMPLETION"],[data-status="SUBMITTED"],[data-status="READY"]),
+html[data-sp-theme="dark"] body .shell .content .si-attention .si-icon {background:var(--sp-warning-bg);color:var(--sp-warning);}
+html[data-sp-theme="dark"] body .shell .content .si-attention .si-label {color:var(--sp-warning);}
+html[data-sp-theme="dark"] body .shell .content .training-status[data-status="RETURNED"],
+html[data-sp-theme="dark"] body .shell .content .ep-state.ep-locked {background:var(--sp-danger-bg);color:var(--sp-danger);}
+html[data-sp-theme="dark"] body .shell .content .training-status[data-status="CANCELLED"] {background:var(--sp-raised);color:var(--sp-muted);}

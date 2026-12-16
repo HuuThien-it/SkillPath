@@ -16,6 +16,7 @@
       <div spMetric icon="building-2" label="Phòng ban" [value]="data.departments" [detail]="data.activeDepartments + ' đang hoạt động'"></div>
       <div spMetric icon="contact" label="Nhân viên chưa phân phòng" [value]="data.unassignedEmployees"></div>
     </dl>
+    <sp-smart-insights role="ADMIN" [facts]="{unassigned: data.unassignedEmployees, locked: data.accounts.locked}" />
     <sp-dashboard-donuts [charts]="dashboardCharts()" />
   }
   <sp-dashboard-hub role="ADMIN" [compact]="true" />

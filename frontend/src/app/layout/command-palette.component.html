@@ -1,0 +1,30 @@
+<button class="sp-command-trigger" type="button" (click)="open()" [disabled]="blocked()"
+  aria-label="Tìm chức năng SkillPath (Ctrl+Shift+K hoặc Ctrl+K)" aria-keyshortcuts="Control+Shift+K Meta+Shift+K Control+K Meta+K" aria-haspopup="dialog" [attr.aria-expanded]="opened()">
+  <sp-icon name="search" /><span>Tìm chức năng...</span><kbd title="Ctrl+Shift+K; Ctrl+K nếu trình duyệt hỗ trợ">Ctrl ⇧ K</kbd>
+</button>
+<dialog #palette class="sp-command-dialog" aria-labelledby="sp-command-title" (close)="syncClosed()"
+  (cancel)="$event.preventDefault(); close()" (keydown)="keys($event)" (click)="backdrop($event)">
+  <section class="sp-command-panel">
+    <header><div><h2 id="sp-command-title">Tìm chức năng</h2><p>Đi đến các trang trong phạm vi quyền của bạn.</p></div>
+      <button type="button" class="sp-command-close" (click)="close()" aria-label="Đóng tìm chức năng"><sp-icon name="x" /></button>
+    </header>
+    <div class="sp-command-search"><sp-icon name="search" />
+      <input #search type="search" maxlength="100" autocomplete="off" autofocus placeholder="Ví dụ: kỹ năng, đào tạo, hồ sơ..."
+        aria-label="Tìm chức năng" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="sp-command-results"
+        [attr.aria-activedescendant]="results().length ? 'sp-command-option-' + index() : null"
+        [value]="query()" (input)="change(search.value)" />
+    </div>
+    <p class="sp-command-count" role="status">{{ results().length }} chức năng</p>
+    <div id="sp-command-results" class="sp-command-results" role="listbox" aria-label="Kết quả tìm chức năng">
+      @for (entry of results(); track entry.path; let i = $index) {
+        <button class="sp-command-result" [class.sp-command-selected]="index() === i" [id]="'sp-command-option-' + i"
+          type="button" role="option" [attr.aria-selected]="index() === i" tabindex="-1" (click)="navigate(entry)">
+          <span class="sp-command-icon"><sp-icon [name]="entry.icon" /></span>
+          <span class="sp-command-label"><strong>{{ entry.label }}</strong><small>{{ entry.group }}</small></span>
+          <sp-icon name="chevron-right" />
+        </button>
+      } @empty { <p class="sp-command-empty">Không tìm thấy chức năng phù hợp.</p> }
+    </div>
+    <div class="sp-command-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> Chọn</span><span><kbd>Enter</kbd> Mở</span><span><kbd>Esc</kbd> Đóng</span></div>
+  </section>
+</dialog>

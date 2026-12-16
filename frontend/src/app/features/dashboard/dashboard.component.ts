@@ -10,6 +10,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
 import { IconComponent } from '../../shared/icon.component';
 import { NotificationItem, NotificationsService } from '../../shared/notifications.service';
 import { DashboardHubComponent } from './dashboard-hub.component';
+import { SmartInsightsComponent } from '../../shared/smart-insights.component';
 import { HrReportsComponent } from '../hr/hr-reports.component';
 import { ManagerReportComponent } from '../manager/manager-report.component';
 import { AuthService } from '../../core/services/auth.service';
@@ -38,7 +39,7 @@ interface Overview {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [DashboardDonutsComponent, CompetencyVisualsComponent, RouterLink, ManagerReportComponent, HrReportsComponent, MetricComponent, AvatarComponent, IconComponent, DashboardHubComponent],
+  imports: [DashboardDonutsComponent, SmartInsightsComponent, CompetencyVisualsComponent, RouterLink, ManagerReportComponent, HrReportsComponent, MetricComponent, AvatarComponent, IconComponent, DashboardHubComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['../employee/employee.css', './dashboard-enterprise.css']
 })

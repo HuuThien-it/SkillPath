@@ -44,6 +44,7 @@
         <div spMetric icon="clock" label="Đề xuất đang xét duyệt" [value]="summary.pendingManager + summary.pendingHr" [detail]="summary.pendingManager + ' chờ Manager · ' + summary.pendingHr + ' chờ HR'"></div>
         <div spMetric icon="target" label="Yêu cầu kỹ năng còn thiếu" [value]="data.missingRequirements"></div>
       </dl>
+      <sp-smart-insights role="HR" [facts]="{pending: summary.pendingHr}" />
       <sp-dashboard-donuts [charts]="dashboardCharts()" />
     }
   }
