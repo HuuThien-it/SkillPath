@@ -43,12 +43,14 @@
         (click)="openNavigation()"><sp-icon name="menu" /></button>
       <nav class="crumb" aria-label="Đường dẫn"><a routerLink="/dashboard">SkillPath</a><span aria-hidden="true">/</span><b aria-current="page">{{ pageTitle() }}</b></nav>
       <div class="sp-topbar-actions">
+      <sp-command-palette [blocked]="navigationOpen()" />
       <sp-notification-bell />
       <details #accountDetails class="sp-account">
         <summary #accountTrigger><sp-avatar [userId]="currentUser.id" [name]="currentUser.fullName" /><span class="sp-account-name">{{ currentUser.fullName }}<small>{{ currentUser.role }}</small></span><sp-icon name="chevron-down" /><span class="sp-account-label">Tài khoản</span></summary>
         <div class="sp-account-panel sp-motion-popover">
           <strong>{{ currentUser.fullName }}</strong>
           <small>{{ currentUser.role }}</small>
+          <sp-theme-switcher />
           <a class="sp-button sp-button--ghost" routerLink="/profile">Hồ sơ và cài đặt</a>
           <button type="button" class="logout-btn" (click)="logout()"><sp-icon name="log-out" /> Đăng xuất</button>
         </div>

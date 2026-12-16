@@ -54,7 +54,10 @@
     <div spMetric icon="route" label="Lộ trình hoàn tất" [value]="data.summary.completed + '/' + data.summary.roadmaps"></div>
     <div spMetric icon="trending-up" label="Tiến độ trung bình" [value]="data.summary.progress === null ? '—' : data.summary.progress + '%'"></div>
   </dl>
-  @if (view() === 'dashboard') { <sp-dashboard-donuts [charts]="dashboardCharts()" /> }
+  @if (view() === 'dashboard') {
+    <sp-smart-insights role="MANAGER" [facts]="{pending: data.summary.pendingManager}" />
+    <sp-dashboard-donuts [charts]="dashboardCharts()" />
+  }
 }
 @if (view() === 'dashboard') { <sp-dashboard-hub role="MANAGER" [compact]="true" /> }
 </div></div>

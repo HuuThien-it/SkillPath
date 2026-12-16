@@ -7,12 +7,14 @@ import { NotificationBellComponent } from '../shared/notification-bell.component
 import { IconComponent } from '../shared/icon.component';
 import { AvatarComponent } from '../shared/avatar.component';
 import { NAVIGATION_GROUPS } from './navigation-groups';
+import { CommandPaletteComponent } from './command-palette.component';
+import { ThemeSwitcherComponent } from '../shared/theme/theme-switcher.component';
 import { ConfirmDialogComponent, ConfirmDialogService } from '../shared/confirm-dialog.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ConfirmDialogComponent, NotificationBellComponent, AvatarComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ConfirmDialogComponent, NotificationBellComponent, AvatarComponent, CommandPaletteComponent, ThemeSwitcherComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css',
   // Reuse existing dashboard/skills stylesheet during the routing migration.

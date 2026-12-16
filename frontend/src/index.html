@@ -6,6 +6,18 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151e37">
+  <script>
+    (() => {
+      let preference = 'light';
+      try {
+        const stored = localStorage.getItem('skillpath.theme.preference');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') preference = stored;
+      } catch { /* Storage may be unavailable. */ }
+      const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.spTheme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#181321' : '#f8f6fd');
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

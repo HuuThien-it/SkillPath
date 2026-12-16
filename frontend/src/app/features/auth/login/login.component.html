@@ -1,22 +1,41 @@
 <div class="auth-page rv-auth-page">
   <aside class="rv-auth-brand" aria-label="Giới thiệu SkillPath">
+    <div class="rv-atmosphere" aria-hidden="true"><i></i><i></i></div>
     <div class="auth-brand rv-brand-mark"><span class="rv-mark">S</span><span><strong>SkillPath</strong><small>TALENT INTELLIGENCE</small></span></div>
     <div class="rv-auth-story">
-      <p class="rv-kicker">HỆ THỐNG PHÁT TRIỂN NĂNG LỰC</p>
+      <p class="rv-kicker"><i aria-hidden="true"></i> HỆ THỐNG PHÁT TRIỂN NĂNG LỰC</p>
       <h1>Khơi mở tiềm năng,<br /><span>vững bước sự nghiệp.</span></h1>
       <p>Ghi nhận kỹ năng đã được xác nhận, hiểu rõ khoảng cách năng lực và xây dựng lộ trình phát triển cho mỗi nhân viên.</p>
       <div class="rv-illustration" aria-hidden="true">
-        <div class="rv-illus-title">BẢN ĐỒ NĂNG LỰC</div>
-        <div class="rv-illus-bars"><i></i><i></i><i></i><i></i></div>
-        <div class="rv-illus-captions"><span>Kỹ năng</span><span>Đánh giá</span><span>Học tập</span><span>Lộ trình</span></div>
+        <div class="rv-visual-heading"><span>BẢN ĐỒ NĂNG LỰC</span><span class="rv-visual-status"><i></i> KHÁM PHÁ</span></div>
+        <svg class="rv-network" viewBox="0 0 520 236" fill="none" focusable="false">
+          <g class="rv-orbits" stroke="#B9A7FF" stroke-opacity=".18">
+            <ellipse cx="260" cy="118" rx="194" ry="91" stroke-dasharray="3 7"/>
+            <circle cx="260" cy="118" r="73"/><circle cx="260" cy="118" r="48"/>
+          </g>
+          <g class="rv-links" stroke="#A995FF" stroke-width="1.5" stroke-linecap="round">
+            <path d="M260 118 L126 53 M260 118 L395 53 M260 118 L126 183 M260 118 L395 183"/>
+          </g>
+          <g class="rv-packets" stroke="#E4DAFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 155">
+            <path d="M260 118 L126 53"/><path d="M260 118 L395 53"/><path d="M260 118 L126 183"/><path d="M260 118 L395 183"/>
+          </g>
+          <g class="rv-node" transform="translate(126 53)"><circle r="25"/><path d="M-8 0l6 6 11-13"/><text y="43">Kỹ năng</text></g>
+          <g class="rv-node" transform="translate(395 53)"><circle r="25"/><path d="M-9 8V-2M0 8V-9M9 8V-5"/><text y="43">Đánh giá</text></g>
+          <g class="rv-node" transform="translate(126 183)"><circle r="25"/><path d="M-11-7Q-5-10 0-5Q5-10 11-7V8Q5 5 0 10Q-5 5-11 8Z M0-5V10"/><text y="43">Học tập</text></g>
+          <g class="rv-node" transform="translate(395 183)"><circle r="25"/><path d="M-10 9h7V2h7v-7h7v-5"/><text y="43">Lộ trình</text></g>
+          <circle class="rv-pulse" cx="260" cy="118" r="39" stroke="#BCA8FF" stroke-width="1.5"/>
+          <circle cx="260" cy="118" r="35" fill="#7452ED" stroke="#C8B8FF" stroke-width="1.4"/>
+          <path d="M270 107c-3-4-15-5-17 1-4 10 18 6 14 17-2 6-13 7-17 2" stroke="white" stroke-width="3.6" stroke-linecap="round"/>
+          <text class="rv-core-caption" x="260" y="173">SkillPath</text>
+        </svg>
+        <div class="rv-visual-footer"><span>Khám phá năng lực</span><span>Phát triển có định hướng</span></div>
       </div>
     </div>
     <p class="rv-brand-foot">SKILLPATH · NĂNG LỰC LÀ NỀN TẢNG PHÁT TRIỂN</p>
   </aside>
-
   <main class="rv-auth-main">
     <div class="auth-panel rv-auth-card">
-      <div class="rv-mobile-brand"><span class="rv-mark">S</span><strong>SkillPath</strong></div>
+      <div class="sp-auth-theme"><sp-theme-switcher /></div>
       <p class="rv-login-label">CHÀO MỪNG TRỞ LẠI</p>
       <h2>Đăng nhập hệ thống</h2>
       <p class="intro rv-intro">Sử dụng tài khoản được quản trị viên cấp để tiếp tục hành trình phát triển năng lực.</p>
@@ -24,14 +43,22 @@
         <label for="login-username">Tên đăng nhập</label>
         <input id="login-username" name="username" [(ngModel)]="username" autocomplete="username" maxlength="50" required placeholder="Nhập tên đăng nhập" />
         <label for="login-password">Mật khẩu</label>
-        <div class="rv-password-wrap">
-  <input id="login-password" name="password" [type]="rvPasswordVisible ? 'text' : 'password'" [(ngModel)]="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" />
-  <button type="button" class="rv-password-toggle" (click)="rvPasswordVisible = !rvPasswordVisible" [attr.aria-pressed]="rvPasswordVisible" aria-label="Hiện hoặc ẩn mật khẩu">{{ rvPasswordVisible ? 'Ẩn' : 'Hiện' }}</button>
-</div>
+        <div class="rv-password-wrap" [class.rv-revealing]="showPassword()">
+          <input id="login-password" name="password" [type]="showPassword() ? 'text' : 'password'" [(ngModel)]="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" />
+          <button type="button" class="rv-password-toggle" [disabled]="busy()" aria-controls="login-password" [attr.aria-pressed]="showPassword()" aria-label="Hiện hoặc ẩn mật khẩu" title="Nhấn giữ để xem mật khẩu; dùng bàn phím để bật hoặc tắt" (pointerdown)="revealPassword($event)" (pointerup)="concealPassword()" (pointercancel)="concealPassword()" (lostpointercapture)="concealPassword()" (pointerleave)="concealPassword()" (blur)="concealPassword()" (keydown.escape)="concealPassword()" (click)="activatePassword($event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              @if (showPassword()) {
+                <path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.5 5.3A11 11 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.8M6.2 6.2C3.5 8.5 2 12 2 12s4 7 10 7a10 10 0 0 0 4.4-1.1"/>
+              } @else {
+                <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+              }
+            </svg>
+          </button>
+        </div>
         <div *ngIf="error()" class="auth-error rv-login-error" role="alert">{{ error() }}</div>
-        <button type="submit" [disabled]="busy() || !username.trim() || !password">{{ busy() ? 'Đang xác thực...' : 'Đăng nhập' }}</button>
+        <button type="submit" class="rv-submit" [disabled]="busy() || !username.trim() || !password">{{ busy() ? 'Đang xác thực...' : 'Đăng nhập' }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       </form>
-    <div class="rv-forgot-link"><a href="/forgot-password">Quên mật khẩu?</a></div>
+      <div class="rv-forgot-link"><a href="/forgot-password">Quên mật khẩu?</a></div>
       <div class="rv-google-divider"><span>HOẶC</span></div>
       <app-google-signin mode="login" (loggedIn)="onGoogleLoggedIn()"></app-google-signin>
       <p class="rv-auth-tip">Tài khoản do quản trị viên quản lý. Liên hệ Admin nếu cần hỗ trợ đăng nhập.</p>

@@ -5,13 +5,15 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { GoogleSignInComponent } from '../../../shared/google-signin/google-signin.component';
+import { ThemeSwitcherComponent } from '../../../shared/theme/theme-switcher.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, GoogleSignInComponent],
+  imports: [CommonModule, FormsModule, GoogleSignInComponent, ThemeSwitcherComponent],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  styleUrl: './login.component.css',
+  host: { '(window:blur)': 'concealPassword()', '(document:visibilitychange)': 'concealPassword()' }
 })
 export class LoginComponent {
   private readonly auth = inject(AuthService);
@@ -20,12 +22,26 @@ export class LoginComponent {
 
   username = '';
   password = '';
-  rvPasswordVisible = false;
   readonly showPassword = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
 
+  revealPassword(event: PointerEvent): void {
+    if (!event.isPrimary || event.button !== 0 || this.busy()) return;
+    const button = event.currentTarget as HTMLButtonElement;
+    button.setPointerCapture(event.pointerId);
+    this.showPassword.set(true);
+  }
+
+  concealPassword(): void { this.showPassword.set(false); }
+
+  activatePassword(event: MouseEvent): void {
+    // Pointer activation is hold-to-reveal. Keyboard and assistive click toggle.
+    if (event.detail === 0 && !this.busy()) this.showPassword.update(value => !value);
+  }
+
   submit(): void {
+    this.concealPassword();
     if (!this.username.trim() || !this.password || this.busy()) return;
     this.busy.set(true);
     this.error.set('');
@@ -50,6 +66,7 @@ export class LoginComponent {
   }
 
   onGoogleLoggedIn(): void {
+    this.concealPassword();
     this.password = '';
     const target = this.route.snapshot.queryParamMap.get('returnUrl');
     const safeTarget = target && target.startsWith('/') && !target.startsWith('//')

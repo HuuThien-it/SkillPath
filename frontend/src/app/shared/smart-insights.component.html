@@ -1,0 +1,25 @@
+@if (validSession()) {
+  <section class="si-panel" aria-label="Gợi ý thông minh">
+    <header class="si-heading">
+      <div class="si-heading-icon"><sp-icon name="lightbulb" /></div>
+      <div class="si-heading-text"><h2>Gợi ý thông minh <span>Smart Insights</span></h2><p>Ưu tiên từ dữ liệu thực tế · theo quyền của bạn</p></div>
+      @if (items().length) { <span class="si-count">{{ items().length }} gợi ý</span> }
+    </header>
+    @if (visible().length) {
+      <div class="si-grid">
+        @for (item of visible(); track item.id) {
+          <a class="si-card" [class.si-action]="item.tone === 'action'" [class.si-attention]="item.tone === 'attention'" [routerLink]="item.path">
+            <span class="si-icon"><sp-icon [name]="item.icon" /></span>
+            <span class="si-copy"><span class="si-label">{{ item.tone === 'action' ? 'Cần xử lý' : item.tone === 'attention' ? 'Cần theo dõi' : 'Thông tin' }}</span><strong>{{ item.title }}</strong><small>{{ item.detail }}</small><span class="si-source">{{ item.source }}</span></span>
+            <sp-icon class="si-arrow" name="chevron-right" />
+          </a>
+        }
+      </div>
+    } @else if (!busy() && !failed()) {
+      <p class="si-empty">Chưa có gợi ý theo các quy tắc hiện tại.</p>
+    }
+    @if (busy()) { <p class="si-status" role="status">Đang tải thêm dữ liệu đào tạo và phân tích…</p> }
+    @if (failed()) { <p class="si-status" role="status">Một phần dữ liệu chưa tải được. <button type="button" class="si-more" (click)="load()">Thử lại</button></p> }
+    @if (items().length > 4) { <button class="si-more" type="button" (click)="expanded.set(!expanded())" [attr.aria-expanded]="expanded()">{{ expanded() ? 'Thu gọn' : 'Xem thêm ' + (items().length - 4) + ' gợi ý' }}</button> }
+  </section>
+}

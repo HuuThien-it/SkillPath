@@ -1,0 +1,7 @@
+# V3.5.3C — Royal Violet Dark Mode
+
+- Device-local, origin-specific preference `skillpath.theme.preference` (`light`, `dark`, `system`); default Light preserves the accepted design. No server persistence or user/session data is stored by the theme.
+- System follows `prefers-color-scheme`; storage changes synchronize other tabs on the same origin. Storage restrictions fall back to Light at startup and do not prevent an in-memory choice.
+- A small head bootstrap sets the root theme before app startup; the root ThemeService takes over and removes listeners on destruction. Native select provides keyboard and screen reader access in the account menu and authentication pages.
+- Shared tokens plus a scoped dark compatibility stylesheet cover the shell, dashboards, legacy cards/forms, tables, dialogs, status indicators, analytics, training, profile, calendar, Command Palette and Smart Insights. Light mode, hero art and chart data colors remain unchanged. Some older local/inline styles and third-party widgets may need visual follow-up; actual route-by-route QA is required. No change to budgets, API, data, Excel export or authorization.
+- Test: `node --test scripts/theme-preference.test.cjs`, `npm run build`, `npm audit --omit=dev`. Browser: four roles, all three modes, reload, navigation, cross-tab, system change, mobile, login/OTP, chart and dialog readability. Use same origin for storage checks; `localhost` and `127.0.0.1` are different origins.

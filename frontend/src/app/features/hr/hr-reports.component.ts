@@ -3,6 +3,7 @@ import { MetricComponent } from '../../shared/metric.component';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { DashboardHubComponent } from '../dashboard/dashboard-hub.component';
+import { SmartInsightsComponent } from '../../shared/smart-insights.component';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -26,7 +27,7 @@ interface TrainingNeed {
 
 @Component({
   selector: 'app-hr-reports',
-  imports: [DashboardDonutsComponent, FormsModule, RouterLink, MetricComponent, DashboardHubComponent],
+  imports: [DashboardDonutsComponent, SmartInsightsComponent, FormsModule, RouterLink, MetricComponent, DashboardHubComponent],
   templateUrl: './hr-reports.component.html',
   styleUrl: './hr.css'
 })

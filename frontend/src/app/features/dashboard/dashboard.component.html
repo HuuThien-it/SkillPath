@@ -47,7 +47,10 @@
       <div spMetric icon="award" label="Chứng chỉ và minh chứng" [value]="data.evidenceCount"></div>
       <div spMetric icon="route" label="Lộ trình phát triển" [value]="data.development.length"></div>
     </dl>
-    @if (!busy() && !error()) { <sp-dashboard-donuts [charts]="dashboardCharts()" /> }
+    @if (!busy() && !error()) {
+      <sp-smart-insights role="EMPLOYEE" [facts]="{evidence: data.evidenceRequested, gap: data.currentGap && data.currentGap.position.active ? data.currentGap.outstanding : undefined, roadmaps: data.development.length}" />
+      <sp-dashboard-donuts [charts]="dashboardCharts()" />
+    }
   }
   <sp-dashboard-hub role="EMPLOYEE" [compact]="true" />
   </div></div>
