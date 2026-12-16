@@ -57,6 +57,7 @@ const SHORTCUTS: Record<UserRole, Shortcut[]> = {
 })
 export class DashboardHubComponent implements OnInit {
   readonly role = input.required<UserRole>();
+  readonly compact = input(false);
   readonly shortcuts = computed(() => SHORTCUTS[this.role()]);
   readonly work = signal<WorkPage | null>(null);
   readonly team = signal<ScopedTeam | null>(null);

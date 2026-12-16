@@ -10,6 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { CoverageBarComponent } from '../../shared/coverage-bar.component';
 import { MetricComponent } from '../../shared/metric.component';
 import { SkillTaxonomyComponent } from '../skills/skill-taxonomy.component';
+import { downloadLegacyExcel } from '../../shared/legacy-report';
 import { MatrixApiService } from './matrix-api.service';
 import { MatrixGridComponent } from './matrix-grid.component';
 import { MatrixFilter, MatrixResult } from './matrix.models';
@@ -129,12 +130,7 @@ export class MatrixPageComponent {
     this.exportError.set('');
     try {
       const csv = await firstValueFrom(this.api.export(this.filter));
-      const url = URL.createObjectURL(csv);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = 'skillpath-matrix.csv';
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await downloadLegacyExcel(csv, 'matrix');
     } catch (error) {
       let message = this.message(error);
       if (error instanceof HttpErrorResponse && error.error instanceof Blob) {

@@ -111,7 +111,7 @@
       @if (selected.changes.length) {
         <ul class="admin-history">
           @for (change of selected.changes; track $index) {
-            <li>{{ change.changedAt | date:'dd/MM/yyyy HH:mm' }} · {{ change.actorName }} ·
+            <li>{{ change.changedAt | date:'dd.MM.yyyy HH:mm' }} · {{ change.actorName }} ·
               {{ change.previousName ? change.previousName + ' → ' : 'Tạo phòng ban ' }}{{ change.newName }}
               ({{ change.newActive ? 'Hoạt động' : 'Đã ngừng' }})
             </li>
@@ -122,7 +122,7 @@
       @if (selected.membershipChanges.length) {
         <ul class="admin-history">
           @for (change of selected.membershipChanges; track $index) {
-            <li>{{ change.changedAt | date:'dd/MM/yyyy HH:mm' }} · {{ change.actorName }} ·
+            <li>{{ change.changedAt | date:'dd.MM.yyyy HH:mm' }} · {{ change.actorName }} ·
               {{ change.accountName }} · {{ change.previousDepartment || 'Chưa xếp phòng' }} → {{ change.newDepartment }}
             </li>
           }

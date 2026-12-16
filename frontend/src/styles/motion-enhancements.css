@@ -1,0 +1,28 @@
+/* SkillPath motion layer — additive, scoped, no changes to layout or data. */
+@keyframes sp-bento-arrive { from { opacity: .65; translate: 0 7px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sp-route-fade { from { opacity: .8; } to { opacity: 1; } }
+@keyframes sp-bar-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sp-skeleton-sweep { from { background-position: 180% 0; } to { background-position: -180% 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .shell .content router-outlet + * { animation: sp-route-fade 180ms ease-out; }
+  .sp-dashboard-kpis > .sp-metric, sp-talent-analytics .kpis > .kpi {
+    animation: sp-bento-arrive 300ms var(--sp-ease-out) backwards;
+    transition: translate 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .sp-dashboard-kpis > :nth-child(2), sp-talent-analytics .kpis > :nth-child(2) { animation-delay: 35ms; }
+  .sp-dashboard-kpis > :nth-child(3), sp-talent-analytics .kpis > :nth-child(3) { animation-delay: 70ms; }
+  .sp-dashboard-kpis > :nth-child(4), sp-talent-analytics .kpis > :nth-child(4) { animation-delay: 105ms; }
+  .sp-dashboard-kpis > :nth-child(n+5) { animation-delay: 140ms; }
+  sp-dashboard-donuts .overview-chart { animation: sp-bento-arrive 340ms var(--sp-ease-out) backwards; }
+  sp-dashboard-donuts .overview-chart:nth-child(2) { animation-delay: 65ms; }
+  sp-talent-analytics .bar-row .fill { transform-origin: left; animation: sp-bar-reveal 650ms var(--sp-ease-out); transition: width 280ms var(--sp-ease-out); }
+  .sp-skeleton { background: linear-gradient(100deg,#e6dbf4 20%,#f7f2fc 45%,#e6dbf4 70%); background-size: 220% 100%; animation: sp-skeleton-sweep 1100ms linear 2; }
+  .shell .content :where(.sp-button, .hub-shortcut):active:not(:disabled) { scale: .98; }
+  .shell .content :where(.sp-button, .hub-shortcut) { transition: scale 120ms ease, background-color 160ms ease, border-color 160ms ease; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .shell .content .sp-dashboard-kpis .sp-metric:hover,
+  .shell .content sp-talent-analytics .kpis .kpi:hover {
+    translate: 0 -2px; border-color: var(--sp-primary); box-shadow: 0 6px 18px rgb(83 52 146 / 9%);
+  }
+}

@@ -1,35 +1,25 @@
-<section class="admin-panel" aria-labelledby="admin-overview-title">
-  <header class="sp-page-header">
+<section class="admin-panel sp-dashboard-overview" aria-labelledby="admin-overview-title">
+  <header class="sp-page-header sp-overview-heading">
     <h1 id="admin-overview-title">Tổng quan quản trị</h1>
     <button type="button" (click)="load()" [disabled]="loading()">Tải lại</button>
   </header>
-  <sp-dashboard-hub role="ADMIN" />
+  <div class="sp-overview-bento"><div class="sp-overview-layout">
   @if (loading()) {
     <div class="sp-bento-loading" role="status">Đang tải tổng quan… <span class="sp-skeleton" aria-hidden="true"></span></div>
   } @else if (failed()) {
     <p class="admin-error" role="alert">Không tải được tổng quan quản trị. Hãy thử lại.</p>
   } @else if (overview(); as data) {
-    <dl class="sp-metrics" aria-label="Chỉ số quản trị">
+    <dl class="sp-metrics sp-dashboard-kpis" aria-label="Chỉ số quản trị">
       <div spMetric icon="users" label="Tổng tài khoản" [value]="data.accounts.total"></div>
       <div spMetric icon="shield-check" label="Đang hoạt động" [value]="data.accounts.active"></div>
       <div spMetric icon="lock" label="Tài khoản bị khóa" [value]="data.accounts.locked"></div>
       <div spMetric icon="building-2" label="Phòng ban" [value]="data.departments" [detail]="data.activeDepartments + ' đang hoạt động'"></div>
       <div spMetric icon="contact" label="Nhân viên chưa phân phòng" [value]="data.unassignedEmployees"></div>
     </dl>
-    <section aria-labelledby="admin-role-count-title">
-      <h2 id="admin-role-count-title">Tài khoản theo vai trò</h2>
-      <dl class="admin-role-count">
-        @for (role of roles; track role.key) {
-          <div>
-            <dt>{{ role.label }}</dt>
-            <dd>{{ data.accounts[role.key] }}</dd>
-            <meter class="sp-motion-progress" [attr.aria-label]="role.label" min="0" [max]="data.accounts.total || 1"
-                   [value]="data.accounts[role.key]"></meter>
-          </div>
-        }
-      </dl>
-    </section>
+    <sp-dashboard-donuts [charts]="dashboardCharts()" />
   }
+  <sp-dashboard-hub role="ADMIN" [compact]="true" />
+  </div></div>
 </section>
 <section class="sp-card" aria-labelledby="admin-recent-title">
   <header class="sp-page-header">
@@ -44,7 +34,7 @@
         <thead><tr><th scope="col">Hoạt động</th><th scope="col">Người thực hiện</th><th scope="col">Đối tượng</th><th scope="col">Thời điểm</th></tr></thead>
         <tbody>@for (event of recent()?.items; track event.id) {
           <tr><td>{{ actions[event.action] }}</td><td>{{ event.actor }}</td><td>{{ event.target }}</td>
-            <td>{{ event.changedAt | date:'dd/MM/yyyy HH:mm' }}</td></tr>
+            <td>{{ event.changedAt | date:'dd.MM.yyyy HH:mm' }}</td></tr>
         }</tbody>
       </table>
     </div>

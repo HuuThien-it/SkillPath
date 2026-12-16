@@ -5,7 +5,8 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Skill } from '../../core/models/skill.model';
 import { AuthService } from '../../core/services/auth.service';
-import { hrParams, saveHrFile } from '../hr/hr-api';
+import { downloadLegacyExcel } from '../../shared/legacy-report';
+import { hrParams } from '../hr/hr-api';
 
 interface Match {
   employeeId: number;
@@ -90,8 +91,8 @@ export class PeopleSearchComponent {
     const params = hrParams({...this.applied});
     await this.run(async () => {
       const csv = await firstValueFrom(this.http.get(this.endpoint + '/export', { params, responseType: 'blob' }));
-      saveHrFile(csv, 'skillpath-people.csv');
-    }, 'Không thể xuất CSV. Hãy thử thu hẹp bộ lọc.');
+      await downloadLegacyExcel(csv, 'people');
+    }, 'Không thể xuất Excel. Hãy thử thu hẹp bộ lọc.');
   }
 
   async save(): Promise<void> {

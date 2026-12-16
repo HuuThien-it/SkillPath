@@ -95,7 +95,7 @@ interface MessagingHealth {
           <h2>{{ item.title }}</h2>
           <span class="sp-status" [class.sp-work-action]="item.state === 'ACTION'">{{ item.state === 'ACTION' ? 'Cần xử lý' : 'Theo dõi' }}</span>
           <p>{{ areaLabels[item.area] }} · {{ item.detail }}</p>
-          <small>{{ item.occurredAt | date:'dd/MM/yyyy' }}</small>
+          <small>{{ item.occurredAt | date:'dd.MM.yyyy' }}</small>
           @if (item.path !== '/work-center') { <a class="sp-button" [routerLink]="path(item)" [queryParams]="params(item)">Mở nghiệp vụ</a> }
         </article>
       } @empty { <p class="sp-card sp-empty">Không có công việc phù hợp.</p> }

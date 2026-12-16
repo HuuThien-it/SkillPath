@@ -9,7 +9,7 @@
       <div>
         <p class="staffing-kicker">{{ project.code }} · <span class="sp-status">{{ statuses[project.status] }}</span></p>
         <h1>{{ project.name }}</h1>
-        <p>{{ project.startsOn | date:'dd/MM/yyyy' }} – {{ project.endsOn | date:'dd/MM/yyyy' }}
+        <p>{{ project.startsOn | date:'dd.MM.yyyy' }} – {{ project.endsOn | date:'dd.MM.yyyy' }}
           @if (project.department) { · {{ project.department }} }</p>
       </div>
       @if (editable(project.status)) {
@@ -79,7 +79,7 @@
                   <h3>{{ item.role.name }}</h3>
                   <span class="sp-status">{{ item.role.recruiting ? 'Mở tuyển chọn' : 'Đóng tuyển chọn' }}</span>
                 </div>
-                <p>{{ item.role.startsOn | date:'dd/MM/yyyy' }} – {{ item.role.endsOn | date:'dd/MM/yyyy' }}</p>
+                <p>{{ item.role.startsOn | date:'dd.MM.yyyy' }} – {{ item.role.endsOn | date:'dd.MM.yyyy' }}</p>
                 <p class="staffing-description">{{ item.role.description }}</p>
                 <div class="staffing-progress">
                   <strong>{{ item.role.filled }}/{{ item.role.seats }} suất đã phân công</strong>
@@ -141,13 +141,13 @@
                     @let after = state(event, 'afterState');
                     @let before = state(event, 'beforeState');
                     <tr>
-                      <td>{{ event.recordedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                      <td>{{ event.recordedAt | date:'dd.MM.yyyy HH:mm' }}</td>
                       <td>{{ labels[event.action] }}<br><small>Tài khoản #{{ event.actorId }}</small></td>
                       <td>{{ after?.employeeName }} · {{ after?.roleName }}<br><small>#{{ event.assignmentId }}</small></td>
                       <td>
                         @if (event.action === 'UPDATED') { {{ before?.allocation }}% → }
                         {{ after?.allocation }}%
-                        <br>{{ after?.startsOn | date:'dd/MM/yyyy' }} – {{ after?.endsOn | date:'dd/MM/yyyy' }}
+                        <br>{{ after?.startsOn | date:'dd.MM.yyyy' }} – {{ after?.endsOn | date:'dd.MM.yyyy' }}
                         @if (event.reason) { <p>{{ event.reason }}</p> }
                         @if (matchingSnapshot(event); as snapshot) {
                           <details class="sp-disclosure">

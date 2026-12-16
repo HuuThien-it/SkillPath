@@ -1,3 +1,4 @@
+import { DashboardDonutsComponent, DashboardChart } from '../../shared/dashboard-donuts.component';
 import { MetricComponent } from '../../shared/metric.component';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
@@ -5,7 +6,8 @@ import { DashboardHubComponent } from '../dashboard/dashboard-hub.component';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { Department, HrApi, Position, hrParams, saveHrFile } from './hr-api';
+import { downloadLegacyExcel } from '../../shared/legacy-report';
+import { Department, HrApi, Position, hrParams } from './hr-api';
 
 interface DepartmentReport {
   departmentId: number | null; name: string | null; employees: number; confirmedSkills: number;
@@ -24,7 +26,7 @@ interface TrainingNeed {
 
 @Component({
   selector: 'app-hr-reports',
-  imports: [FormsModule, RouterLink, MetricComponent, DashboardHubComponent],
+  imports: [DashboardDonutsComponent, FormsModule, RouterLink, MetricComponent, DashboardHubComponent],
   templateUrl: './hr-reports.component.html',
   styleUrl: './hr.css'
 })
@@ -47,6 +49,15 @@ export class HrReportsComponent implements OnInit {
     pendingHr: total.pendingHr + row.pendingHr,
     evidenceRequested: total.evidenceRequested + (row.evidenceRequested ?? 0)
   }), {employees: 0, confirmed: 0, pendingManager: 0, pendingHr: 0, evidenceRequested: 0}));
+  readonly dashboardCharts = computed((): DashboardChart[] => {
+    const rows=this.report()?.departments ?? [], totals=this.totals();
+    if (!totals) return [];
+    const roadmaps=rows.reduce((n,r)=>n+r.roadmaps,0), completed=rows.reduce((n,r)=>n+r.completedRoadmaps,0);
+    return [
+      {title:'Đề xuất đang trong quy trình xét duyệt',unit:'đề xuất',segments:[{label:'Chờ Manager',count:totals.pendingManager,color:'#7951e8'},{label:'Chờ HR',count:totals.pendingHr,color:'#1688a8'},{label:'Cần bổ sung minh chứng',count:totals.evidenceRequested,color:'#d97706'}]},
+      {title:'Tiến độ hoàn thành lộ trình',unit:'lộ trình',segments:[{label:'Hoàn thành',count:completed,color:'#24855e'},{label:'Chưa hoàn thành',count:Math.max(0,roadmaps-completed),color:'#7951e8'}]}
+    ];
+  });
   readonly skillHighlights = computed(() => (this.report()?.departments ?? [])
     .filter(row => row.confirmedSkills > 0)
     .sort((a, b) => b.confirmedSkills - a.confirmedSkills)
@@ -114,8 +125,8 @@ export class HrReportsComponent implements OnInit {
     try {
       const blob = await firstValueFrom(this.http.get('/api/hr/reports.csv',
         {params: this.appliedParams, responseType: 'blob'}));
-      saveHrFile(blob, 'skillpath-hr.csv');
-    } catch { this.exportError.set('Không thể xuất CSV. Hãy thử lại.'); }
+      await downloadLegacyExcel(blob, 'hr');
+    } catch { this.exportError.set('Không thể xuất Excel. Hãy thử lại.'); }
     finally { this.exporting.set(false); }
   }
 }

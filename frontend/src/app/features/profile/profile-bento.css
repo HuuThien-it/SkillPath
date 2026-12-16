@@ -1,0 +1,151 @@
+/* Employee self-profile only. Existing Admin / HR / Manager profile and account form behavior remain intact. */
+.rv-profile-page--employee { container-type:inline-size; }
+.rv-profile-page--employee .rv-profile-intro { margin-bottom:12px; align-items:center; }
+.rv-profile-page--employee .rv-profile-intro h1 { font-size:clamp(1.4rem,2.4vw,1.85rem); margin:0 0 3px; }
+.self-work-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 0 12px; padding:12px; border:1px solid var(--sp-border,#e6e0f2); border-radius:12px; background:var(--sp-surface,#fff); box-shadow:var(--sp-shadow-soft); }
+.self-work-facts > div { display:flex; align-items:flex-start; gap:8px; padding:4px 10px; border-inline-start:1px solid #dcd3ee; min-width:0; }
+.self-work-facts > div > div { min-width:0; }
+.self-work-facts sp-icon,.self-card-heading h2 sp-icon { color:var(--sp-primary-hover,#5939e7); margin-top:2px; }
+.self-work-facts dt,.self-project-facts dt,.self-kpis dt { color:var(--sp-muted,#706784); font-size:.75rem; line-height:1.3; }
+.self-work-facts dd,.self-project-facts dd { margin:4px 0 0; font-size:.83rem; font-weight:650; overflow-wrap:anywhere; }
+.rv-profile-page--employee .sp-settings-nav { margin-block:10px; }
+.self-overview { margin-block:12px 18px; scroll-margin-top:80px; }
+.self-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 12px; }
+.self-kpis > div { display:flex; align-items:center; gap:10px; min-width:0; background:var(--sp-surface,#fff); border:1px solid var(--sp-border,#e6e0f2); border-radius:12px; padding:12px; box-shadow:var(--sp-shadow-soft); }
+.self-kpis dd { margin:3px 0 0; color:var(--sp-text,#282043); font-size:1.45rem; font-weight:750; line-height:1.05; font-variant-numeric:tabular-nums; }
+.self-kpi-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:10px; background:#eee7ff; color:#6841d4; }
+.self-kpi-icon.self-blue { background:#e7f1fe; color:#2866ad; }
+.self-kpi-icon.self-green { background:#e5f4eb; color:#23754c; }
+.self-bento { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:12px; align-items:start; }
+.self-card { min-width:0; padding:14px; border:1px solid var(--sp-border,#e6e0f2); border-radius:13px; background:var(--sp-surface,#fff); box-shadow:var(--sp-shadow-soft); overflow-wrap:anywhere; }
+.self-card-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin-bottom:12px; }
+.self-card-heading h2 { display:flex; align-items:center; gap:7px; margin:0; font-size:1rem; line-height:1.4; }
+.self-card-heading > span { font-size:.73rem; color:var(--sp-primary-hover,#5939e7); background:#f3edff; padding:4px 8px; border-radius:8px; }
+.self-skill-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); list-style:none; padding:0; margin:0; gap:8px; }
+.self-skill-grid li { min-width:0; border:1px solid #eee8f8; background:#fbf9ff; padding:8px 10px; border-radius:9px; }
+.self-skill-name { display:flex; align-items:baseline; justify-content:space-between; gap:6px; font-size:.8rem; }
+.self-skill-name strong { font-weight:650; min-width:0; }
+.self-skill-name span { color:var(--sp-primary-hover,#5939e7); font-weight:700; flex:none; font-variant-numeric:tabular-nums; }
+.self-skill-grid meter { display:block; width:100%; height:9px; margin-top:6px; appearance:none; }
+.self-skill-grid meter::-webkit-meter-bar { background:#e8e1f4; border:0; border-radius:8px; }
+.self-skill-grid meter::-webkit-meter-optimum-value { background:linear-gradient(90deg,#6d4aff,#9a7bf5); border-radius:8px; }
+.self-skill-grid meter::-moz-meter-bar { background:#6d4aff; border-radius:8px; }
+.self-evidence-list,.self-experience-list { display:grid; gap:7px; list-style:none; margin:0; padding:0; }
+.self-evidence-list li,.self-experience-list li { display:flex; align-items:flex-start; gap:9px; min-width:0; padding:9px 10px; border:1px solid #eee8f8; border-radius:8px; background:#fcfaff; font-size:.83rem; }
+.self-evidence-list sp-icon { color:#7651d8; }
+.self-experience-list strong { flex:0 1 32%; min-width:0; }
+.self-experience-list span { flex:1; min-width:0; white-space:pre-line; }
+.self-note,.self-empty { margin:0 0 9px; font-size:.8rem; color:var(--sp-muted,#706784); line-height:1.5; }
+.self-more { margin-top:9px; }
+.self-more summary { padding:7px 0; color:var(--sp-primary-hover,#5939e7); font-size:.82rem; font-weight:650; cursor:pointer; }
+.self-more[open] summary { margin-bottom:5px; }
+.self-link { display:inline-flex; align-items:center; gap:4px; color:var(--sp-link,#5939e7); font-size:.81rem; font-weight:650; text-decoration:none; margin-top:9px; }
+.self-link:hover { text-decoration:underline; }
+.self-link sp-icon { scale:.78; }
+.self-card-heading .self-link { margin:0; }
+.self-training-banner { display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; background:linear-gradient(120deg,#f4eeff,#ece4ff); }
+.self-training-banner > sp-icon { color:#6d4aff; padding:8px; border:1px solid #ded3f6; border-radius:10px; background:#fff; }
+.self-training-banner strong { font-size:.9rem; }
+.self-training-banner p { font-size:.8rem; line-height:1.5; margin:4px 0 0; color:#66577e; }
+.self-projects { grid-column:1/-1; }
+.self-project { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,2fr); gap:10px; padding:12px; border:1px solid #ebe4f5; border-radius:10px; background:#fcfaff; }
+.self-project + .self-project { margin-top:8px; }
+.self-project-title { display:flex; align-items:flex-start; gap:10px; min-width:0; }
+.self-project-title > div { min-width:0; }
+.self-project h3 { font-size:.9rem; margin:0 0 4px; }
+.self-project p { font-size:.8rem; margin:0; color:var(--sp-muted,#706784); white-space:pre-line; }
+.self-project-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; min-width:0; }
+.self-project-facts > div { padding-inline-start:9px; border-inline-start:1px solid #e5ddf1; min-width:0; }
+.self-project-skills { grid-column:span 2; }
+.self-project-skills dd { display:flex; flex-wrap:wrap; gap:4px; }
+.self-project-skills dd span,.self-source { display:inline-block; padding:3px 7px; background:#f0eaff; color:#6240b1; border-radius:6px; font-size:.73rem; font-weight:650; }
+.self-source { margin-top:5px; }
+.self-project-state { display:inline-block; color:#215c95; background:#e7f1fe; border-radius:6px; padding:3px 7px; font-size:.73rem; }
+.self-project-state.self-state-completed { background:#e5f4eb; color:#17603d; }
+.self-project-state.self-state-cancelled { background:#f7e8eb; color:#952e43; }
+.self-project .self-project-outcome { grid-column:1/-1; }
+.rv-profile-page--employee .rv-profile-grid { margin-top:14px; gap:12px; }
+.rv-profile-page--employee .rv-profile-card { padding:16px; border-radius:14px; }
+.rv-profile-page--employee .rv-info-grid { row-gap:12px; }
+.rv-profile-page--employee .rv-card-head p { margin-bottom:12px; }
+.rv-profile-page--employee .rv-read-field { padding-bottom:8px; }
+.rv-profile-page--employee #profile-information { scroll-margin-top:80px; }
+@container (max-width:850px) {
+  .self-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .self-bento { grid-template-columns:minmax(0,1fr); }
+  .self-project { grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width:500px) {
+  .self-work-facts { grid-template-columns:1fr; }
+  .self-work-facts > div { border-inline-start:0; padding:3px 0; }
+  .self-kpis > div { gap:7px; padding:9px; }
+  .self-kpi-icon { width:30px; height:30px; }
+  .self-kpis dt { font-size:.69rem; }
+  .self-card { padding:11px; }
+  .self-skill-grid { grid-template-columns:1fr; }
+  .self-project-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .self-project-skills { grid-column:1/-1; }
+  .self-experience-list li { flex-direction:column; gap:3px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .self-card,.self-kpis > div { animation:sp-appear 280ms var(--sp-ease-out,ease-out) both; }
+  .self-card:nth-child(2),.self-kpis > div:nth-child(2) { animation-delay:40ms; }
+  .self-card:nth-child(3),.self-kpis > div:nth-child(3) { animation-delay:80ms; }
+  .self-card:nth-child(4),.self-kpis > div:nth-child(4) { animation-delay:120ms; }
+}
+/* Original profile hero from checkpoint 4f5123b: no Bento content inside the banner. */
+.rv-profile-page--employee .rv-profile-hero.sp-profile-original-hero {
+  display:flex; align-items:center; gap:22px; border:0; border-radius:20px; padding:31px;
+  background:linear-gradient(125deg,#211B3A,#40305E); color:#fff; margin:0 0 24px;
+  box-shadow:0 12px 28px rgba(42,25,81,.09); flex-wrap:nowrap;
+}
+.rv-profile-page--employee .sp-profile-original-hero .rv-hero-details { flex:1; min-width:0; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-hero-details h2 { margin:0 0 8px; font-size:25px; color:#fff; letter-spacing:-.6px; overflow-wrap:anywhere; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-hero-details p { color:#CFC5E6; margin:0 0 17px; font-size:13px; overflow-wrap:anywhere; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-status { display:inline; background:#255A56; color:#BBFBE7; padding:6px 12px; font-size:11px; font-weight:800; border-radius:40px; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-status::before { content:none; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-status-inactive { background:#6A354B; color:#FFF0F3; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-hero-actions { margin-left:auto; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-btn-hero { background:#fff; color:#4E35BC; border:1px solid transparent; border-radius:11px; min-height:45px; padding:11px 19px; font-weight:750; font-size:13px; white-space:nowrap; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-btn-hero:hover { background:#F0EAFF; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-edit-badge { color:#DFCFFF; font-weight:700; font-size:13px; }
+@media(max-width:620px) {
+  .rv-profile-page--employee .rv-profile-hero.sp-profile-original-hero { padding:20px; gap:14px; align-items:start; flex-wrap:wrap; }
+  .rv-profile-page--employee .sp-profile-original-hero .rv-hero-details h2 { font-size:19px; }
+  .rv-profile-page--employee .sp-profile-original-hero .rv-hero-actions { margin-left:0; width:100%; }
+  .rv-profile-page--employee .sp-profile-original-hero .rv-hero-actions .rv-btn { width:100%; white-space:normal; }
+}
+/* A narrow content pane also wraps safely without changing the desktop design. */
+@container (max-width:500px) {
+  .rv-profile-page--employee .rv-profile-hero.sp-profile-original-hero { padding:20px; gap:14px; align-items:start; flex-wrap:wrap; }
+  .rv-profile-page--employee .sp-profile-original-hero .rv-hero-details h2 { font-size:19px; }
+  .rv-profile-page--employee .sp-profile-original-hero .rv-hero-actions { margin-left:0; width:100%; }
+  .rv-profile-page--employee .sp-profile-original-hero .rv-hero-actions .rv-btn { width:100%; white-space:normal; }
+}
+/* Dashboard roadmap illustration from checkpoint 4f5123b, reused in self-profile. */
+.rv-profile-page--employee .rv-profile-hero.sp-profile-original-hero {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) minmax(155px,33%);
+  grid-template-areas:"avatar details art" "avatar actions art";
+  align-items:center;
+  gap:12px 22px;
+  background:radial-gradient(ellipse at 94% 8%, #7045b3, transparent 52%), linear-gradient(115deg, #291642, #452677);
+  overflow:hidden;
+}
+.rv-profile-page--employee .sp-profile-original-hero > sp-avatar { grid-area:avatar; align-self:start; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-hero-details { grid-area:details; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-hero-actions { grid-area:actions; margin:0; width:auto; min-width:0; }
+.rv-profile-page--employee .sp-profile-original-hero .rv-hero-actions .rv-btn { width:auto; max-width:100%; white-space:normal; }
+.rv-profile-page--employee .sp-profile-roadmap-art { grid-area:art; display:grid; place-items:center; min-width:0; margin:0; }
+.rv-profile-page--employee .sp-profile-roadmap-art img { display:block; width:min(100%,22rem); height:auto; max-height:145px; object-fit:contain; }
+@container (max-width:700px) {
+  .rv-profile-page--employee .rv-profile-hero.sp-profile-original-hero {
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"avatar details" "actions actions";
+  }
+  .rv-profile-page--employee .sp-profile-roadmap-art { display:none; }
+}
+@container (max-width:360px) {
+  .rv-profile-page--employee .rv-profile-hero.sp-profile-original-hero { gap:10px; padding:16px; }
+  .rv-profile-page--employee .sp-profile-original-hero .rv-hero-actions .rv-btn { width:100%; }
+}

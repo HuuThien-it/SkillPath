@@ -1,6 +1,9 @@
+import { DashboardDonutsComponent, DashboardChart } from '../../shared/dashboard-donuts.component';
 import { MetricComponent } from '../../shared/metric.component';
+import { CompetencyVisualsComponent } from '../../shared/competency-visuals.component';
+import { uniqueTargets } from '../../shared/competency-visuals';
 import { HttpClient } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AvatarComponent } from '../../shared/avatar.component';
@@ -35,7 +38,7 @@ interface Overview {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, ManagerReportComponent, HrReportsComponent, MetricComponent, AvatarComponent, IconComponent, DashboardHubComponent],
+  imports: [DashboardDonutsComponent, CompetencyVisualsComponent, RouterLink, ManagerReportComponent, HrReportsComponent, MetricComponent, AvatarComponent, IconComponent, DashboardHubComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['../employee/employee.css', './dashboard-enterprise.css']
 })
@@ -53,6 +56,17 @@ export class DashboardComponent {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly levels = [1, 2, 3, 4, 5];
+  readonly visualTargets = computed(() => { const data=this.overview();return data ? uniqueTargets(data.currentGap,data.development.map(d=>d.gap)) : []; });
+  readonly dashboardCharts = computed((): DashboardChart[] => {
+    const data=this.overview();
+    if (!data) return [];
+    const palette=['#c4b5fd','#9e83e7','#7951e8','#1688a8','#24855e'];
+    const gap=data.currentGap;
+    return [
+      {title:'Phân bố cấp độ kỹ năng chính thức',unit:'kỹ năng',segments:this.levels.map((level,i)=>({label:'Cấp '+level,count:data.skills.filter(s=>s.level===level).length,color:palette[i]}))},
+      {title:'Đáp ứng vị trí hiện tại',unit:'yêu cầu',segments:[{label:'Đạt yêu cầu',count:gap?.achieved ?? 0,color:'#7951e8'},{label:'Chưa đạt',count:gap ? Math.max(0,gap.skills.length-gap.achieved) : 0,color:'#d97706'}]}
+    ];
+  });
 
   constructor() { if (this.role === 'EMPLOYEE') this.refresh(); }
 

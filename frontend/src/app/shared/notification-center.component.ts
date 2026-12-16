@@ -36,7 +36,7 @@ import { NOTIFICATION_TYPES, NotificationItem, NotificationPage, NotificationsSe
           <span class="sp-notification-symbol" aria-hidden="true"><sp-icon [name]="iconFor(item.kind)" /></span>
           <div>
             <h2>{{ item.title }}</h2>
-            <div class="sp-person"><time [attr.datetime]="item.createdAt">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</time>
+            <div class="sp-person"><time [attr.datetime]="item.createdAt">{{ item.createdAt | date:'dd.MM.yyyy HH:mm' }}</time>
               @if (!item.readAt) { <span class="sp-status">Chưa đọc</span> }
             </div>
             <p>{{ item.body }}</p>

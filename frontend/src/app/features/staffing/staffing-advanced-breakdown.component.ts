@@ -20,7 +20,7 @@ import { DetailedMatch, Eligibility } from './staffing.models';
       }
       <p><strong>{{ eligibility[detail().eligibility] }}</strong></p>
       @if (detail().availability; as capacity) {
-        <p>{{ capacity.from | date:'dd/MM/yyyy' }} – {{ capacity.to | date:'dd/MM/yyyy' }} · Yêu cầu {{ capacity.requestedAllocation }}%
+        <p>{{ capacity.from | date:'dd.MM.yyyy' }} – {{ capacity.to | date:'dd.MM.yyyy' }} · Yêu cầu {{ capacity.requestedAllocation }}%
           · Đỉnh phân bổ hiện tại {{ capacity.peakAllocation }}% · Còn {{ capacity.remainingCapacity }}%</p>
         <sp-coverage-bar [total]="100" [met]="capacity.peakAllocation" />
       }

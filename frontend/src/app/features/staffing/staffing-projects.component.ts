@@ -45,7 +45,7 @@ import { StaffingPager } from './staffing-widgets';
               <span class="sp-status">{{ statuses[project.status] }}</span></div>
             <h2><a [routerLink]="['/staffing/projects', project.id]">{{ project.name }}</a></h2>
             <p class="staffing-muted">{{ project.department ?? 'Chưa có phòng ban phụ trách' }}</p>
-            <p>{{ project.startsOn | date:'dd/MM/yyyy' }} – {{ project.endsOn | date:'dd/MM/yyyy' }}</p>
+            <p>{{ project.startsOn | date:'dd.MM.yyyy' }} – {{ project.endsOn | date:'dd.MM.yyyy' }}</p>
             <div class="staffing-progress">
               <strong>{{ project.filled }}/{{ project.seats }} suất đã phân công</strong>
               <sp-coverage-bar [met]="project.filled" [total]="project.seats" />

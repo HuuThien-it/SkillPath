@@ -187,3 +187,35 @@
   .hub.hub--management-classic.hub--manager .hub-team > ul { grid-template-columns: minmax(0, 1fr); }
 }
 /* END SKILLPATH MANAGER TEAM COMPACT V3 */
+
+/* BEGIN SKILLPATH V351 BENTO HUB */
+:host:has(.hub--bento) { margin:0; }
+.hub.hub--bento, .hub.hub--bento.hub--management-classic {
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"work" "access";
+  align-items:start;gap:10px;margin:0;
+}
+.hub.hub--bento.hub--management-classic.hub--manager {grid-template-columns:minmax(0,1fr);grid-template-areas:"team" "work" "access";margin:0;}
+.hub.hub--bento .hub-panel,.hub.hub--bento.hub--management-classic .hub-panel {padding:12px 14px;border-radius:13px;min-height:0;box-shadow:none;}
+.hub.hub--bento.hub--management-classic .hub-work {background:linear-gradient(135deg,#f0eaff,#faf8ff);}
+.hub.hub--bento .hub-heading,.hub.hub--bento.hub--management-classic .hub-heading {margin:0 0 8px;gap:6px;}
+.hub.hub--bento .hub-heading h2,.hub.hub--bento.hub--management-classic .hub-heading h2 {font-size:.95rem;line-height:1.35;}
+.hub.hub--bento .hub-work .hub-icon {display:inline-grid;width:25px;height:25px;}
+.hub.hub--bento .hub-classic-counts {font-size:.78rem;margin:0 0 5px;}
+.hub.hub--bento .hub-work .sp-dashboard-list {margin-block:0 5px;}
+.hub.hub--bento .hub-work .sp-dashboard-list li {padding:3px 0;margin:0;font-size:.8rem;}
+.hub.hub--bento .hub-work .hub-link {min-height:32px;padding:6px 10px;font-size:.76rem;}
+.hub.hub--bento .hub-shortcuts,.hub.hub--bento.hub--management-classic .hub-shortcuts {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
+.hub.hub--bento .hub-shortcut,.hub.hub--bento.hub--management-classic .hub-shortcut {min-height:36px;padding:6px;gap:5px;border-color:var(--sp-border,#e3dfeb);border-radius:8px;background:#faf8fe;font-size:.74rem;line-height:1.25;}
+.hub.hub--bento .hub-shortcut-icon {width:20px;height:20px;flex:none;}
+.hub.hub--bento .hub-shortcut-arrow {display:none;}
+.hub.hub--bento.hub--manager .hub-team {padding:12px 14px;}
+.hub.hub--bento.hub--manager .hub-team > ul {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 4px;}
+.hub.hub--bento.hub--manager .hub-team > ul > li > a.sp-person {min-height:34px;padding:4px 6px;gap:5px;font-size:.76rem;}
+.hub.hub--bento .hub-link {min-block-size:32px;}
+@container (min-width:620px) {
+  .hub.hub--bento,.hub.hub--bento.hub--management-classic {grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-areas:"work access";}
+  .hub.hub--bento.hub--management-classic.hub--manager {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"team work" "access access";}
+  .hub.hub--bento .hub-shortcuts,.hub.hub--bento.hub--management-classic .hub-shortcuts {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@container (max-width:285px) { .hub.hub--bento .hub-shortcuts,.hub.hub--bento.hub--management-classic .hub-shortcuts,.hub.hub--bento.hub--manager .hub-team > ul {grid-template-columns:minmax(0,1fr);} }
+/* END SKILLPATH V351 BENTO HUB */

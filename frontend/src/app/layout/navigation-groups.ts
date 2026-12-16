@@ -69,6 +69,7 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
     {path: '/job-recommendations', label: 'Gợi ý vị trí công việc', icon: 'lightbulb', roles: employee}
   ]},
   {id: 'reports', label: 'Báo cáo và phân tích', links: [
+    {path: '/talent-analytics', label: 'Phân tích nhân tài', icon: 'chart-no-axes-combined', roles: ['ADMIN', 'HR', 'MANAGER']},
     {path: '/manager/reports', label: 'Báo cáo năng lực nhân viên', icon: 'chart-no-axes-combined', roles: manager},
     {path: '/admin/audit', label: 'Nhật ký hoạt động', icon: 'clipboard-list', roles: admin}
   ]},

@@ -1,9 +1,10 @@
+import { DashboardDonutsComponent, DashboardChart } from '../../shared/dashboard-donuts.component';
 import { DashboardHubComponent } from '../dashboard/dashboard-hub.component';
 import { MetricComponent } from '../../shared/metric.component';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { DepartmentCompetenciesComponent, DepartmentCompetency } from './department-competencies.component';
@@ -19,7 +20,7 @@ interface Overview {
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [DepartmentCompetenciesComponent, MetricComponent, DatePipe, RouterLink, DashboardHubComponent],
+  imports: [DashboardDonutsComponent, DepartmentCompetenciesComponent, MetricComponent, DatePipe, RouterLink, DashboardHubComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['../users/user-management.component.css', './admin-reporting.css']
 })
@@ -33,6 +34,14 @@ export class AdminDashboardComponent implements OnInit {
   readonly recentLoading = signal(false);
   readonly recentFailed = signal(false);
   readonly actions = auditActions;
+  readonly dashboardCharts = computed((): DashboardChart[] => {
+    const a = this.overview()?.accounts;
+    if (!a) return [];
+    return [
+      {title:'Trạng thái tài khoản',unit:'tài khoản',segments:[{label:'Hoạt động',count:a.active,color:'#24855e'},{label:'Đã khóa',count:a.locked,color:'#d97706'}]},
+      {title:'Phân bố tài khoản theo vai trò',unit:'tài khoản',segments:[{label:'Admin',count:a.admin,color:'#5136a5'},{label:'HR',count:a.hr,color:'#7951e8'},{label:'Manager',count:a.manager,color:'#1688a8'},{label:'Employee',count:a.employee,color:'#24855e'}]}
+    ];
+  });
   readonly roles = [
     { label: 'ADMIN', key: 'admin' }, { label: 'HR', key: 'hr' },
     { label: 'MANAGER', key: 'manager' }, { label: 'EMPLOYEE', key: 'employee' }

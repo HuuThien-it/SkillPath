@@ -1,11 +1,13 @@
+import { DashboardDonutsComponent, DashboardChart } from '../../shared/dashboard-donuts.component';
 import { MetricComponent } from '../../shared/metric.component';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { DashboardHubComponent } from '../dashboard/dashboard-hub.component';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom, forkJoin, of } from 'rxjs';
-import { Position, hrParams, saveHrFile } from '../hr/hr-api';
+import { downloadLegacyExcel } from '../../shared/legacy-report';
+import { Position, hrParams } from '../hr/hr-api';
 
 interface Metrics {
   confirmed: number;
@@ -36,7 +38,7 @@ interface Need {
 
 @Component({
   selector: 'app-manager-report',
-  imports: [DashboardHubComponent, FormsModule, RouterLink, MetricComponent],
+  imports: [DashboardDonutsComponent, DashboardHubComponent, FormsModule, RouterLink, MetricComponent],
   templateUrl: './manager-report.component.html',
   styleUrl: '../hr/hr.css'
 })
@@ -46,6 +48,14 @@ export class ManagerReportComponent implements OnInit {
   readonly view = input<'dashboard' | 'report' | 'development'>(this.route.snapshot.data['mode'] ?? 'dashboard');
   readonly report = signal<Report | null>(null);
   readonly needs = signal<Need[]>([]);
+  readonly dashboardCharts = computed((): DashboardChart[] => {
+    const s=this.report()?.summary;
+    if (!s) return [];
+    return [
+      {title:'Đề xuất đội ngũ đang xét duyệt',unit:'đề xuất',segments:[{label:'Chờ Manager',count:s.pendingManager,color:'#7951e8'},{label:'Chờ HR',count:s.pendingHr,color:'#1688a8'},{label:'Cần bổ sung minh chứng',count:s.evidenceRequested ?? 0,color:'#d97706'}]},
+      {title:'Lộ trình phát triển đội ngũ',unit:'lộ trình',segments:[{label:'Hoàn thành',count:s.completed,color:'#24855e'},{label:'Chưa hoàn thành',count:Math.max(0,s.roadmaps-s.completed),color:'#7951e8'}]}
+    ];
+  });
   readonly positions = signal<Position[]>([]);
   readonly loading = signal(false);
   readonly exporting = signal(false);
@@ -98,11 +108,11 @@ export class ManagerReportComponent implements OnInit {
       const csv = await firstValueFrom(this.http.get('/api/manager/reports.csv', {
         params: this.applied, responseType: 'blob'
       }));
-      saveHrFile(csv, 'skillpath-manager.csv');
-      this.exportMessage.set('Đã xuất báo cáo CSV.');
+      await downloadLegacyExcel(csv, 'manager');
+      this.exportMessage.set('Đã xuất báo cáo Excel.');
     } catch {
       this.exportFailed.set(true);
-      this.exportMessage.set('Không thể xuất báo cáo CSV.');
+      this.exportMessage.set('Không thể xuất báo cáo Excel.');
     } finally { this.exporting.set(false); }
   }
 }

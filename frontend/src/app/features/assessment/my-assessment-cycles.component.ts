@@ -24,7 +24,7 @@ interface Cycle {
       @for (cycle of cycles(); track cycle.id) {
         <article class="sp-card cycle">
           <h2>{{ cycle.name }}</h2>
-          <p>{{ cycle.startsOn | date:'dd/MM/yyyy' }} – {{ cycle.endsOn | date:'dd/MM/yyyy' }}</p>
+          <p>{{ cycle.startsOn | date:'dd.MM.yyyy' }} – {{ cycle.endsOn | date:'dd.MM.yyyy' }}</p>
           <span class="sp-status">{{ cycle.completed ? 'Đã có đánh giá' : 'Chưa có đánh giá' }}</span>
         </article>
       } @empty { <p class="sp-card sp-empty">Không tìm thấy chu kỳ đánh giá phù hợp.</p> }

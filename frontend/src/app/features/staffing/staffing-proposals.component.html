@@ -44,7 +44,7 @@
             · {{ item.roleName }}
           </p>
           <dl class="staffing-meta">
-            <div><dt>Ngày đề xuất</dt><dd>{{ item.proposedAt | date:'dd/MM/yyyy' }}</dd></div>
+            <div><dt>Ngày đề xuất</dt><dd>{{ item.proposedAt | date:'dd.MM.yyyy' }}</dd></div>
             <div><dt>Mức độ phù hợp</dt><dd>{{ row.score === null ? 'Chưa có yêu cầu' : row.score + '%' }}</dd></div>
             <div><dt>Mức phân bổ cao nhất trong thời gian vai trò</dt><dd>{{ row.peakAllocation }}%</dd></div>
           </dl>
@@ -78,7 +78,7 @@
         @if (history(); as events) {
           <ol>
             @for (event of events; track event.id) {
-              <li>{{ event.recordedAt | date:'dd/MM/yyyy HH:mm' }} · {{ statuses[event.status] }} @if (event.actorId === null) { · Hệ thống } @if (event.reason; as reason) { · {{ event.status === 'CLOSED' ? (closureReasons[reason] || reason) : reason }} }</li>
+              <li>{{ event.recordedAt | date:'dd.MM.yyyy HH:mm' }} · {{ statuses[event.status] }} @if (event.actorId === null) { · Hệ thống } @if (event.reason; as reason) { · {{ event.status === 'CLOSED' ? (closureReasons[reason] || reason) : reason }} }</li>
             } @empty { <li>Chưa có quyết định được ghi trong lịch sử.</li> }
           </ol>
         } @else if (!mutationError()) { <p role="status">Đang tải lịch sử…</p> }

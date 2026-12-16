@@ -19,7 +19,7 @@ interface RecognitionPage {items:Recognition[];total:number;page:number;size:num
        <article class="recognition-row">
          @if (!enrollmentId()) { <a [routerLink]="['/training']" [queryParams]="{enrollmentId:row.enrollmentId}"><strong>{{row.courseTitle}}</strong></a> }
          <div class="recognition-meta"><strong>{{row.skillName}} · Mục tiêu {{row.targetLevel}}/5</strong><span class="sp-status">{{ labels[row.recognitionStatus] || row.recognitionStatus }}</span></div>
-         <p>Cấp chính thức hiện tại: {{row.currentLevel ? row.currentLevel + '/5' : 'Chưa có'}} · {{row.completedAt | date:'dd/MM/yyyy'}} @if (row.managerName) { · Manager: {{row.managerName}} }</p>
+         <p>Cấp chính thức hiện tại: {{row.currentLevel ? row.currentLevel + '/5' : 'Chưa có'}} · {{row.completedAt | date:'dd.MM.yyyy'}} @if (row.managerName) { · Manager: {{row.managerName}} }</p>
          @if (row.requestId) { <a [routerLink]="role==='EMPLOYEE'?'/my-skills':'/approvals'" [queryParams]="{requestId:row.requestId}">Xem đề xuất kỹ năng #{{row.requestId}}</a> }
          @if (row.recognitionStatus==='BLOCKED') { <p>Đã có đề xuất kỹ năng đang xử lý. Sau khi kết thúc đề xuất đó, Manager có thể gửi đề xuất từ lượt học nếu vẫn cần.</p> }
          @if (row.recognitionStatus==='READY') { <p>Chưa gửi đề xuất công nhận. Manager trực tiếp có thể gửi từ lượt học này.</p>

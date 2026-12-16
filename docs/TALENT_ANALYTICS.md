@@ -1,0 +1,21 @@
+# V3.5.1 — Talent Analytics (read-only)
+
+Baseline: V3.4 / 4f5123b. No database migration or new dependency. Route `/talent-analytics`; endpoint `GET /api/talent-analytics?departmentId=-1&from=YYYY-MM-DD&to=YYYY-MM-DD`.
+
+- ADMIN and HR: aggregate active employees across the company. MANAGER: only active direct reports in `manager_employee_scope`. EMPLOYEE is forbidden. No individual employee records are returned. Department selection is restricted to the current scope; -1 = all, 0 = unassigned. Department membership is current, not historical.
+- Competency: official `employee_skills` against all requirements of the active **current** position (`employee_current_positions`). Roadmap target positions and self-assessments are excluded. A requirement counts as met if official level >= required level. No requirements means no denominator, displayed as —. Inactive skills referenced in active position frameworks remain included, consistent with the current position requirements. Aggregate rates use sums of numerators/denominators, not averages of percentages.
+- Training: cohort assigned during the inclusive chosen dates (default last 90 days, max 366). Date boundaries use stored `assigned_at` database calendar dates. Statuses are current, not reconstructed as of end date. Completion rate includes cancelled and open enrollments in its denominator. Recognition counts only requests linked to completed enrollments; CONFIRMED_HR is recognition, open statuses are pending. There is no causal or pre/post skill uplift measurement.
+- Staffing: current business date Asia/Ho_Chi_Minh; sum ACTIVE assignment allocations whose inclusive date range contains that date, grouped by employee. 0%, 1–99%, >=100% bands. Average is total allocations / active employees. This measures system-recorded workload only, not actual availability, leave or future commitments.
+- Gap signals: groups by skill and required level of current positions. Demand = number of employee-requirement pairs. Holders = all scoped active employees with official skill level >= threshold. Top 20 groups having unmet demand or <=1 holder; order by missing count descending, holder count ascending, skill ID, level descending. No individual identity, no turnover or performance predictions.
+- Exports use only the currently loaded, role-scoped aggregate rows. Excel (.xlsx) is the only Analytics export: three department sheets (competency, training, capacity) or one top-20 gap sheet. Calendar dates are typed Excel dates formatted `dd.MM.yyyy`; counts and percentages are numeric, undefined ratios are blank. Styled headers, wrapped text, explicit content widths, freeze panes and filters. Text uses inline strings, never formulas or external links. No new package dependency or API changes. Read-only repeatable-read snapshot, no-store response.
+
+## Acceptance
+1. HR and ADMIN aggregate values agree under the same filters; Manager scope agrees with direct reports; Employee returns 403; out-of-scope department returns 404.
+2. Check department sum, requirement coverage, empty framework, date filter, no training records, training status counts and capacity bucket sum. Compare with independent MySQL queries.
+3. Browser 1440/768/360, XLSX Unicode, typed dates and percent cells, refresh and filters; no regressions to existing routes.
+4. Full Maven and Angular production build. No main database changes needed.
+
+Known limit: no historical skill snapshots, cross-company benchmarking, turnover prediction, or future workload forecasts. Any V3.5.2 historical analytics requires an explicit new data collection design.
+
+## Presentation polish
+Interactive donut charts use the exact aggregate counts (coverage, training cohort, workload), with hover, focus, tap and visible numeric legends. Zero denominator displays no rate. Date-only API parameters remain ISO; the visible report dates and existing explicit Angular date-pipe formats use dd.MM.yyyy, preserving time and timezone. Analytics uses a shared custom calendar with dd.MM.yyyy trigger text, month/year selection, Monday-first weeks, future dates disabled, and ISO values via ControlValueAccessor. The duplicate date notes and CSV buttons are removed. Other existing browser-native date inputs are not migrated by this patch.
