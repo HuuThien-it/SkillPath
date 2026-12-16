@@ -25,6 +25,7 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
     {path: '/admin/dashboard', label: 'Tổng quan quản trị', icon: 'layout-dashboard', roles: admin}
   ]},
   {id: 'work', label: 'Trung tâm công việc', links: [
+    {path: '/ai-copilot', label: 'AI Copilot', icon: 'lightbulb', roles: all},
     {path: '/work-center', label: 'Việc cần theo dõi', icon: 'clipboard-list', roles: all},
     {path: '/notifications', label: 'Thông báo', icon: 'bell', roles: all}
   ]},
