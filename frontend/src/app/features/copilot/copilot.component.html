@@ -1,0 +1,65 @@
+<section class="copilot" aria-labelledby="copilot-heading">
+  <header class="copilot-head">
+    <div class="copilot-heading"><span class="copilot-logo" aria-hidden="true">✦</span><div><p class="eyebrow">SKILLPATH · AI INTELLIGENCE</p><h1 id="copilot-heading">SkillPath Copilot</h1><p>Trợ lý phát triển năng lực với Gemini</p></div></div>
+    <button type="button" class="secondary" (click)="clear()" [disabled]="!!pending() || (messages().length === 0 && !error() && !feedback())">＋ Hội thoại mới</button>
+  </header>
+  <div class="notice"><strong>Chế độ thử nghiệm — chỉ dùng dữ liệu giả lập</strong><span>@if(catalog()?.chatEnabled) { Chat demo gửi câu hỏi và tối đa 3 lượt chat trước tới Gemini. Không nhập tên, thông tin cá nhân, mật khẩu, hồ sơ nhân viên hoặc dữ liệu bí mật. Không truy xuất database. } @else { Chỉ gửi câu hỏi mẫu đến Gemini. Không gửi hồ sơ nhân viên hoặc nội dung nhập trong bộ tìm chủ đề. }</span></div>
+  @if (loading()) { <p role="status">Đang kiểm tra kết nối Copilot…</p> }
+  @if (catalog(); as data) {
+    <div class="status"><span class="dot" [class.ready]="data.ready"></span>{{ data.ready ? 'Đã cấu hình Gemini' : 'Gemini chưa được bật hoặc thiếu API Key' }} <span class="model">{{ data.model }}</span></div>
+    @if (!data.ready) { <button type="button" class="secondary" (click)="load()">Kiểm tra lại</button> }
+    @if (messages().length === 0 && !pending()) {
+      <div class="welcome"><span aria-hidden="true">✦</span><h2>Hôm nay bạn muốn phát triển điều gì?</h2><p>{{ data.chatEnabled ? 'Đặt câu hỏi học tập bằng ví dụ giả lập hoặc chọn chủ đề gợi ý.' : 'Chọn một chủ đề phù hợp với vai trò hiện tại.' }}</p></div>
+    }
+    <ng-template #inlineContent let-block>
+      @for (s of block.spans; track $index) {
+        @switch (s.kind) {
+          @case ('bold') { <strong>{{ s.text }}</strong> }
+          @case ('italic') { <em>{{ s.text }}</em> }
+          @case ('code') { <code>{{ s.text }}</code> }
+          @default { <span>{{ s.text }}</span> }
+        }
+      }
+    </ng-template>
+    <div class="messages">
+      @for (m of messages(); track m.id) {
+        <article class="exchange"><p class="question">{{ m.topic.question }}</p><div class="answer"><div class="answer-title"><span aria-hidden="true">✦</span> SkillPath Copilot</div>
+          <div class="answer-body">
+            @for (b of m.blocks; track $index) {
+              @switch (b.kind) {
+                @case ('heading') { <h3><ng-container *ngTemplateOutlet="inlineContent; context: {$implicit:b}" /></h3> }
+                @case ('bullet') { <div class="list-line"><span aria-hidden="true">•</span><div><ng-container *ngTemplateOutlet="inlineContent; context: {$implicit:b}" /></div></div> }
+                @case ('number') { <div class="list-line"><span>{{ b.index }}</span><div><ng-container *ngTemplateOutlet="inlineContent; context: {$implicit:b}" /></div></div> }
+                @case ('code') { <pre><code>{{ b.text }}</code></pre> }
+                @case ('math') { <div class="formula">{{ b.text }}</div> }
+                @default { <p><ng-container *ngTemplateOutlet="inlineContent; context: {$implicit:b}" /></p> }
+              }
+            }
+          </div>
+          <div class="answer-foot"><small>{{ m.model }} · {{ m.cached ? 'Bộ nhớ đệm' : 'Gemini' }} · {{ (m.elapsedMs / 1000).toFixed(2) }} s · Nội dung đầu {{ (m.firstTextMs / 1000).toFixed(2) }} s · Ví dụ giả lập, cần kiểm chứng</small><div class="actions"><button type="button" class="secondary" (click)="copy(m)">Sao chép</button><button type="button" class="secondary" [disabled]="!!pending() || !data.ready || (m.topic.id === 'free-chat' && !confirmed())" (click)="ask(m.topic, true)">Tạo lại</button></div></div>
+        </div></article>
+      }
+      @if (pending(); as topic) { <article class="exchange"><p class="question">{{ topic.question }}</p><div class="answer"><div class="answer-title"><span aria-hidden="true">✦</span> SkillPath Copilot</div><p role="status">{{ partial() ? 'Đang nhận nội dung…' : 'Gemini đang tạo câu trả lời…' }}<span class="thinking" aria-hidden="true"> •••</span></p>@if(partial()) {<div class="answer-text">{{ partial() }}</div>}<button type="button" class="secondary" (click)="stop()">Dừng nhận</button></div></article> }
+    </div>
+    @if (error()) { <div class="error" role="alert">{{ error() }} @if(lastTopic(); as topic) {<button type="button" class="secondary" [disabled]="!!pending() || !data.ready || (topic.id === 'free-chat' && !confirmed())" (click)="ask(topic)">Thử lại</button>}</div> }
+    <p class="feedback" role="status">{{ feedback() }}</p>
+    @if (data.chatEnabled) {
+      <div class="composer chat-composer" aria-label="Chat demo">
+        <label for="chat-input">Hỏi SkillPath Copilot</label>
+        <textarea id="chat-input" rows="3" [attr.maxlength]="questionLimit" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="onChatKey($event)" placeholder="Ví dụ: Tôi muốn học Java trong 4 tuần, nên bắt đầu từ đâu?"></textarea>
+        <div class="chat-meta"><small>Enter để gửi · Shift + Enter xuống dòng</small><small>{{ draft().length }}/{{ questionLimit }}</small></div>
+        <label class="chat-consent"><input type="checkbox" [checked]="confirmed()" [disabled]="!!pending()" (change)="confirmed.set($any($event.target).checked)"/> <span>Tôi chỉ nhập dữ liệu giả lập hoặc kiến thức công khai và đồng ý gửi câu hỏi cùng ngữ cảnh chat tới Gemini.</span></label>
+        <small>Không gửi dữ liệu cá nhân hoặc nội bộ. Bộ lọc chỉ phát hiện một số mẫu phổ biến, không bảo đảm loại bỏ mọi thông tin nhạy cảm.</small>
+        <button type="button" class="send-chat" [disabled]="!canSend()" (click)="submitChat()">Gửi câu hỏi <span aria-hidden="true">↑</span></button>
+      </div>
+    }
+    <div class="composer"><label for="topic-search">Tìm câu hỏi mẫu</label><input id="topic-search" type="search" autocomplete="off" maxlength="120" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Tìm chủ đề kỹ năng, đào tạo…"/><small>Chỉ lọc câu hỏi có sẵn trên trình duyệt, không phải ô chat tự do.</small>
+      <div class="topics" aria-label="Câu hỏi gợi ý">
+        @for (topic of topics(); track topic.id) { <button type="button" class="topic" [disabled]="!data.ready || !!pending()" (click)="ask(topic)"><strong>{{ topic.label }}</strong><span>{{ topic.question }}</span></button> }
+        @empty { <p>Không tìm thấy chủ đề phù hợp. Hãy thử từ khóa khác.</p> }
+      </div>
+    </div>
+  } @else if (!loading()) { <button type="button" class="secondary" (click)="load()">Thử lại</button> @if(error()) {<p class="error" role="alert">{{ error() }}</p>} }
+  <div #tail></div>
+  <footer>AI có thể mắc lỗi. Không sử dụng câu trả lời để tự động quyết định về nhân sự.</footer>
+</section>
