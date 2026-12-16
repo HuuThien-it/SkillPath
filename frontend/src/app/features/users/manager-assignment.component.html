@@ -20,7 +20,7 @@
         <div><dt>Trạng thái phân công</dt><dd>
           <span class="sp-status">{{ context.assignmentActive ? 'Có hiệu lực' :
             context.assignment ? 'Tạm mất hiệu lực' : 'Chưa hoàn tất phân công quản lý' }}</span>
-          @if (context.assignment; as current) { <small> · {{ current.assignedAt | date:'dd/MM/yyyy HH:mm' }}</small> }
+          @if (context.assignment; as current) { <small> · {{ current.assignedAt | date:'dd.MM.yyyy HH:mm' }}</small> }
         </dd></div>
       </dl>
       <a class="sp-text-link" routerLink="/admin/audit" [queryParams]="{q: context.employee.username, targetType: 'ACCOUNT'}">

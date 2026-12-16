@@ -1,4 +1,4 @@
-<div class="hub" [class.hub--manager]="role() === 'MANAGER'" [class.hub--employee]="role() === 'EMPLOYEE'" [class.hub--management-classic]="role() !== 'EMPLOYEE'">
+<div class="hub" [class.hub--bento]="compact()" [class.hub--manager]="role() === 'MANAGER'" [class.hub--employee]="role() === 'EMPLOYEE'" [class.hub--management-classic]="role() !== 'EMPLOYEE'">
   @if (role() === 'MANAGER') {
     <section class="hub-panel hub-team sp-motion-enter" aria-labelledby="dashboard-team-title">
       <header class="hub-heading">

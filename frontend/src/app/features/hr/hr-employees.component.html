@@ -93,33 +93,54 @@
   @if (actionLoading()) { <p role="status">Đang tải dữ liệu…</p> }
   @if (detailError()) { <p class="hr-error" role="alert">{{ detailError() }}</p> }
   @if (profile(); as item) {
-    <header class="sp-page-header"><div class="sp-person-title"><sp-avatar [userId]="item.employee.id" [name]="item.employee.name" [size]="56" />
-      <div><h1>{{ item.employee.name }}</h1>@if (item.employee.username) { <p>{{ item.employee.username }}</p> }</div></div></header>
-    <section class="hr-card" aria-label="Thông tin nhân viên">
-      <dl class="hr-summary">
-        <div><dt>Mã nhân viên</dt><dd>{{ item.employee.id }}</dd></div>
-        <div><dt>Trạng thái</dt><dd>{{ item.employee.active ? 'Đang hoạt động' : 'Đã khóa' }}</dd></div>
+    <section class="ep-hero" aria-label="Thông tin nhân viên">
+      <div class="ep-identity">
+        <sp-avatar [userId]="item.employee.id" [name]="item.employee.name" [size]="64" />
+        <div class="ep-name"><p class="ep-eyebrow">HỒ SƠ NĂNG LỰC</p><h1>{{ item.employee.name }}</h1>
+          <p>@if (item.employee.username) { {{ item.employee.username }} · } Mã NV {{ item.employee.id }}</p>
+          <span class="ep-state" [class.ep-locked]="!item.employee.active">{{ item.employee.active ? 'Đang hoạt động' : 'Đã khóa' }}</span>
+        </div>
+      </div>
+      <dl class="ep-facts">
         <div><dt>Phòng ban</dt><dd>{{ item.employee.department ?? 'Chưa có phòng ban' }}</dd></div>
         <div><dt>Vị trí hiện tại</dt><dd>{{ item.employee.position ?? 'Chưa có vị trí' }}</dd></div>
-        <div><dt>Manager</dt><dd>{{ item.employee.manager ?? '—' }} · {{ assignmentLabels[item.employee.assignmentStatus] }}</dd></div>
+        <div><dt>Manager</dt><dd>{{ item.employee.manager ?? '—' }}<small>{{ assignmentLabels[item.employee.assignmentStatus] }}</small></dd></div>
+      </dl>
+      <dl class="ep-kpis" aria-label="Tổng quan hồ sơ">
+        <div><dt>Kỹ năng chính thức</dt><dd>{{ item.skills.length }}</dd></div>
+        <div><dt>Chứng chỉ / minh chứng</dt><dd>{{ item.certificates.length }}</dd></div>
+        <div><dt>Dự án trong hồ sơ</dt><dd>{{ item.projects.length }}</dd></div>
+        <div><dt>Lộ trình phát triển</dt><dd>{{ item.roadmaps.length }}</dd></div>
       </dl>
     </section>
-    <section class="hr-card">
-      <h2>Kỹ năng chính thức</h2>
-      @if (item.skills.length) {
-        <ul class="hr-lines">@for (skill of item.skills; track skill.id) { <li>{{ skill.name }} · {{ skill.level }}/5</li> }</ul>
-      } @else { <p>Chưa có kỹ năng được xác nhận.</p> }
-      <h2>Chứng chỉ và minh chứng</h2>
+    <sp-competency-visuals class="ep-visuals" [targets]="item.gaps" [person]="item.employee.name" />
+    <div class="ep-detail-grid">
+      <section class="hr-card ep-skills">
+        <header class="ep-section-heading"><h2>Kỹ năng chính thức</h2><span>{{ item.skills.length }} kỹ năng</span></header>
+        @if (item.skills.length) {
+          <ul class="ep-skill-grid">
+            @for (skill of item.skills; track skill.id) {
+              <li class="ep-skill">
+                <div class="ep-skill-top"><strong>{{ skill.name }}</strong><span>{{ skill.level }}/5</span></div>
+                <meter min="0" max="5" [value]="skill.level" [attr.aria-label]="skill.name + ' — cấp chính thức ' + skill.level + ' trên 5'"></meter>
+              </li>
+            }
+          </ul>
+        } @else { <p class="sp-empty">Chưa có kỹ năng được xác nhận.</p> }
+      </section>
+      <section class="hr-card ep-evidence">
+        <header class="ep-section-heading"><h2>Chứng chỉ và minh chứng</h2><span>{{ item.certificates.length }} mục</span></header>
       @if (item.certificates.length) {
         <ul class="hr-lines">@for (file of item.certificates; track file.id) {
           <li>{{ file.title }} · {{ file.skill }} @if (file.issuer) { · {{ file.issuer }} }
-            @if (file.issuedOn) { · {{ file.issuedOn | date:'dd/MM/yyyy' }} }
+            @if (file.issuedOn) { · {{ file.issuedOn | date:'dd.MM.yyyy' }} }
             · {{ file.reviewStatus ? statusLabels[file.reviewStatus] : 'Chưa liên kết đề xuất' }}
             <button type="button" [disabled]="actionLoading()" (click)="certificate(file)">Tải tệp</button>
           </li>
         }</ul>
-      } @else { <p>Chưa có chứng chỉ hoặc minh chứng.</p> }
-    </section>
+      } @else { <p class="sp-empty">Chưa có chứng chỉ hoặc minh chứng.</p> }
+      </section>
+    </div>
     <sp-training-recognition [employeeId]="item.employee.id" />
     <section class="hr-card">
       <h2>Lịch sử dự án</h2>

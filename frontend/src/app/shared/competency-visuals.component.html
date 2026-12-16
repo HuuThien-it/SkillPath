@@ -1,0 +1,87 @@
+<section class="sp-card cv-panel" aria-label="Bản đồ năng lực tương tác">
+  <header class="cv-header">
+    <div><p class="cv-eyebrow">VISUAL INTELLIGENCE</p><h2>Skill Galaxy &amp; Competency Radar</h2><p>Khám phá kỹ năng đã xác nhận và yêu cầu của vị trí.</p></div>
+    @if (target(); as t) {
+      <label>Khung năng lực<select [value]="t.position.id" (change)="chooseTarget($event)">
+        @for (item of targets(); track item.position.id) { <option [value]="item.position.id">{{item.position.name}}{{item.position.active ? '' : ' (ngừng hoạt động)'}}</option> }
+      </select></label>
+    }
+  </header>
+  @if (target(); as t) {
+    @if (!t.position.active) { <p class="cv-notice">Khung vị trí đã ngừng hoạt động; dữ liệu chỉ dùng để tham khảo.</p> }
+    @if (ordered().length) {
+      <div class="cv-toolbar">
+        <span><strong>{{met()}}/{{ordered().length}}</strong> yêu cầu đạt cấp · Trang {{page()+1}}/{{pages()}}</span>
+        <div class="cv-controls" role="group" aria-label="Chế độ hiển thị">
+          <button type="button" [attr.aria-pressed]="mode()==='both'" (click)="chooseMode('both')">Cả hai</button>
+          <button type="button" [attr.aria-pressed]="mode()==='galaxy'" (click)="chooseMode('galaxy')">Galaxy</button>
+          <button type="button" [attr.aria-pressed]="mode()==='radar'" (click)="chooseMode('radar')">Radar</button>
+        </div>
+      </div>
+      <div class="cv-grid" [class.cv-single]="mode()!=='both'">
+        @if (mode()!=='radar') {
+          <article class="cv-chart"><h3>Skill Galaxy</h3><p>Chọn một nút để xem khoảng cách kỹ năng.</p>
+            <svg viewBox="0 0 360 334" role="group" aria-label="Mạng kỹ năng theo khung vị trí">
+              <circle cx="180" cy="166" r="112" class="cv-orbit" />
+              <circle cx="180" cy="166" r="76" class="cv-orbit" />
+              @for (s of skills();track s.skillId;let i=$index) {
+                @let p=point(i,skills().length,112);
+                <line x1="180" y1="166" [attr.x2]="p.x" [attr.y2]="p.y" class="cv-edge" [class.cv-gap]="missing(s)>0" [class.cv-active]="selected()?.skillId===s.skillId" />
+              }
+              @for (s of skills();track s.skillId;let i=$index) {
+                @let p=point(i,skills().length,112);
+                <g class="cv-node" [class.cv-active]="selected()?.skillId===s.skillId" role="button" tabindex="0" [attr.aria-pressed]="selected()?.skillId===s.skillId" [attr.aria-label]="s.name + ', cấp chính thức ' + level(s.confirmedLevel) + ', yêu cầu ' + level(s.requiredLevel)" (click)="select(s)" (keydown.enter)="select(s)" (keydown.space)="$event.preventDefault();select(s)">
+                  <title>{{s.name}} · {{level(s.confirmedLevel)}}/{{level(s.requiredLevel)}} · {{missing(s) ? 'Thiếu '+missing(s)+' cấp' : 'Đạt yêu cầu'}}</title>
+                  <circle [attr.cx]="p.x" [attr.cy]="p.y" r="25" class="cv-node-halo" />
+                  <circle [attr.cx]="p.x" [attr.cy]="p.y" r="20" [attr.fill]="missing(s)>0 ? '#b86a15' : '#24855e'" />
+                  <text [attr.x]="p.x" [attr.y]="p.y+4" class="cv-node-value">{{level(s.confirmedLevel)}}/5</text>
+                  <text [attr.x]="p.x" [attr.y]="p.y+35" class="cv-node-label">{{short(s.name,14)}}</text>
+                </g>
+              }
+              <circle cx="180" cy="166" r="43" class="cv-core-halo" />
+              <circle cx="180" cy="166" r="35" fill="#6945e8" />
+              <text x="180" y="164" class="cv-core-name">{{initials()}}</text>
+              <text x="180" y="180" class="cv-core-label">NĂNG LỰC</text>
+            </svg>
+            <div class="cv-legend"><span><i class="cv-met"></i>Đạt cấp</span><span><i class="cv-needed"></i>Thiếu cấp</span></div>
+          </article>
+        }
+        @if (mode()!=='galaxy') {
+          <article class="cv-chart"><h3>Competency Radar</h3><p>Thang 0–5 · So sánh cùng nhóm kỹ năng đang hiển thị.</p>
+            @if (skills().length>=3) {
+              <svg viewBox="0 0 360 334" role="img" aria-label="Radar so sánh cấp xác nhận với cấp yêu cầu">
+                @for (ring of rings;track ring) { <polygon [attr.points]="ringPolygon(ring)" class="cv-radar-grid" /> }
+                @for (s of skills();track s.skillId;let i=$index) {
+                  @let p=point(i,skills().length,112); @let label=point(i,skills().length,137);
+                  <line x1="180" y1="166" [attr.x2]="p.x" [attr.y2]="p.y" class="cv-radar-axis" />
+                  <text [attr.x]="label.x" [attr.y]="label.y+4" class="cv-node-label">{{short(s.name,14)}}</text>
+                }
+                <polygon [attr.points]="requiredPolygon()" class="cv-radar-required" />
+                <polygon [attr.points]="confirmedPolygon()" class="cv-radar-confirmed" />
+                @for (s of skills();track s.skillId;let i=$index) {
+                  @let p=point(i,skills().length,112*level(s.confirmedLevel)/5);
+                  <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="selected()?.skillId===s.skillId ? 5 : 3" fill="#6945e8"><title>{{s.name}}: {{level(s.confirmedLevel)}}/5</title></circle>
+                }
+              </svg>
+            } @else {
+              <div class="cv-small-set"><p>Nhóm dưới 3 kỹ năng: so sánh bằng thanh để tránh radar sai hình học.</p>
+                @for(s of skills();track s.skillId){ <strong>{{s.name}}</strong><div class="cv-progress"><span [style.width.%]="level(s.requiredLevel)*20" class="cv-required-bar"></span></div><div class="cv-progress"><span [style.width.%]="level(s.confirmedLevel)*20"></span></div><small>{{level(s.confirmedLevel)}}/5 chính thức · {{level(s.requiredLevel)}}/5 yêu cầu</small> }
+              </div>
+            }
+            <div class="cv-legend"><span><i class="cv-official"></i>Cấp chính thức</span><span><i class="cv-target"></i>Cấp yêu cầu</span></div>
+          </article>
+        }
+      </div>
+      <div class="cv-selector" aria-label="Chọn kỹ năng">
+        @for(s of skills();track s.skillId){ <button type="button" [attr.aria-pressed]="selected()?.skillId===s.skillId" (click)="select(s)"><span class="cv-dot" [class.cv-dot-gap]="missing(s)>0"></span>{{s.name}}</button> }
+      </div>
+      @if(selected();as s){
+        <div class="cv-detail"><div><p class="cv-eyebrow">KỸ NĂNG ĐANG CHỌN</p><h3>{{s.name}}</h3><p>{{missing(s) ? 'Cần bổ sung '+missing(s)+' cấp để đạt khung vị trí.' : 'Đã đáp ứng cấp yêu cầu của vị trí.'}}</p></div>
+          <div class="cv-levels"><span>Chính thức <strong>{{level(s.confirmedLevel)}}/5</strong></span><div class="cv-progress"><span [style.width.%]="level(s.confirmedLevel)*20"></span></div><span>Yêu cầu <strong>{{level(s.requiredLevel)}}/5</strong></span><div class="cv-progress"><span [style.width.%]="level(s.requiredLevel)*20" class="cv-required-bar"></span></div></div>
+        </div>
+      }
+      <footer class="cv-footer"><span>Hiển thị tối đa 8 kỹ năng/trang, ưu tiên khoảng cách lớn. Tổng tỷ lệ tính trên toàn khung, không chỉ nhóm đang xem.</span><div class="cv-controls"><button type="button" [disabled]="page()===0" (click)="changePage(-1)">Trang trước</button><button type="button" [disabled]="page()+1>=pages()" (click)="changePage(1)">Trang sau</button></div></footer>
+      @if(personal() && t.position.active){ <a class="sp-button" routerLink="/positions" [queryParams]="{position:t.position.id}">Xem Skill Gap và khóa học phù hợp</a> }
+    } @else { <p class="sp-empty">Khung vị trí chưa có yêu cầu kỹ năng.</p> }
+  } @else { <p class="sp-empty">Chưa có khung vị trí hiện tại hoặc mục tiêu để so sánh.</p>@if(personal()){<a routerLink="/positions">Chọn vị trí mục tiêu</a>} }
+</section>

@@ -85,10 +85,10 @@
             <td role="cell" data-label="Cấp HR xác nhận"><span>{{ request.confirmedLevel == null ? '—' : request.confirmedLevel + '/5' }}</span></td>
             <td role="cell" data-label="Trạng thái"><div><span class="my-status">{{ statusLabel(request.status) }}</span>
               @if (request.managerDecision) {
-                <small class="my-review-note">Manager · {{ decisionLabel(request.managerDecision) }} · {{ (request.managerReviewedAt ? request.managerReviewedAt + 'Z' : null) | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</small>
+                <small class="my-review-note">Manager · {{ decisionLabel(request.managerDecision) }} · {{ (request.managerReviewedAt ? request.managerReviewedAt + 'Z' : null) | date:'dd.MM.yyyy HH:mm':'UTC' }} UTC</small>
               }
               @if (request.hrDecision) {
-                <small class="my-review-note">HR · {{ decisionLabel(request.hrDecision) }} · {{ (request.hrReviewedAt ? request.hrReviewedAt + 'Z' : null) | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</small>
+                <small class="my-review-note">HR · {{ decisionLabel(request.hrDecision) }} · {{ (request.hrReviewedAt ? request.hrReviewedAt + 'Z' : null) | date:'dd.MM.yyyy HH:mm':'UTC' }} UTC</small>
               }
               <small *ngIf="request.managerComment" class="my-review-note">Manager: {{ request.managerComment }}</small>
               <small *ngIf="request.hrComment" class="my-review-note">HR: {{ request.hrComment }}</small>
@@ -97,7 +97,7 @@
                   <ol>
                     @for (entry of request.history; track entry.id) {
                       <li>{{ entry.decision === 'RESUBMITTED' ? 'Nhân viên' : entry.stage }} · {{ decisionLabel(entry.decision) }}
-                        · {{ (entry.reviewedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC
+                        · {{ (entry.reviewedAt + 'Z') | date:'dd.MM.yyyy HH:mm':'UTC' }} UTC
                         @if (entry.comment) { <small>{{ entry.comment }}</small> }
                       </li>
                     }
@@ -111,7 +111,7 @@
                 <button class="sp-button sp-button--primary" type="button" [disabled]="saving()" (click)="resubmit(request.id)">Gửi lại minh chứng</button>
               }
             </div></td>
-            <td role="cell" data-label="Thời gian"><span>{{ (request.submittedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</span></td>
+            <td role="cell" data-label="Thời gian"><span>{{ (request.submittedAt + 'Z') | date:'dd.MM.yyyy HH:mm':'UTC' }} UTC</span></td>
           </tr>
         </tbody>
       </table>

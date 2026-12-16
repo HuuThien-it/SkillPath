@@ -1,0 +1,66 @@
+@if (exportError()) { <p role="alert" class="analytics-export-error">{{ exportError() }}</p> }
+<header class="sp-page-header analytics-header">
+  <div><p class="eyebrow">TALENT ANALYTICS</p><h1>Phân tích năng lực & nhân tài</h1><p>{{ role === 'MANAGER' ? 'Tổng hợp đội ngũ đang thuộc phạm vi quản lý trực tiếp.' : 'Theo dõi năng lực, đào tạo và mức phân bổ nhân sự toàn doanh nghiệp.' }}</p></div>
+  <button type="button" class="sp-button" (click)="load()" [disabled]="loading()">Làm mới</button>
+</header>
+<form class="sp-card analytics-filters" (ngSubmit)="load()">
+  <label>Phòng ban<select name="department" [(ngModel)]="department"><option [ngValue]="-1">Tất cả trong phạm vi</option>@for (item of options(); track item.id) { <option [ngValue]="item.id">{{ item.name }}</option> }</select></label>
+  <div class="analytics-date-field"><span>Đào tạo từ ngày</span><sp-date-picker name="from" label="Đào tạo từ ngày" [(ngModel)]="from" [max]="today" /></div>
+  <div class="analytics-date-field"><span>Đến ngày</span><sp-date-picker name="to" label="Đến ngày" [(ngModel)]="to" [max]="today" /></div>
+  <button type="submit" class="sp-button sp-button--primary" [disabled]="loading()">Áp dụng</button>
+  <button type="button" class="sp-button" (click)="reset()" [disabled]="loading()">Đặt lại</button>
+</form>
+@if (loading()) { <p class="sp-card" role="status">Đang tải dữ liệu phân tích…</p> }
+@else if (error()) { <p class="sp-card analytics-error" role="alert">{{ error() }}</p> }
+@else if (report(); as r) {
+  @let t = totals();
+  <p class="context">Dữ liệu hiện tại: {{displayDate(r.asOf)}} · Nhân viên đang hoạt động · Bộ lọc ngày chỉ áp dụng cho lượt đào tạo theo ngày phân công.</p>
+  <section class="kpis" aria-label="Các chỉ số chính">
+    <article class="sp-card kpi"><span>Nhân viên trong phạm vi</span><strong><sp-motion-number [value]="(t.employees | number) ?? '—'" /></strong><small>{{t.framework}} có vị trí kèm khung yêu cầu</small></article>
+    <article class="sp-card kpi featured"><span>Đáp ứng khung năng lực</span><strong><sp-motion-number [value]="rate(t.met,t.requirements)" /></strong><small>{{t.met}} / {{t.requirements}} yêu cầu đạt</small></article>
+    <article class="sp-card kpi"><span>Đào tạo hoàn thành</span><strong><sp-motion-number [value]="rate(t.completed,t.assigned)" /></strong><small>{{t.completed}} / {{t.assigned}} lượt được phân công</small></article>
+    <article class="sp-card kpi"><span>Chưa phân bổ hôm nay</span><strong><sp-motion-number [value]="(t.free | number) ?? '—'" /></strong><small>{{t.partial}} còn một phần công suất</small></article>
+  </section>
+  <section class="sp-card section-card">
+    <div class="section-head"><div><h2>Đáp ứng năng lực theo phòng ban</h2><p>So sánh cấp kỹ năng chính thức với yêu cầu của vị trí hiện tại; không dùng cấp tự khai.</p></div><button class="sp-button sp-button--primary" type="button" (click)="exportExcel('department')">Xuất Excel</button></div>
+    <div class="competency-overview">
+      <sp-analytics-donut [segments]="competencySlices()" unit="yêu cầu" description="Đáp ứng khung năng lực" (selectionChange)="selectDrill('competency',$event)" />
+      <div class="competency-explanation"><strong>{{rate(t.met,t.requirements)}}</strong><p>{{t.met}} / {{t.requirements}} yêu cầu đạt cấp chính thức.</p><p class="context">Rê chuột, chạm hoặc dùng Tab để xem tỷ lệ từng nhóm. So sánh chi tiết theo phòng ban bên dưới.</p></div>
+    </div>
+    @for (d of r.departments; track d.id) {
+      <div class="bar-row"><div><strong>{{d.name}}</strong><small>{{d.employeesWithFramework}}/{{d.employees}} nhân viên có khung yêu cầu</small></div><div class="track" aria-hidden="true"><div class="fill" [style.width.%]="percent(d.met,d.requirements)"></div></div><strong class="value">{{rate(d.met,d.requirements)}}</strong><small>{{d.met}}/{{d.requirements}}</small></div>
+    } @empty { <p>Không có nhân viên hoạt động trong phạm vi này.</p> }
+    <details class="method"><summary>Cách tính và phạm vi</summary><p>Tỷ lệ = tổng cặp nhân viên–kỹ năng đạt cấp yêu cầu / tổng cặp yêu cầu. Nhân viên không có vị trí hiện tại hợp lệ hoặc vị trí chưa có yêu cầu không nằm trong mẫu số. Dấu — nghĩa là chưa có mẫu số, không phải 0%.</p><a routerLink="/skill-matrix">Xem ma trận kỹ năng</a></details>
+  </section>
+  <div class="analytics-grid">
+    <section class="sp-card section-card">
+      <div class="section-head"><div><h2>Kết quả đào tạo</h2><p>Nhóm lượt học được phân công trong khoảng ngày đã chọn; trạng thái tại thời điểm hiện tại.</p></div><a routerLink="/training">Xem đào tạo</a></div>
+      <sp-analytics-donut [segments]="trainingSlices()" unit="lượt học" description="Kết quả đào tạo" (selectionChange)="selectDrill('training',$event)" />
+      <div class="recognition"><div><small>Đã HR công nhận</small><strong>{{t.recognized}}</strong></div><div><small>Đang xét duyệt</small><strong>{{t.pending}}</strong></div></div>
+      <p class="context">Các lượt hoàn thành không cần đề xuất, bị từ chối hoặc chưa tạo đề xuất không thuộc hai số công nhận trên. Chưa đo mức tăng năng lực trước/sau.</p>
+    </section>
+    <section class="sp-card section-card">
+      <div class="section-head"><div><h2>Công suất phân bổ hôm nay</h2><p>Chỉ tính assignment ACTIVE có ngày hiện tại nằm trong khoảng phân công.</p></div><a [routerLink]="role === 'MANAGER' ? '/staffing/assignments' : '/staffing/dashboard'">Xem phân bổ</a></div>
+      <sp-analytics-donut [segments]="capacitySlices()" unit="nhân viên" description="Công suất phân bổ hôm nay" (selectionChange)="selectDrill('capacity',$event)" />
+      <div class="recognition"><div><small>Phân bổ bình quân</small><strong>{{t.employees ? ((t.allocation/t.employees | number:'1.0-1')+'%') : '—'}}</strong></div></div>
+      <p class="context">Chưa phân bổ không đồng nghĩa chắc chắn sẵn sàng nhận dự án; không tính nghỉ phép, công việc ngoài hệ thống hay lịch tương lai.</p>
+    </section>
+  </div>
+  @if (drilldown()) {
+    <section class="sp-card section-card" aria-label="Chi tiết phần biểu đồ đã chọn">
+      <div class="section-head"><div><h2>Chi tiết · {{drillTitle()}}</h2><p>Phân bố theo phòng ban trong phạm vi và bộ lọc hiện tại.</p></div><button type="button" class="sp-button" (click)="drilldown.set(null)">Thu gọn</button></div>
+      <div class="table-wrap" tabindex="0" aria-label="Chi tiết số liệu theo phòng ban"><table><thead><tr><th>Phòng ban</th><th>Số lượng</th><th>Tổng {{drillUnit()}}</th><th>Tỷ lệ trong phòng</th><th>Chi tiết</th></tr></thead><tbody>
+        @for(d of drillData();track d.id){<tr><td>{{d.name}}</td><td><strong>{{d.count}}</strong></td><td>{{d.denominator}}</td><td>{{d.percent===null ? '—' : rate(d.count,d.denominator)}}</td><td><button type="button" class="sp-button" [disabled]="r.departmentId===d.id" (click)="filterDepartment(d.id)">Xem phòng ban</button></td></tr>}
+        @empty{<tr><td colspan="5">Không có dữ liệu trong phạm vi này.</td></tr>}
+      </tbody></table></div>
+    </section>
+  }
+  <section class="sp-card section-card">
+    <div class="section-head"><div><h2>Khoảng trống kỹ năng & độ tập trung năng lực</h2><p>Tối đa 20 nhóm kỹ năng–cấp yêu cầu, ưu tiên nhóm thiếu nhiều nhất. Số người đạt là toàn bộ nhân viên trong phạm vi đã chọn.</p></div><button class="sp-button sp-button--primary" type="button" (click)="exportExcel('gap')">Xuất Excel</button></div>
+    <div class="table-wrap" tabindex="0" aria-label="Bảng khoảng trống năng lực"><table><thead><tr><th>Kỹ năng</th><th>Cấp</th><th>Nhu cầu</th><th>Còn thiếu</th><th>Người đạt cấp</th><th>Tín hiệu</th></tr></thead><tbody>
+      @for (g of r.gaps; track g.skillId + ':' + g.requiredLevel) { <tr><td><strong>{{g.skill}}</strong></td><td>{{g.requiredLevel}}/5</td><td>{{g.demand}}</td><td><strong>{{g.missing}}</strong></td><td>{{g.holders}}</td><td><span class="risk" [class.critical]="g.holders===0" [class.warning]="g.holders===1">{{g.holders===0 ? 'Chưa có người đạt' : g.holders===1 ? 'Chỉ 1 người đạt' : 'Còn khoảng trống'}}</span></td></tr> }
+      @empty { <tr><td colspan="6">Không có nhóm thiếu hụt hoặc tập trung năng lực theo tiêu chí này.</td></tr> }
+    </tbody></table></div>
+    <p class="context">Tín hiệu phục vụ ưu tiên đào tạo, không phải dự đoán nghỉ việc hoặc kết luận về hiệu suất cá nhân.</p>
+  </section>
+}

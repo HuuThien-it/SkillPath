@@ -121,9 +121,9 @@ import { AvatarComponent } from '../../shared/avatar.component';
               <p>{{ entry.roleName }} @if (!self && !project()) { · {{ entry.projectName }} }</p>
               <dl class="staffing-meta">
                 <div><dt>Thời gian phân công</dt>
-                  <dd>{{ entry.startsOn | date:'dd/MM/yyyy' }} – {{ entry.endsOn | date:'dd/MM/yyyy' }}</dd></div>
+                  <dd>{{ entry.startsOn | date:'dd.MM.yyyy' }} – {{ entry.endsOn | date:'dd.MM.yyyy' }}</dd></div>
                 <div><dt>Tỷ lệ phân bổ</dt><dd>{{ entry.allocation }}%</dd></div>
-                @if (entry.actualEnd) { <div><dt>Tham gia thực tế</dt><dd>{{ entry.actualStart | date:'dd/MM/yyyy' }} – {{ entry.actualEnd | date:'dd/MM/yyyy' }}</dd></div> }
+                @if (entry.actualEnd) { <div><dt>Tham gia thực tế</dt><dd>{{ entry.actualStart | date:'dd.MM.yyyy' }} – {{ entry.actualEnd | date:'dd.MM.yyyy' }}</dd></div> }
               </dl>
               @if (hr && entry.status === 'ACTIVE') {
                 @if (!entry.employeeActive) {

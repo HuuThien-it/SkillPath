@@ -1,0 +1,31 @@
+/* SkillPath V3.5.1: compact role dashboards, scoped to explicit overview classes. */
+.shell .content .sp-dashboard-overview {background:transparent;border:0;box-shadow:none;padding:0;}
+.shell .content .sp-overview-heading {margin:0 0 12px;align-items:center;gap:8px 12px;}
+.shell .content .sp-overview-heading h1 {margin:0;font-size:clamp(1.3rem,2.1vw,1.85rem);line-height:1.2;}
+.shell .content .sp-overview-heading p {margin:4px 0 0;font-size:.83rem;}
+.shell .content .sp-overview-filter {margin:0 0 10px;padding:10px 12px;}
+.sp-overview-bento {container-type:inline-size;min-width:0;margin:0 0 14px;}
+.sp-overview-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;min-width:0;}
+.sp-overview-layout > * {min-width:0;grid-column:1/-1;}
+.sp-overview-layout > sp-dashboard-hub {margin:0;}
+.sp-overview-layout > .sp-dashboard-kpis {margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4rem),1fr));gap:8px;}
+.shell .content .sp-dashboard-kpis .sp-metric {min-width:0;min-height:0;padding:11px 12px;gap:5px;border-radius:12px;box-shadow:none;}
+.sp-dashboard-kpis .sp-metric dt {display:flex;align-items:center;gap:7px;font-size:.77rem;line-height:1.3;}
+.sp-dashboard-kpis .sp-metric-icon {flex:none;width:27px;height:27px;border-radius:8px;}
+.sp-dashboard-kpis .sp-metric-icon sp-icon {scale:.83;}
+.sp-dashboard-kpis .sp-metric dd {font-size:clamp(1.35rem,2vw,1.85rem);font-weight:760;line-height:1.15;}
+.sp-dashboard-kpis .sp-metric dd small {margin-top:4px;font-size:.7rem;line-height:1.3;}
+.shell .content .sp-compact-learning-hero {padding:14px 18px;margin-bottom:10px;gap:12px;border-radius:14px;}
+.sp-compact-learning-hero .sp-hero-art img {max-height:100px;}
+.sp-compact-learning-hero .sp-hero-links {margin-top:7px;}
+@container (min-width:1000px) {
+  .sp-overview-layout:has(> sp-dashboard-donuts) {grid-template-columns:minmax(0,2fr) minmax(290px,1fr);}
+  .sp-overview-layout:has(> sp-dashboard-donuts) > sp-dashboard-donuts {grid-column:1;}
+  .sp-overview-layout:has(> sp-dashboard-donuts) > sp-dashboard-hub {grid-column:2;}
+}
+@container (max-width:560px) {
+  .sp-overview-layout > .sp-dashboard-kpis {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  .sp-dashboard-kpis .sp-metric dt {align-items:flex-start;gap:5px;}
+  .shell .content .sp-dashboard-kpis .sp-metric {padding:9px;}
+}
+@container (max-width:265px) {.sp-overview-layout > .sp-dashboard-kpis {grid-template-columns:minmax(0,1fr);}}

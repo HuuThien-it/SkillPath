@@ -37,7 +37,7 @@
             <tr>
               <td><button class="sp-button sp-button--ghost" type="button" [disabled]="busy()"
                 [attr.aria-pressed]="selected()?.id === cycle.id" (click)="open(cycle)">{{ cycle.name }}</button></td>
-              <td>{{ cycle.startsOn | date:'dd/MM/yyyy' }} – {{ cycle.endsOn | date:'dd/MM/yyyy' }}</td>
+              <td>{{ cycle.startsOn | date:'dd.MM.yyyy' }} – {{ cycle.endsOn | date:'dd.MM.yyyy' }}</td>
               <td><span class="sp-status">{{ statuses[cycle.status] }}</span></td>
               <td class="sp-number">{{ cycle.completed }}/{{ cycle.employees }}</td>
             </tr>
@@ -103,7 +103,7 @@
       <ul>
         @for (review of history(); track review.skillId) {
           <li><strong>{{ review.skill }} · {{ review.level }}/5</strong> · {{ review.reviewer }}
-            · {{ (review.reviewedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC
+            · {{ (review.reviewedAt + 'Z') | date:'dd.MM.yyyy HH:mm':'UTC' }} UTC
             @if (review.comment) { <p>{{ review.comment }}</p> }
           </li>
         }

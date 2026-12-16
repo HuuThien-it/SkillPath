@@ -66,7 +66,7 @@
                 <ol class="hr-lines">
                   @for (entry of history()[request.id]; track entry.id ?? $index) {
                     <li>{{ entry.decision === 'RESUBMITTED' ? 'Nhân viên' : entry.stage === 'HR' ? 'HR' : 'Manager' }} · {{ entry.reviewer }}
-                      · {{ decisions[entry.decision] }} · {{ (entry.reviewedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC
+                      · {{ decisions[entry.decision] }} · {{ (entry.reviewedAt + 'Z') | date:'dd.MM.yyyy HH:mm':'UTC' }} UTC
                       @if (entry.evaluatedLevel !== null) { <small>Cấp {{ entry.evaluatedLevel }}/5</small> }
                       @if (entry.comment) { <small>{{ entry.comment }}</small> }
                     </li>
@@ -74,7 +74,7 @@
                 </ol>
               </details>
             </td>
-            <td>{{ (request.submittedAt + 'Z') | date:'dd/MM/yyyy HH:mm':'UTC' }} UTC</td>
+            <td>{{ (request.submittedAt + 'Z') | date:'dd.MM.yyyy HH:mm':'UTC' }} UTC</td>
             <td>
               @if (request.status === (isManager ? 'PENDING_MANAGER' : 'APPROVED_MANAGER')) {
                 <div class="ap-actions"><button type="button" class="ap-button primary" (click)="choose(request, true)">{{ isManager ? 'Duyệt' : 'Xác nhận' }}</button>

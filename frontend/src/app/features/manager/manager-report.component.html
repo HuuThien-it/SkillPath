@@ -1,4 +1,4 @@
-<header class="sp-page-header">
+<header class="sp-page-header" [class.sp-overview-heading]="view() === 'dashboard'">
   <div>
     <h1>{{ titles[view()] }}</h1>
     <p>{{ view() === 'development'
@@ -9,7 +9,6 @@
     <button class="sp-button" type="button" (click)="load()" [disabled]="loading()">Tải lại</button>
   }
 </header>
-@if (view() === 'dashboard') { <sp-dashboard-hub role="MANAGER" /> }
 @if (view() !== 'dashboard') {
   <section class="hr-card" aria-label="Bộ lọc năng lực">
     @if (optionError()) {
@@ -26,7 +25,7 @@
       <button type="submit" [disabled]="loading() || exporting()">Áp dụng</button>
       @if (view() === 'report') {
         <button type="button" (click)="download()" [disabled]="loading() || exporting() || !!error() || !report()">
-          {{ exporting() ? 'Đang xuất…' : 'Xuất CSV' }}
+          {{ exporting() ? 'Đang xuất…' : 'Xuất Excel' }}
         </button>
       }
     </form>
@@ -35,6 +34,7 @@
     }
   </section>
 }
+<div [class.sp-overview-bento]="view() === 'dashboard'"><div [class.sp-overview-layout]="view() === 'dashboard'">
 @if (loading()) {
   <div class="sp-bento-loading" role="status">Đang tải dữ liệu năng lực… <span class="sp-skeleton" aria-hidden="true"></span></div>
 }
@@ -42,7 +42,7 @@
   <p class="hr-error" role="alert">{{ error() }} <button type="button" (click)="load()">Thử lại</button></p>
 }
 @else if (report(); as data) {
-  <dl class="sp-metrics" aria-label="Chỉ số năng lực">
+  <dl class="sp-metrics" [class.sp-dashboard-kpis]="view() === 'dashboard'" aria-label="Chỉ số năng lực">
     <div spMetric icon="users-round" label="Nhân viên được quản lý" [value]="data.summary.employees" [detail]="data.summary.active + ' đang hoạt động'"></div>
     @if (view() !== 'development') {
       <div spMetric icon="clock" label="Chờ Manager" [value]="data.summary.pendingManager"></div>
@@ -54,7 +54,10 @@
     <div spMetric icon="route" label="Lộ trình hoàn tất" [value]="data.summary.completed + '/' + data.summary.roadmaps"></div>
     <div spMetric icon="trending-up" label="Tiến độ trung bình" [value]="data.summary.progress === null ? '—' : data.summary.progress + '%'"></div>
   </dl>
+  @if (view() === 'dashboard') { <sp-dashboard-donuts [charts]="dashboardCharts()" /> }
 }
+@if (view() === 'dashboard') { <sp-dashboard-hub role="MANAGER" [compact]="true" /> }
+</div></div>
 @if (!loading() && !error() && report(); as data) {
   @if (!data.employees.length) {
     <p class="sp-empty">Không có nhân viên phù hợp trong phạm vi quản lý.</p>

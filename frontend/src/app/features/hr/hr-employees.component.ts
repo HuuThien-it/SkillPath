@@ -1,4 +1,5 @@
 import { TrainingRecognitionComponent } from '../training/training-recognition.component';
+import { CompetencyVisualsComponent } from '../../shared/competency-visuals.component';
 import { EmployeeProject } from '../employee/employee.models';
 import { ProjectSummaryComponent } from '../employee/project-summary.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -39,9 +40,9 @@ interface Roadmap {
 }
 
 @Component({
-  imports: [FormsModule, DatePipe, RouterLink, ProjectSummaryComponent, AvatarComponent, TrainingRecognitionComponent],
+  imports: [FormsModule, DatePipe, RouterLink, ProjectSummaryComponent, AvatarComponent, TrainingRecognitionComponent, CompetencyVisualsComponent],
   templateUrl: './hr-employees.component.html',
-  styleUrl: './hr.css'
+  styleUrls: ['./hr.css', './employee-profile-bento.css']
 })
 export class HrEmployeesComponent implements OnInit {
   private readonly http = inject(HttpClient);

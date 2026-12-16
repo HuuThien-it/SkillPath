@@ -118,8 +118,8 @@
             <h4>Dự án gần đây</h4>
             <ul>
               @for (entry of candidate.experience; track $index) {
-                <li>{{ entry.projectName }} · {{ entry.roleName }} · {{ entry.startedOn | date:'dd/MM/yyyy' }}
-                  @if (entry.endedOn) { – {{ entry.endedOn | date:'dd/MM/yyyy' }} }
+                <li>{{ entry.projectName }} · {{ entry.roleName }} · {{ entry.startedOn | date:'dd.MM.yyyy' }}
+                  @if (entry.endedOn) { – {{ entry.endedOn | date:'dd.MM.yyyy' }} }
                   · {{ entry.source === 'STAFFING' ? 'SkillPath ghi nhận' : 'Tự khai báo' }} @if (entry.related) { · Liên quan }</li>
               } @empty { <li>Chưa có lịch sử dự án.</li> }
             </ul>

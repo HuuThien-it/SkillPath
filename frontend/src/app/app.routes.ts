@@ -39,6 +39,12 @@ export const routes: Routes = [
       .then(m => m.AppShellComponent),
     children: [
       {
+        path: 'talent-analytics',
+        title: 'Phân tích nhân tài | SkillPath',
+        canActivate: [staffingGuard('ADMIN', 'HR', 'MANAGER')],
+        loadComponent: () => import('./features/talent-analytics/talent-analytics.component').then(m => m.TalentAnalyticsComponent)
+      },
+      {
         path: 'training',
         title: 'Đào tạo | SkillPath',
         canActivate: [staffingGuard('ADMIN', 'HR', 'MANAGER', 'EMPLOYEE')],

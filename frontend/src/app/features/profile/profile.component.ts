@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { ConfirmedSkill, MySkillRequest } from '../../core/models/my-skill.model';
 import { EmployeeProject, Employment } from '../employee/employee.models';
-import { ProjectSummaryComponent } from '../employee/project-summary.component';
+import { IconComponent } from '../../shared/icon.component';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { AvatarComponent } from '../../shared/avatar.component';
@@ -29,9 +29,9 @@ type EditableProfile = Pick<UserProfile, 'fullName' | 'email' | 'phone' | 'locat
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProjectSummaryComponent, AvatarComponent, AvatarEditorComponent, TrainingRecognitionComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent, AvatarComponent, AvatarEditorComponent, TrainingRecognitionComponent],
   templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.css', '../employee/employee.css']
+  styleUrls: ['./profile.component.css', '../employee/employee.css', './profile-bento.css']
 })
 export class ProfileComponent implements OnInit {
   private readonly http = inject(HttpClient);
@@ -40,6 +40,7 @@ export class ProfileComponent implements OnInit {
   readonly employee = this.auth.user()?.role === 'EMPLOYEE';
   readonly employeeLoading = signal(false);
   readonly employeeError = signal(false);
+  readonly completedTraining = signal<number | null>(null);
   readonly employment = signal<Employment | null>(null);
   readonly skills = signal<ConfirmedSkill[]>([]);
   readonly projects = signal<EmployeeProject[]>([]);
@@ -59,7 +60,14 @@ export class ProfileComponent implements OnInit {
     if (this.employee) this.loadEmployee();
   }
 
+  refresh(): void {
+    this.load();
+    if (this.employee) this.loadEmployee();
+  }
+
   loadEmployee(): void {
+    if (this.employeeLoading()) return;
+    this.completedTraining.set(null);
     this.employeeLoading.set(true);
     this.employeeError.set(false);
     forkJoin({
@@ -67,7 +75,9 @@ export class ProfileComponent implements OnInit {
       projects: this.http.get<EmployeeProject[]>('/api/my/projects'),
       skills: this.http.get<ConfirmedSkill[]>('/api/my/skills'),
       evidence: this.http.get<{id: number; title: string}[]>('/api/evidence'),
-      proposals: this.http.get<MySkillRequest[]>('/api/my/skill-requests')
+      proposals: this.http.get<MySkillRequest[]>('/api/my/skill-requests'),
+      training: this.http.get<{total: number}>('/api/training/recognition-history', {params: {page: 0, size: 1}})
+        .pipe(catchError(() => of(null)))
     }).subscribe({
       next: data => {
         this.employment.set(data.employment);
@@ -75,6 +85,7 @@ export class ProfileComponent implements OnInit {
         this.skills.set(data.skills);
         this.evidence.set(data.evidence);
         this.experience.set(data.proposals.filter(proposal => proposal.experience));
+        this.completedTraining.set(data.training?.total ?? null);
         this.employeeLoading.set(false);
       },
       error: () => { this.employeeError.set(true); this.employeeLoading.set(false); }

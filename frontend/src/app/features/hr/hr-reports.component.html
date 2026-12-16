@@ -1,4 +1,4 @@
-<header class="sp-page-header">
+<header class="sp-page-header" [class.sp-overview-heading]="!training()">
   <div>
     <h1>{{ training() ? 'Nhu cầu đào tạo' : 'Dashboard năng lực' }}</h1>
     <p>{{ training()
@@ -7,8 +7,7 @@
   </div>
   @if (training()) { <a class="sp-button" routerLink="/positions" fragment="course-catalog">Quản lý danh mục khóa học</a> }
 </header>
-@if (!training()) { <sp-dashboard-hub role="HR" /> }
-<section class="hr-card" aria-label="Bộ lọc báo cáo">
+<section class="hr-card" [class.sp-overview-filter]="!training()" aria-label="Bộ lọc báo cáo">
   @if (optionError()) {
     <p class="hr-error" role="alert">{{ optionError() }}
       <button type="button" (click)="loadOptions()">Tải lại bộ lọc</button>
@@ -26,26 +25,30 @@
     <button type="submit" [disabled]="loading()">Áp dụng</button>
     @if (!training()) {
       <button type="button" (click)="export()" [disabled]="loading() || exporting() || !!error() || !report()">
-        {{ exporting() ? 'Đang xuất…' : 'Xuất CSV' }}
+        {{ exporting() ? 'Đang xuất…' : 'Xuất Excel' }}
       </button>
     }
   </form>
   @if (exportError()) { <p role="alert" class="hr-error">{{ exportError() }}</p> }
 </section>
 @if (!training()) {
+  <div class="sp-overview-bento"><div class="sp-overview-layout">
   @if (loading()) {
     <div class="sp-bento-loading" role="status">Đang tải dữ liệu… <span class="sp-skeleton" aria-hidden="true"></span></div>
   } @else if (!error() && report(); as data) {
     @if (totals(); as summary) {
-      <dl class="sp-metrics" aria-label="Chỉ số năng lực toàn hệ thống">
+      <dl class="sp-metrics sp-dashboard-kpis" aria-label="Chỉ số năng lực toàn hệ thống">
         <div spMetric icon="users-round" label="Nhân viên" [value]="summary.employees"></div>
         <div spMetric icon="list-checks" label="Kỹ năng chính thức" [value]="summary.confirmed"></div>
         <div spMetric icon="award" label="Chờ bổ sung minh chứng" [value]="summary.evidenceRequested"></div>
         <div spMetric icon="clock" label="Đề xuất đang xét duyệt" [value]="summary.pendingManager + summary.pendingHr" [detail]="summary.pendingManager + ' chờ Manager · ' + summary.pendingHr + ' chờ HR'"></div>
         <div spMetric icon="target" label="Yêu cầu kỹ năng còn thiếu" [value]="data.missingRequirements"></div>
       </dl>
+      <sp-dashboard-donuts [charts]="dashboardCharts()" />
     }
   }
+  <sp-dashboard-hub role="HR" [compact]="true" />
+  </div></div>
 }
 @if (loading()) {
   @if (training()) { <p role="status">Đang tải dữ liệu…</p> }

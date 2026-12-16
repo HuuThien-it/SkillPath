@@ -46,6 +46,8 @@ export class NotificationBellComponent {
   private readonly destroy = inject(DestroyRef);
   private readonly menu = viewChild<ElementRef<HTMLDetailsElement>>('menu');
   private readonly bell = viewChild<ElementRef<HTMLElement>>('bell');
+  private hasCount = false;
+  private pulse?: Animation;
   readonly count = signal(0);
   readonly items = signal<NotificationItem[]>([]);
   readonly busy = signal(false);
@@ -55,7 +57,20 @@ export class NotificationBellComponent {
     merge(timer(0, 30_000), this.api.changed).pipe(
       exhaustMap(() => this.api.count().pipe(catchError(() => EMPTY))),
       takeUntilDestroyed(this.destroy)
-    ).subscribe(value => this.count.set(value.count));
+    ).subscribe(value => {
+      const increased = this.hasCount && value.count > this.count();
+      this.hasCount = true;
+      this.count.set(value.count);
+      if (increased && typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const icon = this.host.nativeElement.querySelector('summary sp-icon');
+        this.pulse?.cancel();
+        this.pulse = icon?.animate([
+          { transform: 'rotate(0deg)' }, { transform: 'rotate(12deg)' },
+          { transform: 'rotate(-10deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0deg)' }
+        ], { duration: 420, easing: 'ease-in-out' });
+      }
+    });
+    this.destroy.onDestroy(() => this.pulse?.cancel());
   }
 
   @HostListener('document:pointerdown', ['$event'])

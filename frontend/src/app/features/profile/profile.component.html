@@ -1,7 +1,9 @@
-<section class="rv-profile-page">
+<section class="rv-profile-page" [class.rv-profile-page--employee]="employee">
   <header class="rv-profile-intro">
-    <div><h1>Hồ sơ cá nhân</h1></div>
-    <button type="button" class="rv-btn rv-btn-secondary" (click)="load()" [disabled]="loading() || saving() || editing()">Tải lại</button>
+    <div><h1>Hồ sơ cá nhân</h1>
+      @if (employee) { <p>Theo dõi thông tin công việc, năng lực và hành trình phát triển của bạn.</p> }
+    </div>
+    <button type="button" class="rv-btn rv-btn-secondary" (click)="refresh()" [disabled]="loading() || saving() || editing() || employeeLoading()">Tải lại</button>
   </header>
 
   <p class="rv-profile-alert rv-profile-alert-error" *ngIf="error()" role="alert">{{ error() }}</p>
@@ -9,20 +11,27 @@
   <p class="rv-profile-alert" *ngIf="loading()" role="status">Đang tải thông tin hồ sơ...</p>
 
   <ng-container *ngIf="profile() as person">
-    <div class="rv-profile-hero">
+    <div class="rv-profile-hero" [class.sp-profile-original-hero]="employee">
       <sp-avatar [userId]="person.id" [name]="person.fullName" [size]="72" />
       <div class="rv-hero-details"><h2>{{ person.fullName }}</h2><p>{{ person.username }} · {{ person.role }}</p><span class="rv-status" [class.rv-status-inactive]="!person.active">{{ person.active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}</span></div>
-      <div class="rv-hero-actions"><button type="button" class="rv-btn rv-btn-hero" *ngIf="!editing()" (click)="beginEdit()">Chỉnh sửa hồ sơ</button><span *ngIf="editing()" class="rv-edit-badge">Đang chỉnh sửa</span></div>
+      <div class="rv-hero-actions"><button type="button" class="rv-btn rv-btn-hero" *ngIf="!editing()" (click)="beginEdit(); profileInformation.scrollIntoView({block: 'start'})">Chỉnh sửa hồ sơ</button><span *ngIf="editing()" class="rv-edit-badge">Đang chỉnh sửa</span></div>
+      @if (employee) {
+        <div class="sp-profile-roadmap-art" aria-hidden="true">
+          <img class="sp-hero-float" src="illustrations/roadmap-steps.svg" width="380" height="214" alt="" />
+        </div>
+      }
     </div>
 
     <nav class="sp-settings-nav" aria-label="Mục cài đặt">
+      @if (employee) { <a routerLink="/profile" fragment="profile-overview">Tổng quan năng lực</a> }
       <a routerLink="/profile" fragment="profile-information">Hồ sơ</a>
       <a routerLink="/profile" fragment="profile-avatar">Ảnh đại diện</a>
       <a routerLink="/profile" fragment="profile-security">Bảo mật</a>
       <a routerLink="/notifications">Thông báo</a>
     </nav>
+    @if (employee) { <ng-container *ngTemplateOutlet="employeeOverview" /> }
     <div class="rv-profile-grid">
-      <section class="rv-profile-card" id="profile-information">
+      <section class="rv-profile-card" id="profile-information" #profileInformation>
         <div class="rv-card-head"><div><h2>{{ editing() ? 'Chỉnh sửa thông tin' : 'Thông tin cá nhân' }}</h2><p>{{ editing() ? 'Những thay đổi chỉ được lưu khi bạn nhấn Lưu thay đổi.' : 'Thông tin liên hệ và giới thiệu đang được lưu trong hồ sơ của bạn.' }}</p></div></div>
                 <p class="sp-google-email-notice">Đăng nhập bằng Google: lưu email Gmail chính xác trong hồ sơ. Lần đầu chọn Google tại trang đăng nhập, SkillPath sẽ xác minh Google và tự nhận diện tài khoản theo email, không cần liên kết thủ công.</p>
         <ng-container *ngIf="!editing(); else editForm">
@@ -69,51 +78,99 @@
   </ng-container>
 </section>
 
-@if (employee) {
-  @if (employeeLoading()) { <p role="status">Đang tải hồ sơ năng lực…</p> }
-  @if (employeeError()) {
-    <p role="alert">Không thể tải thông tin công việc và hồ sơ năng lực.</p>
-    <button type="button" (click)="loadEmployee()">Tải lại</button>
-  }
-  @if (employment(); as work) {
-    <section class="employee-card">
-      <h2>Thông tin công việc</h2>
-      <dl>
-        <dt>Phòng ban</dt><dd>{{ work.department ?? 'Chưa xếp phòng' }}</dd>
-        <dt>Manager phụ trách</dt><dd>{{ work.assignmentStatus === 'ASSIGNED' ? work.manager : 'Chưa có phân công hiệu lực' }}</dd>
-        <dt>Vị trí hiện tại</dt><dd>{{ work.position ?? 'Chưa có vị trí' }}</dd>
+<ng-template #employeeOverview>
+  <section class="self-overview" id="profile-overview" aria-label="Tổng quan năng lực cá nhân">
+    @if (employeeLoading()) { <p class="sp-bento-loading" role="status">Đang tải hồ sơ năng lực…</p> }
+    @else if (employeeError()) {
+      <p role="alert">Không thể tải thông tin công việc và hồ sơ năng lực.</p>
+      <button class="sp-button" type="button" (click)="loadEmployee()">Tải lại</button>
+    } @else if (employment(); as work) {
+      <dl class="self-work-facts" aria-label="Thông tin công việc">
+        <div><sp-icon name="building-2" /><div><dt>Phòng ban</dt><dd>{{ work.department ?? 'Chưa xếp phòng' }}</dd></div></div>
+        <div><sp-icon name="briefcase-business" /><div><dt>Vị trí hiện tại</dt><dd>{{ work.position ?? 'Chưa có vị trí' }}</dd></div></div>
+        <div><sp-icon name="users" /><div><dt>Manager phụ trách</dt><dd>{{ work.assignmentStatus === 'ASSIGNED' ? (work.manager ?? 'Chưa xác định') : 'Chưa có phân công hiệu lực' }}</dd></div></div>
       </dl>
-    </section>
-    <section class="employee-card">
-      <h2>Kỹ năng và chứng chỉ</h2>
-      <h3>Kỹ năng chính thức</h3>
-      <ul class="employee-list">
-        @for (skill of skills(); track skill.skillId) { <li>{{ skill.skillName }} · Cấp {{ skill.level }}/5</li> }
-        @empty { <li>Chưa có kỹ năng được HR xác nhận.</li> }
-      </ul>
-      <h3>Chứng chỉ và minh chứng</h3>
-      <ul class="employee-list">
-        @for (file of evidence(); track file.id) { <li>{{ file.title }}</li> }
-        @empty { <li>Chưa có chứng chỉ hoặc minh chứng.</li> }
-      </ul>
-      <div class="employee-controls">
-        <a routerLink="/my-skills">Xem kỹ năng</a>
-        <a routerLink="/evidence">Xem minh chứng</a>
+      <dl class="self-kpis" aria-label="Chỉ số hồ sơ cá nhân">
+        <div><span class="self-kpi-icon"><sp-icon name="layers" /></span><div><dt>Kỹ năng chính thức</dt><dd>{{ skills().length }}</dd></div></div>
+        <div><span class="self-kpi-icon self-blue"><sp-icon name="award" /></span><div><dt>Chứng chỉ / minh chứng</dt><dd>{{ evidence().length }}</dd></div></div>
+        <div><span class="self-kpi-icon"><sp-icon name="graduation-cap" /></span><div><dt>Lượt học hoàn thành</dt><dd>{{ completedTraining() ?? '—' }}</dd></div></div>
+        <div><span class="self-kpi-icon self-green"><sp-icon name="briefcase-business" /></span><div><dt>Dự án trong hồ sơ</dt><dd>{{ projects().length }}</dd></div></div>
+      </dl>
+      <div class="self-bento">
+        <section class="self-card self-skills">
+          <header class="self-card-heading"><h2><sp-icon name="layers" /> Kỹ năng chính thức</h2><span>{{ skills().length }} kỹ năng</span></header>
+          @if (skills().length) {
+            <ul class="self-skill-grid">
+              @for (skill of skills().slice(0, 8); track skill.skillId) {
+                <li><div class="self-skill-name"><strong>{{ skill.skillName }}</strong><span>{{ skill.level }}/5</span></div><meter min="0" max="5" [value]="skill.level" [attr.aria-label]="skill.skillName + ' — cấp chính thức ' + skill.level + ' trên 5'"></meter></li>
+              }
+            </ul>
+            @if (skills().length > 8) {
+              <details class="self-more"><summary>Xem {{ skills().length - 8 }} kỹ năng còn lại</summary>
+                <ul class="self-skill-grid">
+                  @for (skill of skills().slice(8); track skill.skillId) {
+                    <li><div class="self-skill-name"><strong>{{ skill.skillName }}</strong><span>{{ skill.level }}/5</span></div><meter min="0" max="5" [value]="skill.level" [attr.aria-label]="skill.skillName + ' — cấp chính thức ' + skill.level + ' trên 5'"></meter></li>
+                  }
+                </ul>
+              </details>
+            }
+          } @else { <p class="self-empty">Chưa có kỹ năng được HR xác nhận.</p> }
+          <a class="self-link" routerLink="/my-skills">Xem kỹ năng và đề xuất <sp-icon name="chevron-right" /></a>
+        </section>
+        <section class="self-card self-evidence">
+          <header class="self-card-heading"><h2><sp-icon name="award" /> Chứng chỉ và minh chứng</h2><span>{{ evidence().length }} mục</span></header>
+          <ul class="self-evidence-list">
+            @for (file of evidence().slice(0, 5); track file.id) { <li><sp-icon name="award" /><span>{{ file.title }}</span></li> }
+            @empty { <li class="self-empty">Chưa có chứng chỉ hoặc minh chứng.</li> }
+          </ul>
+          @if (evidence().length > 5) {
+            <details class="self-more"><summary>Xem {{ evidence().length - 5 }} mục còn lại</summary><ul class="self-evidence-list">
+              @for (file of evidence().slice(5); track file.id) { <li><sp-icon name="award" /><span>{{ file.title }}</span></li> }
+            </ul></details>
+          }
+          <a class="self-link" routerLink="/evidence">Xem minh chứng <sp-icon name="chevron-right" /></a>
+        </section>
+        <section class="self-card self-experience">
+          <header class="self-card-heading"><h2><sp-icon name="clipboard-list" /> Kinh nghiệm tự khai</h2><span>{{ experience().length }} mục</span></header>
+          <p class="self-note">Nội dung do bạn cung cấp trong các đề xuất kỹ năng; không thay thế cấp độ được HR xác nhận.</p>
+          <ul class="self-experience-list">
+            @for (entry of experience().slice(0, 3); track entry.id) { <li><strong>{{ entry.skillName }}</strong><span>{{ entry.experience }}</span></li> }
+            @empty { <li class="self-empty">Chưa có mô tả kinh nghiệm trong đề xuất kỹ năng.</li> }
+          </ul>
+          @if (experience().length > 3) {
+            <details class="self-more"><summary>Xem {{ experience().length - 3 }} mục còn lại</summary><ul class="self-experience-list">
+              @for (entry of experience().slice(3); track entry.id) { <li><strong>{{ entry.skillName }}</strong><span>{{ entry.experience }}</span></li> }
+            </ul></details>
+          }
+        </section>
+        <section class="self-card self-training">
+          <header class="self-card-heading"><h2><sp-icon name="graduation-cap" /> Đào tạo và phát triển</h2></header>
+          <div class="self-training-banner"><sp-icon name="graduation-cap" /><div>
+            <strong>{{ completedTraining() === null ? 'Quá trình đào tạo' : completedTraining() + ' lượt học đã hoàn thành' }}</strong>
+            <p>{{ completedTraining() === null ? 'Chưa tải được số lượt hoàn thành. Bạn vẫn có thể mở lịch sử đào tạo.' : 'Theo dõi kết quả học tập và đề xuất công nhận năng lực.' }}</p>
+          </div></div>
+          <sp-training-recognition />
+          <a class="self-link" routerLink="/training">Mở học tập của tôi <sp-icon name="chevron-right" /></a>
+        </section>
+        <section class="self-card self-projects">
+          <header class="self-card-heading"><h2><sp-icon name="briefcase-business" /> Lịch sử dự án</h2><a class="self-link" routerLink="/projects">Quản lý dự án <sp-icon name="chevron-right" /></a></header>
+          @for (project of projects(); track project.id) {
+            <article class="self-project">
+              <div class="self-project-title"><span class="self-kpi-icon"><sp-icon name="briefcase-business" /></span><div><h3>{{ project.name }}</h3><p>{{ project.description }}</p>
+                @if (project.source === 'STAFFING') { <span class="self-source">Dự án nội bộ · SkillPath ghi nhận</span> }
+              </div></div>
+              <dl class="self-project-facts">
+                <div><dt>Vai trò</dt><dd>{{ project.projectRole }}</dd></div>
+                <div><dt>Trạng thái</dt><dd><span class="self-project-state" [class.self-state-completed]="project.status === 'COMPLETED'" [class.self-state-cancelled]="project.status === 'CANCELLED'">{{ project.status === 'ONGOING' ? 'Đang thực hiện' : project.status === 'COMPLETED' ? 'Đã hoàn thành' : 'Đã hủy' }}</span></dd></div>
+                <div><dt>Thời gian</dt><dd>{{ project.startedOn | date:'dd.MM.yyyy' }} @if (project.endedOn; as end) { – {{ end | date:'dd.MM.yyyy' }} }</dd></div>
+                @if (project.technologies) { <div><dt>Công nghệ</dt><dd>{{ project.technologies }}</dd></div> }
+                @if (project.skills.length) { <div class="self-project-skills"><dt>Kỹ năng liên quan</dt><dd>@for (skill of project.skills; track skill.id) { <span>{{ skill.name }}</span> }</dd></div> }
+              </dl>
+              @if (project.outcome) { <p class="self-project-outcome"><strong>Kết quả</strong> · {{ project.outcome }}</p> }
+            </article>
+          } @empty { <p class="self-empty">Chưa có dự án trong hồ sơ.</p> }
+        </section>
       </div>
-    </section>
-    <section class="employee-card">
-      <h2>Kinh nghiệm tự khai</h2>
-      <ul class="employee-list">
-        @for (entry of experience(); track entry.id) { <li>{{ entry.skillName }} · {{ entry.experience }}</li> }
-        @empty { <li>Chưa có mô tả kinh nghiệm trong đề xuất kỹ năng.</li> }
-      </ul>
-    </section>
-    <sp-training-recognition />
-    <section class="employee-card">
-      <h2>Lịch sử dự án</h2>
-      @for (project of projects(); track project.id) { <app-project-summary [project]="project" /> }
-      @empty { <p>Chưa có dự án trong hồ sơ.</p> }
-      <a routerLink="/projects">Quản lý dự án</a>
-    </section>
-  }
-}
+    }
+  </section>
+</ng-template>

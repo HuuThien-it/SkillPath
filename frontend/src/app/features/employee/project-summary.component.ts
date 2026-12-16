@@ -12,8 +12,8 @@ import { EmployeeProject, projectStatuses } from './employee.models';
       <p class="sp-status">Tham gia dự án nội bộ · SkillPath ghi nhận</p>
     }
     <p>{{ project().projectRole }} · {{ statuses[project().status] }}</p>
-    <p>{{ project().startedOn | date:'dd/MM/yyyy' }}
-      @if (project().endedOn; as end) { – {{ end | date:'dd/MM/yyyy' }} }
+    <p>{{ project().startedOn | date:'dd.MM.yyyy' }}
+      @if (project().endedOn; as end) { – {{ end | date:'dd.MM.yyyy' }} }
     </p>
     <p class="employee-preline">{{ project().description }}</p>
     @if (project().technologies) { <p>Công nghệ · {{ project().technologies }}</p> }

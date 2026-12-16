@@ -59,7 +59,7 @@
     <form class="sp-filters" (ngSubmit)="save()">
       <label>Tên bộ lọc <input name="filterLabel" [(ngModel)]="label" maxlength="100"></label>
       <button class="sp-button" type="submit" [disabled]="loading() || !label.trim()">Lưu bộ lọc</button>
-      <button class="sp-button" type="button" (click)="export()" [disabled]="loading() || !page.total">Xuất CSV</button>
+      <button class="sp-button" type="button" (click)="export()" [disabled]="loading() || !page.total">Xuất Excel</button>
     </form>
     @if (!page.total) { <p class="sp-empty" role="status">Không tìm thấy nhân viên phù hợp.</p> }
     @else {
