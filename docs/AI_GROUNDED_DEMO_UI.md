@@ -1,0 +1,5 @@
+# V3.6B.4c.3 — Synthetic Grounded Demo UI
+
+Separate panel below local references; the existing animated two-mode switch remains intact. Fixed questions for gap and roadmap only; explicit consent per request. No local lookup question, reference, personal data or chat history is sent by this panel. Backend selects synthetic example and enforces JWT and demo flags. Response parser checks exact status, one expected synthetic ID and version, bounded text, no generated citation markup. Display source as text, not a verified fact or SRS quote. No persistence, no automatic provider call or retry. Cancellation/route exit unsubscribes browser request; provider processing may continue. Demo feature requires SKILLPATH_AI_ENABLED, SKILLPATH_AI_CHAT_ENABLED and SKILLPATH_AI_GROUNDED_DEMO_ENABLED; enabling chat also enables existing opt-in free demo chat. No employee DB integration.
+
+QA: node --test scripts/*.test.cjs; npm run build. Browser verify disabled and enabled modes, consent, both examples for allowed role, denied Admin role, error/cancel, source and dark/mobile. Parser tests are not DOM or provider tests. Model output correctness requires human review.

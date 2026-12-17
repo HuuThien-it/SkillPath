@@ -2,10 +2,11 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, Subscription, timeout } from 'rxjs';
+import { GroundedDemoComponent } from './grounded-demo.component';
 import { KnowledgeLookup, KNOWLEDGE_QUESTION_LIMIT, parseKnowledgeLookup, validKnowledgeQuestion } from './knowledge-lookup';
 
 @Component({
-  selector: 'sp-knowledge-lookup', standalone: true,
+  selector: 'sp-knowledge-lookup', standalone: true, imports: [GroundedDemoComponent],
   template: `
     <section class="lookup" aria-labelledby="knowledge-heading">
       <div class="heading"><div><small>SKILLPATH · KNOWLEDGE BASE</small><h2 id="knowledge-heading">Tra cứu kiến thức SkillPath</h2></div><span class="local">Cục bộ · Không dùng Gemini</span></div>
@@ -34,7 +35,8 @@ import { KnowledgeLookup, KNOWLEDGE_QUESTION_LIMIT, parseKnowledgeLookup, validK
           }
         </div>
       }
-    </section>`,
+    </section>
+    <sp-grounded-demo />`,
   styles: [`
     :host{display:block;min-width:0;color:var(--sp-text,#282043)}
     .lookup{display:grid;gap:16px;min-width:0;overflow-wrap:anywhere;border:1px solid var(--sp-control-border,#ded6ee);border-radius:18px;background:var(--sp-surface,#fff);padding:clamp(14px,3vw,24px)}
