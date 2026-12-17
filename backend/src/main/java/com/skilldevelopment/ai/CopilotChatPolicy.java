@@ -1,5 +1,6 @@
 package com.skilldevelopment.ai;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,9 +31,13 @@ final class CopilotChatPolicy {
     }
     private static String checked(String raw, int limit) {
         if (raw == null || raw.length() > limit || raw.isBlank()
-                || raw.codePoints().anyMatch(c -> Character.isISOControl(c) && c != '\n' && c != '\r' && c != '\t'))
+                || raw.codePoints().anyMatch(c -> (Character.isISOControl(c) && c != '\n' && c != '\r' && c != '\t')
+                    || Character.getType(c) == Character.FORMAT || Character.getType(c) == Character.SURROGATE))
             throw new IllegalArgumentException("INVALID_CHAT_TEXT");
-        if (SENSITIVE.matcher(raw).find()) throw new IllegalArgumentException("POSSIBLE_SENSITIVE_TEXT");
+        // Normalize for inspection only; preserve the original permitted text in the request.
+        String inspected = Normalizer.normalize(raw, Normalizer.Form.NFKC);
+        if (SENSITIVE.matcher(raw).find() || SENSITIVE.matcher(inspected).find())
+            throw new IllegalArgumentException("POSSIBLE_SENSITIVE_TEXT");
         return raw.strip();
     }
     private static Map<String, Object> content(String role, String text) {
