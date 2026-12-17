@@ -66,6 +66,7 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
     {path: '/training', label: 'Học tập của tôi', icon: 'graduation-cap', roles: employee},
     {path: '/manager/development', label: 'Phát triển năng lực', icon: 'trending-up', roles: manager},
     {path: '/hr/training', label: 'Nhu cầu đào tạo', icon: 'graduation-cap', roles: hr},
+    {path: '/career-coach', label: 'Career Coach', icon: 'target', roles: employee},
     {path: '/roadmap', label: 'Lộ trình phát triển', icon: 'route', roles: employee},
     {path: '/job-recommendations', label: 'Gợi ý vị trí công việc', icon: 'lightbulb', roles: employee}
   ]},

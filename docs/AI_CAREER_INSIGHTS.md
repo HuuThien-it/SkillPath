@@ -1,0 +1,7 @@
+# V3.6C.1 — Personal skill intelligence
+
+`GET /api/ai/career/positions/{positionId}/insights` is an EMPLOYEE-only, no-store, read-only endpoint. It uses the authenticated JWT subject with the existing PositionService.analyze, not a client employee identifier. Context API is unchanged. No provider, migration or new dependencies.
+
+Fields: positionId, positionName, totalRequired, achieved, unconfirmed, needsImprovement, coveragePercent, totalGapLevels, priorities. Zero confirmed level means no recorded confirmed skill, not demonstrated inability. Coverage is the existing percentage of fully met requirements, not probability of hiring or readiness prediction. Total gap is the sum of nonnegative level deficits, not hours or a validated measurement of effort. Priorities include only outstanding skills; sort by descending gap, descending required level, then ascending ID. This is a simple guidance heuristic, not an employment decision or personalized learning prerequisite graph. Inconsistent or invalid analysis returns HTTP 409 without exposing raw data. Existing 400/404/409 position errors remain unchanged.
+
+Eight logic tests cover counts, ordering, missing skills, above-target levels, immutability and invalid inputs. Four HTTP methods verify authentication, roles, isolation, revoked tokens and read-only operation with H2 and mocked Gemini. MySQL live acceptance is separate. Run `mvn "-Dtest=CareerSkillInsightsTest,CareerInsightsHttpTest,CareerContextHttpTest" test` and `mvn test`.

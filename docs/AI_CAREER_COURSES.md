@@ -1,0 +1,9 @@
+# V3.6C.4 - Local course recommendations
+
+`GET /api/ai/career/positions/{positionId}/courses` is EMPLOYEE-only and uses the authenticated JWT subject; the position ID selects an active framework, never an employee. It reuses PositionService and CareerLearningPlan in a read-only repeatable-read transaction. Existing HR catalog and Employee Roadmap APIs remain unchanged. Responses are no-store.
+
+For each outstanding skill in plan priority order, return up to three active catalog courses for active skills whose target level is greater than the confirmed level and no greater than the required level. Order by ascending target level (next level first if available), then ascending course ID. SQL window ranking bounds output to at most 600 course records; Java validates level range and preserves plan order. Each row includes a course ID, title, target level, optional validated HTTPS URL and nextLevel flag. Empty course lists mean no matching active course, not no learning opportunities. A fully achieved framework has no outstanding recommendations. Links are not fetched or verified for trust, content or availability. A level zero indicates no confirmed level, not absence of ability.
+
+This is a local rule-based recommendation, not Gemini-generated content, an enrollment, a personnel decision, or a guarantee of suitability. No prerequisite or duration inference, enrollment history filtering, external browsing, database writes or migration. HR/Manager still control training assignment through existing APIs. Employee can use the existing training/roadmap workflows separately. Catalog options and skill levels may change after reading.
+
+Verification: eight logic tests and six HTTP/JWT/H2 tests. HTTP test verifies Gemini is not called. SQL uses MySQL 8 window functions and needs actual MySQL runtime QA as well as Maven regression before release. No new dependencies.
