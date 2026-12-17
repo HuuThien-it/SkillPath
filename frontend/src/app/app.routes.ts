@@ -45,6 +45,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/copilot/copilot.component').then(m => m.CopilotComponent)
       },
       {
+        path: 'career-coach',
+        title: 'Career Coach | SkillPath',
+        canActivate: [employeeGuard],
+        loadComponent: () => import('./features/career-coach/career-coach.component').then(m => m.CareerCoachComponent)
+      },
+      {
         path: 'talent-analytics',
         title: 'Phân tích nhân tài | SkillPath',
         canActivate: [staffingGuard('ADMIN', 'HR', 'MANAGER')],

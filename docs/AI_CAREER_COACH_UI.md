@@ -1,0 +1,7 @@
+# V3.6C.6 - Career Coach UI
+
+Employee-only lazy route `/career-coach`, under Development in the sidebar. It uses the existing employee guard and authenticated HTTP client, GET `/api/positions` and GET `/api/ai/career/positions/{positionId}/coach`. It does not send an employee identifier or use the provider. Displays skill coverage (rounded), level completion, exact counts, skill map, guidance, learning milestones and bounded HR catalog results. Completion and all-met status are distinct from rounded coverage. Level zero means unconfirmed, not incapable. No write, enroll, approval, or automatic personnel decision.
+
+Data held only in component memory; invalidated on session/role change or position change. Requests are unsubscribed and stale responses ignored on clear/change/destroy. Unsubscribe does not guarantee server execution stops. Response parser validates version, IDs, levels, related counts, milestones and catalog scope. HTTPS URL syntax screening is not a guarantee of external resource safety. External links use no-referrer/noopener; no automatic fetch. Existing synthetic Gemini demo remains on Copilot, linked without personal data.
+
+QA: run `node --test scripts/*.test.cjs`, `npm run build`, `npm audit --omit=dev`. Browser: Employee selects target, exact data from MySQL QA, multiple targets, no courses, no gap, no framework, reload/cancel, logout and role switch, non-Employee direct route, light/dark and 360px, check no Gemini calls. Existing Copilot unchanged. No full Angular or browser test is implied by the parser unit tests.

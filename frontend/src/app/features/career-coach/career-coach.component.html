@@ -1,0 +1,36 @@
+@if (allowed()) {
+<main class="coach">
+  <header class="hero">
+    <div class="hero-mark" aria-hidden="true">CC</div>
+    <div><span class="eyebrow">SKILLPATH · CAREER INTELLIGENCE</span><h1>Career Coach</h1><p>Hiểu năng lực hiện tại. Xây dựng mục tiêu phát triển phù hợp.</p></div>
+    <span class="local">Phân tích nội bộ</span>
+  </header>
+  <section class="panel chooser" aria-labelledby="target-label">
+    <div><h2 id="target-label">Vị trí mục tiêu</h2><p>Chọn vị trí để phân tích từ kỹ năng đã được xác nhận.</p></div>
+    @if (loadingList()) {<p role="status">Đang tải vị trí…</p>}
+    @else if (listError()) {<p role="alert">{{listError()}}</p><button type="button" (click)="loadPositions()">Tải lại</button>}
+    @else if (!positions().length) {<p>Chưa có vị trí đang hoạt động.</p><button type="button" (click)="loadPositions()">Tải lại</button>}
+    @else {<div class="controls"><label><span class="sr-only">Chọn vị trí</span><select [value]="selected() ?? ''" (change)="select($any($event.target).value)"><option value="">Chọn vị trí mục tiêu</option>@for (p of positions();track p.id){<option [value]="p.id">{{p.name}}</option>}</select></label><button type="button" class="primary" [disabled]="selected()===null || loading()" (click)="analyze()">{{loading()?'Đang phân tích…':'Phân tích năng lực'}}</button><button type="button" (click)="loadPositions()">Tải lại vị trí</button></div>}
+    @if (loading()){<div class="loading" role="status">Đang đọc dữ liệu năng lực… <button type="button" (click)="clear()">Dừng chờ</button></div>}
+    @if (error()){<p class="error" role="alert">{{error()}}</p>}
+  </section>
+  @if (result(); as r) {
+    <section class="result-head"><div><span class="eyebrow">KẾT QUẢ PHÂN TÍCH</span><h2>{{r.positionName}}</h2><p>{{r.allMet?'Đạt toàn bộ yêu cầu':'Đang phát triển năng lực'}}</p></div><button type="button" (click)="clear()">Xóa kết quả</button></section>
+    <div class="metrics">
+      <section class="panel metric"><span>Skill Coverage</span><strong>{{r.coverage}}%</strong><progress [value]="r.achieved" [max]="r.total" aria-label="Kỹ năng đạt yêu cầu"></progress><small>{{r.achieved}}/{{r.total}} kỹ năng đạt chuẩn (tỷ lệ làm tròn)</small></section>
+      <section class="panel metric"><span>Level Completion</span><strong>{{r.completion}}%</strong><progress [value]="r.completion" max="100" aria-label="Mức hoàn thành cấp độ"></progress><small>Còn {{r.remaining}} đơn vị cấp độ</small></section>
+      <section class="panel metric"><span>Kỹ năng cần phát triển</span><strong>{{r.total-r.achieved}}</strong><small>{{r.unconfirmed}} chưa xác nhận · {{r.needsImprovement}} cần nâng cấp</small></section>
+      <section class="panel metric"><span>Khóa học phù hợp</span><strong>{{r.totalCourses}}</strong><small>Từ danh mục HR đang hoạt động</small></section>
+    </div>
+    <section class="panel guidance"><span class="eyebrow">GỢI Ý THEO QUY TẮC NỘI BỘ</span><h2>Hướng phát triển tiếp theo</h2><p>{{r.summary}}</p><strong>{{r.nextStep}}</strong><p>{{r.catalogNotice}}</p></section>
+    <section class="panel"><h2>Bản đồ năng lực</h2><p>Cấp 0 nghĩa là chưa có kỹ năng được xác nhận, không phải không có năng lực.</p><div class="skills">@for(s of r.skills;track s.skillId){<article class="skill"><div class="line"><strong>{{s.name}}</strong><span>Cấp {{s.confirmedLevel}}/{{s.requiredLevel}}</span></div><div class="bar" aria-hidden="true"><div class="target" [style.width.%]="s.requiredLevel*20"></div><div class="actual" [class.met]="s.gap===0" [style.width.%]="s.confirmedLevel*20"></div></div><small>{{s.gap===0?'Đạt yêu cầu':s.confirmedLevel===0?'Chưa xác nhận · thiếu '+s.gap+' cấp':'Cần cải thiện '+s.gap+' cấp'}}</small></article>}</div></section>
+    <section class="panel"><h2>Kế hoạch học tập cá nhân</h2><p>Đề xuất theo khoảng cách kỹ năng, chưa ghi danh hoặc tạo lộ trình.</p>
+      @if(!r.plans.length){<p class="empty">Không còn khoảng cách cấp độ cần bù cho vị trí này.</p>}
+      @for(p of r.plans;track p.skillId){<details class="plan"><summary><span class="priority">{{p.priority}}</span><span><strong>{{p.skillName}}</strong><small>Cấp {{p.confirmedLevel}} → {{p.requiredLevel}} · {{p.courses.length}} khóa học</small></span></summary><div class="plan-body"><h3>Mục tiêu theo cấp</h3><ol>@for(level of p.milestones;track level){<li><strong>Cấp {{level}}</strong> — Đối chiếu yêu cầu, thực hành, chuẩn bị minh chứng, đề nghị xét duyệt.</li>}</ol><h3>Khóa học được đề xuất</h3>@if(!p.courses.length){<p class="empty">Chưa có khóa học phù hợp. Trao đổi với HR hoặc Manager.</p>}@for(c of p.courses;track c.courseId){<article class="course"><div><strong>{{c.title}}</strong><small>Cấp {{c.targetLevel}}{{c.nextLevel?' · Cấp tiếp theo':''}}</small></div>@if(c.resourceUrl){<a [href]="c.resourceUrl" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Mở tài liệu</a>}</article>}</div></details>}
+      <div class="links"><a routerLink="/roadmap">Lộ trình phát triển</a><a routerLink="/my-skills">Kỹ năng của tôi</a><a routerLink="/training">Học tập của tôi</a></div>
+    </section>
+    <p class="footnote">{{r.notice}}</p>
+  } @else if (!loading()) {<section class="panel empty"><h2>Bắt đầu từ một mục tiêu</h2><p>Chọn vị trí và bấm Phân tích năng lực để xem kết quả.</p></section>}
+  <aside class="panel privacy"><h2>Riêng tư theo thiết kế</h2><p>Career Coach xử lý dữ liệu cá nhân trên máy chủ SkillPath, không sử dụng Gemini để chấm điểm. Bạn có thể mở Copilot để thử riêng các ví dụ học tập giả lập đã được cung cấp.</p><a routerLink="/ai-copilot">Mở Copilot — demo riêng biệt</a></aside>
+</main>
+} @else {<p role="status">Career Coach dành cho tài khoản nhân viên đang đăng nhập.</p>}
