@@ -1,0 +1,11 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const ts=require('typescript');
+const src=fs.readFileSync(path.join(__dirname,'../src/app/features/copilot/grounded-demo.ts'),'utf8');const mod={exports:{}};new Function('module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod,mod.exports);
+const {demoRequest,parseDemoResult}=mod.exports;const id='demo-gap-01';const source={id,title:'Ví dụ giả lập',excerpt:'Cấp 2 và mục tiêu 4',version:'synthetic-demo-v1'};const response={status:'DEMO_ANSWER',notice:'Demo',answer:'Khoảng cách là 2 cấp.',sources:[source]};
+test('fixed request only',()=>{assert.deepEqual(demoRequest(id,true),{question:'Skill Gap được tính như thế nào?',confirmed:true});assert.equal(demoRequest('demo-roadmap-01',true).question,'Roadmap được tạo từ đâu?');});
+test('explicit consent and known selection',()=>{assert.throws(()=>demoRequest(id,false));assert.throws(()=>demoRequest('other',true));});
+test('accepts bounded synthetic answer',()=>assert.deepEqual(parseDemoResult(response,id),response));
+test('no answer is distinct',()=>{const v={status:'NO_ANSWER',notice:'No match',answer:'',sources:[]};assert.deepEqual(parseDemoResult(v,id),v);});
+test('rejects invalid status or inconsistent sources',()=>{for(const v of [null,{}, {...response,status:'NO_ANSWER'}, {...response,sources:[]},{...response,sources:[source,source]}])assert.throws(()=>parseDemoResult(v,id));});
+test('rejects wrong source or version',()=>{for(const s of [{...source,id:'demo-roadmap-01'},{...source,version:'private'},{...source,excerpt:''}])assert.throws(()=>parseDemoResult({...response,sources:[s]},id));});
+test('rejects malformed answer',()=>{for(const answer of ['','x'.repeat(2001),'https://example.com','[1]','<img>','x\u0000','x\u202e'])assert.throws(()=>parseDemoResult({...response,answer},id));});
+test('drops untrusted extra fields',()=>{assert.deepEqual(parseDemoResult({...response,verified:true,sources:[{...source,url:'https://example.com'}]},id),response);});

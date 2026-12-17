@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { KnowledgeLookupComponent } from './knowledge-lookup.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, Subscription } from 'rxjs';
 import { Block, formatAnswer, normalizeTopic } from './copilot-format';
@@ -11,7 +12,7 @@ interface Topic { id: string; label: string; question: string; history?: ChatTur
 interface Catalog { ready: boolean; model: string; mode: string; topics: Topic[]; chatEnabled: boolean; }
 interface Message { id: number; topic: Topic; answer: string; model: string; blocks: Block[]; cached: boolean; elapsedMs: number; firstTextMs: number; }
 @Component({
-  selector: 'sp-copilot', standalone: true, imports: [NgTemplateOutlet],
+  selector: 'sp-copilot', standalone: true, imports: [NgTemplateOutlet, KnowledgeLookupComponent],
   templateUrl: './copilot.component.html', styleUrl: './copilot.component.css'
 })
 export class CopilotComponent {
@@ -29,6 +30,7 @@ export class CopilotComponent {
   readonly lastTopic = signal<Topic | null>(null);
   readonly error = signal('');
   readonly feedback = signal('');
+  readonly mode = signal<'chat' | 'knowledge'>('chat');
   readonly query = signal('');
   readonly draft = signal('');
   readonly confirmed = signal(false);
