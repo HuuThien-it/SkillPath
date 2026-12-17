@@ -51,6 +51,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/career-coach/career-coach.component').then(m => m.CareerCoachComponent)
       },
       {
+        path: 'talent-intelligence',
+        title: 'Talent Intelligence | SkillPath',
+        canActivate: [staffingGuard('ADMIN', 'HR', 'MANAGER')],
+        loadComponent: () => import('./features/talent-intelligence/talent-intelligence.component').then(m => m.TalentIntelligenceComponent)
+      },
+      {
         path: 'talent-analytics',
         title: 'Phân tích nhân tài | SkillPath',
         canActivate: [staffingGuard('ADMIN', 'HR', 'MANAGER')],

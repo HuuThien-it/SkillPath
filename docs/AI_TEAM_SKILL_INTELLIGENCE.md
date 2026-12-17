@@ -1,0 +1,9 @@
+# V3.6D.1 — Team Skill Intelligence
+
+`GET /api/talent-analytics/team-intelligence?departmentId=-1` (ADMIN, HR, MANAGER) reuses the Spring-managed TalentAnalyticsController report with default dates, including its current authorization, department filter and repeatable-read transaction. It returns asOf, departmentId, authorized departmentOptions, methodVersion, summary and per-department metrics. No individual employee rows, new SQL, provider call or write. Existing API is unchanged. The reuse currently also computes training, allocation and top gaps which are not returned; evaluate query costs before production deployment.
+
+Coverage = floor(100 * met / requirements), using confirmed skill levels against active current-position frameworks. The denominator is requirement instances, not employees or distinct skills. Aggregate counts before division; do not average departmental percentages. Coverage is null for zero requirements. Framework completeness = floor(100 * employeesWithFramework / employees), null for an empty scope. `employeesWithoutFramework` includes missing/empty/inactive current position frameworks. A 100% coverage rate can coexist with incomplete framework coverage; display the two separately. Missing confirmed skill levels are not proof of lack of competence. Status describes data availability, not personnel performance. No hiring, pay, evaluation or promotion decisions are automated.
+
+No new individual-level disclosure, but existing role-scoped aggregates may expose small groups; do not claim anonymity. Small-group disclosure review and MySQL verification remain for D.6. H2 tests use synthetic fixtures. Counts are validated and checked for overflow; inconsistent input returns 409. No migration required.
+
+Tests: `mvn "-Dtest=TeamSkillIntelligenceTest,TeamSkillIntelligenceHttpTest,TalentAnalyticsHttpTest,TalentAnalyticsControllerTest" test` then `mvn test`.
